@@ -14,11 +14,14 @@ const DEST={tools:['tools.html','Vyadh Pro is active','PDF reports and CSV expor
             gatepro:['gate.html','GATE Pro is active','All full-length mock tests, solutions and score reports are now unlocked in this browser.','Open GATE mock tests'],
             viva:['viva.html','Viva Coach Pro is active','All subjects, unlimited practice sessions and PDF feedback reports are now unlocked in this browser.','Open Viva Coach']};
 (async()=>{
-  const q=new URLSearchParams(location.search),p=q.get('p'),k=q.get('k')||'';const box=document.getElementById('box');
-  const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)))).map(b=>b.toString(16).padStart(2,'0')).join('');
-  if(HASH[p]&&h===HASH[p]){VyadhPro.set(p,k);const d=DEST[p];
-    box.innerHTML=`<div class="ic ok">✓</div><h1>${d[1]}</h1><p>${d[2]}</p><p style="margin-top:10px;font-size:14px">Tip: bookmark this page. Opening it on another device or browser unlocks it there too.</p><p style="margin-top:26px"><a class="btn btn-primary" href="${d[0]}">${d[3]}</a></p>`}
+  const q=new URLSearchParams(location.search),box=document.getElementById('box');
+  const sha=async k=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)))).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const pairs=[[q.get('p'),q.get('k')||''],[q.get('p2'),q.get('k2')||'']].filter(x=>x[0]);const ok=[];
+  for(const [p,k] of pairs){if(HASH[p]&&await sha(k)===HASH[p]){VyadhPro.set(p,k);ok.push(p)}}
+  if(ok.length&&ok.length===pairs.length){const ds=ok.map(p=>DEST[p]);
+    box.innerHTML=`<div class="ic ok">✓</div><h1>${ds.length>1?'Your bundle is active':ds[0][1]}</h1><p>${ds.map(d=>d[2]).join(' ')}</p><p style="margin-top:10px;font-size:14px">Tip: bookmark this page. Opening it on another device or browser unlocks it there too.</p><p style="margin-top:26px;display:flex;gap:10px;flex-wrap:wrap">${ds.map((d,i)=>`<a class="btn ${i?'btn-ghost':'btn-primary'}" href="${d[0]}">${d[3]}</a>`).join('')}</p>`}
   else box.innerHTML=`<div class="ic no">!</div><h1>We could not activate this link</h1><p>The activation link is incomplete or has changed. If you have paid, email your Razorpay payment ID to <a href="mailto:training@vyadhaerospace.online">training@vyadhaerospace.online</a> and we will send you a working link.</p><p style="margin-top:26px"><a class="btn btn-ghost" href="./">Back to website</a></p>`;
 })();
 </script>
+<script src="anim.js" defer></script>
 </body></html>

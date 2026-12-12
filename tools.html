@@ -298,5 +298,6 @@ document.querySelectorAll('[data-pdf]').forEach(b=>b.addEventListener('click',as
     doc.setFontSize(8.5);doc.setTextColor(135,150,168);const disc=doc.splitTextToSize('These results are ideal-model estimates for preliminary design and education. Verify with detailed analysis, CFD and testing before hardware decisions. For a full study contact info@vyadhaerospace.online.',W-28);doc.text(disc,14,Math.max(y,270));
     doc.save(`Vyadh-${k}-report.pdf`)}catch(e){alert('Could not create the PDF. Please try again.')}finally{b.disabled=false;b.textContent='Download PDF report'}}));
 </script>
+<script src="anim.js" defer></script>
 </body>
 </html>

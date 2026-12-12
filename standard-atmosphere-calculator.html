@@ -46,4 +46,4 @@ function run(){const h=+$('i_h').value;const RES_=calc(h);const ME_=$('msg');
   if(RES_.err){Object.keys(DP).forEach(k=>$('o_'+k).textContent='–');ME_.textContent=RES_.err;ME_.className='msg show bad';return}
   Object.keys(DP).forEach(k=>$('o_'+k).textContent=fmt(RES_[k],DP[k]));if(RES_.note){ME_.textContent=RES_.note;ME_.className='msg show'}else ME_.className='msg'}
 document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',run));run();
-</script></body></html>
+</script><script src="anim.js" defer></script></body></html>

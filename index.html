@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vyadh Aerospace | CFD Consultancy, Propulsion R&amp;D and Aerospace Training, India</title>
 <meta name="description" content="Vyadh Aerospace Private Limited is an Ahmedabad-based aerospace R&amp;D company offering CFD consultancy, propulsion and combustion studies, and AeroEdge training for engineers and students.">
-<meta name="keywords" content="CFD consultancy India, aerospace R&amp;D Ahmedabad, propulsion simulation, hybrid rocket, aerospace training India, ANSYS Fluent training, Vyadh Aerospace">
+<meta name="keywords" content="CFD consultancy India, aerospace R&amp;D Ahmedabad, propulsion simulation, hybrid rocket, aerospace training India, Vyadh Aerospace">
 <link rel="canonical" href="https://vyadhaerospace.online/">
 <meta name="theme-color" content="#071426">
 <meta property="og:type" content="website">
@@ -418,6 +418,7 @@ dialog.player::backdrop{background:rgba(4,10,20,.86);backdrop-filter:blur(6px)}
   .focus svg path,.focus svg circle{stroke-dashoffset:0}
 }
 </style>
+<style>@view-transition{navigation:auto}::view-transition-old(root){animation:vt-out .28s ease-in both}::view-transition-new(root){animation:vt-in .42s cubic-bezier(.2,.7,.1,1) both}@keyframes vt-out{to{opacity:0;transform:translateY(-8px)}}@keyframes vt-in{from{opacity:0;transform:translateY(10px)}}@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -557,10 +558,10 @@ dialog.player::backdrop{background:rgba(4,10,20,.86);backdrop-filter:blur(6px)}
   <div class="wrap">
     <div class="sec-head">
       <div class="rv"><p class="kicker">Free tutorials</p><h2 class="display">Start learning free on our YouTube channel.</h2></div>
-      <p class="lede rv d1">More than 380 videos, from installing ANSYS to supersonic and hypersonic flow. Pick a playlist and watch it right here.</p>
+      <p class="lede rv d1">More than 380 videos, from installing CFD software to supersonic and hypersonic flow. Pick a playlist and watch it right here.</p>
     </div>
     <div class="tracks rv" role="group" aria-label="Filter playlists" id="tracks">
-      <button aria-pressed="true" data-t="all">All</button><button aria-pressed="false" data-t="ansys">ANSYS and CFD</button><button aria-pressed="false" data-t="tools">Design tools</button><button aria-pressed="false" data-t="hs">High-speed flow</button><button aria-pressed="false" data-t="career">Careers and explainers</button>
+      <button aria-pressed="true" data-t="all">All</button><button aria-pressed="false" data-t="cfd">CFD software</button><button aria-pressed="false" data-t="tools">Design tools</button><button aria-pressed="false" data-t="hs">High-speed flow</button><button aria-pressed="false" data-t="career">Careers and explainers</button>
     </div>
     <div class="vgrid rv" id="vgrid"></div>
     <div class="ytbar rv">
@@ -732,12 +733,12 @@ $$('.quote a[data-topic]').forEach(a=>a.addEventListener('click',()=>{topicSel.s
 
 /* ---------- tutorials ---------- */
 const PL=[
- ['ansys','ANSYS installation and setup','PLg8i9sax9Y2_M1hyLC7rnSBZWPEhSuKTF','fOawYRHRpPo',5],
- ['ansys','ANSYS Fluent for beginners: cavity to mesh checks','PLCJrSIJW3gYk','TdiFMaBvuK8',6],
- ['ansys','ANSYS Meshing tutorials','PLg8i9sax9Y2-HoxU7ttIH9VKCIRQEhl2Z','mp69bwTHl64',22],
- ['ansys','CFD simulations in ANSYS Fluent','PLg8i9sax9Y2-KF8D8-6mXHarxX2WQbXdC','DUVj0MuJAPA',21],
- ['ansys','NACA 0012 in ANSYS Fluent: geometry, mesh and setup','PLY8rMLowq_ZA','DT3LTAvVtFo',3],
- ['ansys','CFD training program: workshop recordings','PLg8i9sax9Y2-aAygZ4GdL-dpYp5f6i092','3gwspWUnQ1s',7],
+ ['cfd','CFD software installation and setup','PLg8i9sax9Y2_M1hyLC7rnSBZWPEhSuKTF','fOawYRHRpPo',5],
+ ['cfd','CFD for beginners: cavity flow to mesh checks','PLCJrSIJW3gYk','TdiFMaBvuK8',6],
+ ['cfd','Meshing tutorials','PLg8i9sax9Y2-HoxU7ttIH9VKCIRQEhl2Z','mp69bwTHl64',22],
+ ['cfd','CFD simulations step by step','PLg8i9sax9Y2-KF8D8-6mXHarxX2WQbXdC','DUVj0MuJAPA',21],
+ ['cfd','NACA 0012 airfoil: geometry, mesh and setup','PLY8rMLowq_ZA','DT3LTAvVtFo',3],
+ ['cfd','CFD training program: workshop recordings','PLg8i9sax9Y2-aAygZ4GdL-dpYp5f6i092','3gwspWUnQ1s',7],
  ['tools','OpenFOAM 14 for beginners: installation to nozzle CFD','PLJmpHGaeA2EA','T4sR3xKrhLI',2],
  ['tools','XFLR5: airfoil, wing and stability','PLLXOOpcpoJXg','c75yxrOWHhU',4],
  ['tools','OpenRocket: design, flight simulation and stability','PLbchFMiKOLMs','zSmapmudSnc',4],
