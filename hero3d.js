@@ -184,16 +184,20 @@ function project(x, y) { v3.set(x, y, 0); rig.localToWorld(v3); v3.project(camer
 /* ---------- layout ---------- */
 let W = 1, H = 1, mobile = false;
 function layout() {
-  W = hero.clientWidth; H = hero.clientHeight; mobile = W < 900;
+  mobile = hero.clientWidth < 761;
+  const stage = Math.round(Math.min(380, Math.max(280, hero.clientWidth * 0.55 + 140)));
+  if (mobile) hero.style.setProperty('--stage', stage + 'px'); else hero.style.removeProperty('--stage');
+  W = hero.clientWidth; H = hero.clientHeight;
   renderer.setSize(W, H, false); camera.aspect = W / H;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const dist = 26;
   camera.position.set(0, 0, dist); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
   const visH = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), visW = visH * camera.aspect;
-  const tilt = mobile ? -0.5 : -0.36, s = mobile ? Math.min(visH / 26, visW / 15) : Math.min(visH / 17.5, visW / 15);
+  const upp = visH / H; // world units per CSS pixel
+  const tilt = mobile ? -0.42 : -0.36, s = mobile ? (stage * 0.8 * upp) / 10.8 : Math.min(visH / 17.5, visW / 15);
   rig.scale.setScalar(s); rig.rotation.set(0.05, 0, tilt);
   // place the vehicle's mid-point (local y = 4.2) at the target
-  const target = mobile ? new THREE.Vector2(visW * 0.2, visH * 0.27) : new THREE.Vector2(visW * 0.2, visH * 0.04);
+  const target = mobile ? new THREE.Vector2((0.56 - 0.5) * visW, (0.5 - (70 + stage * 0.5) / H) * visH) : new THREE.Vector2(visW * 0.2, visH * 0.04);
   const c = new THREE.Vector3(0, 4.2 * s, 0).applyEuler(rig.rotation);
   rig.position.set(target.x - c.x, target.y - c.y, 0);
   hero.classList.toggle('mob3d', mobile);

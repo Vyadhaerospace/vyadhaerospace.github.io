@@ -47,7 +47,7 @@
 .intro h2{font-size:18px;font-weight:600}
 .intro p{color:var(--mute);font-size:14px;margin-top:6px}
 @media (max-width:960px){.tgrid{grid-template-columns:1fr}.res{grid-template-columns:1fr 1fr}.intro{grid-template-columns:1fr}}
-@media (max-width:520px){.tool{padding:20px}.tabs button{padding:12px 14px;font-size:14px}}
+@media (max-width:520px){.tool{padding:20px}.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-20px;margin-right:-20px;padding:0 20px}.tabs::-webkit-scrollbar{display:none}.tabs button{padding:12px 14px;font-size:14px;white-space:nowrap;flex:0 0 auto}.btn{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -177,7 +177,7 @@ function plot(cv,series,opt){
   const X=x=>L+(x-xmin)/(xmax-xmin)*(w-L-R),Y=y=>h-B-(y-ymin)/(ymax-ymin)*(h-T-B),Y2=y=>h-B-(y-y2min)/(y2max-y2min)*(h-T-B);
   g.font='11px Archivo, sans-serif';g.fillStyle='#8796A8';g.strokeStyle='rgba(24,52,77,.1)';g.lineWidth=1;
   for(let i=0;i<=5;i++){const yv=ymin+(ymax-ymin)*i/5,yy=Y(yv);g.beginPath();g.moveTo(L,yy);g.lineTo(w-R,yy);g.stroke();g.textAlign='right';g.fillText(fmt(yv,2),L-6,yy+4);if(opt.y2){g.textAlign='left';g.fillText(fmt(y2min+(y2max-y2min)*i/5,2),w-R+6,yy+4)}}
-  for(let i=0;i<=6;i++){const xv=xmin+(xmax-xmin)*i/6;g.textAlign='center';g.fillText(fmt(xv,2),X(xv),h-B+16)}
+  const NX=w<480?3:6;for(let i=0;i<=NX;i++){const xv=xmin+(xmax-xmin)*i/NX;g.textAlign='center';g.fillText(fmt(xv,2),X(xv),h-B+16)}
   g.fillStyle='#4E6277';g.textAlign='center';g.fillText(opt.xl||'',(L+w-R)/2,h-4);g.save();g.translate(12,(T+h-B)/2);g.rotate(-Math.PI/2);g.fillText(opt.yl||'',0,0);g.restore();
   if(opt.y2){g.save();g.translate(w-8,(T+h-B)/2);g.rotate(Math.PI/2);g.fillText(opt.y2l||'',0,0);g.restore()}
   series.forEach(s=>{g.strokeStyle=s.c;g.lineWidth=s.w||2;g.setLineDash(s.dash||[]);g.beginPath();s.pts.forEach((p,i)=>{const x=X(p[0]),y=s.axis===2?Y2(p[1]):Y(p[1]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.setLineDash([]);

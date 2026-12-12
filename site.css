@@ -45,5 +45,5 @@ dialog.modal li::before{content:"✓";color:var(--ok);font-weight:700}
 dialog.modal .price{font-stretch:112%;font-weight:300;font-size:44px;letter-spacing:-.03em}
 dialog.modal .note{font-size:13px;color:var(--mute);margin-top:14px}
 dialog.modal .x{position:absolute;right:14px;top:12px;background:none;border:0;color:#fff;font-size:26px;cursor:pointer;line-height:1}
-@media (max-width:760px){header.top nav a:not(.cta){display:none}.wrap{padding:0 20px}}
+@media (max-width:760px){.wrap{padding:0 20px}header.top .wrap{height:60px;gap:12px}header.top svg.logo{height:24px}header.top nav{gap:13px;font-size:13.5px;flex-shrink:0}header.top .wrap{padding:0 16px}header.top nav a.cta,header.top nav a[href$="#programs"]{display:none}.pagehead{padding:40px 0 52px}}
 @media print{header.top,footer.bot,.noprint{display:none!important}}

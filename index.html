@@ -287,7 +287,8 @@ form{border:1px solid var(--line);border-radius:3px;padding:40px;display:grid;ga
 .quote svg{flex:none;width:20px;height:20px;transition:transform .3s var(--ease)}
 .quote a:hover svg{transform:translateX(4px)}
 .paynote{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin-top:28px;color:var(--mute);font-size:14px}
-.paynote span{display:inline-flex;align-items:center}
+.paynote span{display:block}
+.paynote span:first-child{display:inline-flex;align-items:center}
 .paynote svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px;color:var(--accent)}
 .paynote a{color:var(--text)}
 
@@ -344,7 +345,9 @@ dialog.player::backdrop{background:rgba(4,10,20,.86);backdrop-filter:blur(6px)}
   .foot .ftop > div:first-child{grid-column:1/-1}
 }
 @media (max-width:760px){
-  .vgrid{grid-template-columns:1fr}
+  .vgrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:0;padding:0 0 14px;scrollbar-width:none}
+  .vgrid::-webkit-scrollbar{display:none}
+  .vgrid > *{flex:0 0 78%;scroll-snap-align:start}
   .plan{padding:28px 24px}
   .brand svg.logo{height:32px}
 }
@@ -385,12 +388,14 @@ dialog.player::backdrop{background:rgba(4,10,20,.86);backdrop-filter:blur(6px)}
   .menu li a::after{display:none}
   .menu li a.cta{display:flex;margin-top:22px;justify-content:center;border:1px solid var(--line2);padding:16px}
   .nav.open{background:var(--void)}
-  .hero{min-height:640px;height:100svh}
-  .hero .wrap{padding-bottom:96px}
+  .hero{min-height:0;height:auto}
+  .hero .wrap{height:auto;justify-content:flex-start;padding-top:calc(76px + var(--stage,340px));padding-bottom:78px}
+  .hero h1{font-size:clamp(34px,9.6vw,44px)}
+  .hero .lede{margin-top:20px;font-size:16px}
   .hero .line,.hero .line > span{display:inline}
   .hero h1{opacity:0;transform:translateY(18px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
   .loaded .hero h1{opacity:1;transform:none}
-  .hero::after{background:linear-gradient(0deg,rgba(7,20,38,.97) 0%,rgba(7,20,38,.82) 50%,rgba(7,20,38,.2) 78%,rgba(7,20,38,0) 100%)}
+  .hero::after{background:linear-gradient(180deg,rgba(7,20,38,0) 0,rgba(7,20,38,0) calc(40px + var(--stage,340px)),rgba(7,20,38,.94) calc(112px + var(--stage,340px)),var(--void) 100%)}
   .hcap{left:22px;right:22px;text-align:left;bottom:22px}
   .sec{padding:96px 0}
   .sec-head{margin-bottom:48px}
