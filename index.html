@@ -296,8 +296,8 @@ form{border:1px solid var(--line);border-radius:3px;padding:40px;display:grid;ga
 .tracks button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
 .tracks button:hover{border-color:var(--text);color:var(--text)}
 .tracks button[aria-pressed="true"]:hover{color:var(--bg)}
-.vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
-.vcard{all:unset;cursor:pointer;display:block;text-align:left;border-radius:4px}
+.vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 22px;align-items:start}
+.vcard{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;align-self:start;text-align:left;border-radius:4px}
 .vcard:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .vcard[hidden]{display:none}
 .vthumb{position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#0E2238}
