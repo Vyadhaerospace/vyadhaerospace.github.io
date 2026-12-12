@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /activate.html
+Disallow: /download.html
 Sitemap: https://vyadhaerospace.online/sitemap.xml

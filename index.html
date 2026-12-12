@@ -287,6 +287,7 @@ form{border:1px solid var(--line);border-radius:3px;padding:40px;display:grid;ga
 .quote svg{flex:none;width:20px;height:20px;transition:transform .3s var(--ease)}
 .quote a:hover svg{transform:translateX(4px)}
 .paynote{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin-top:28px;color:var(--mute);font-size:14px}
+.paynote span{display:inline-flex;align-items:center}
 .paynote svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px;color:var(--accent)}
 .paynote a{color:var(--text)}
 
@@ -348,6 +349,13 @@ dialog.player::backdrop{background:rgba(4,10,20,.86);backdrop-filter:blur(6px)}
   .brand svg.logo{height:32px}
 }
 
+.selfpaced{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:20px}
+.selfpaced a{display:block;text-decoration:none;padding:24px 26px;border-radius:4px;background:linear-gradient(150deg,#18344D,#0B1C31);color:#EDF3F9;transition:transform .35s var(--ease)}
+.selfpaced a:hover{transform:translateY(-3px)}
+.selfpaced .sp-k{display:block;font-size:13px;color:#7DB8F0}
+.selfpaced b{display:block;font-weight:500;font-size:20px;margin:6px 0 4px}
+.selfpaced a span:last-child{font-size:14px;color:#A9BCD0}
+@media (max-width:1020px){.selfpaced{grid-template-columns:1fr}}
 /* reveal */
 .rv{opacity:0;transform:translateY(28px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
 .rv.in{opacity:1;transform:none}
@@ -417,9 +425,10 @@ dialog.player::backdrop{background:rgba(4,10,20,.86);backdrop-filter:blur(6px)}
     <ul class="menu" id="menu">
       <li><a href="#capabilities">Capabilities</a></li>
       <li><a href="#programs">Programs</a></li>
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="tools.html">Calculators</a></li>
       <li><a href="#tutorials">Tutorials</a></li>
       <li><a href="#research">Research</a></li>
-      <li><a href="#about">Company</a></li>
       <li><a class="cta" href="#contact">Start a project</a></li>
     </ul>
   </div>
@@ -529,6 +538,11 @@ dialog.player::backdrop{background:rgba(4,10,20,.86);backdrop-filter:blur(6px)}
       <a class="rv" href="#contact" data-topic="0"><div><b>For companies: CFD consultancy</b><span>Fixed-price studies with a written report.</span></div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
       <a class="rv d1" href="#contact" data-topic="2"><div><b>For colleges: workshops and FDPs</b><span>On-campus or online programmes for your students and faculty.</span></div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
     </div>
+    <div class="selfpaced rv">
+      <a href="course.html"><span class="sp-k">Self-paced · ₹499</span><b>CFD Foundations course</b><span>Six modules, quizzes and a verifiable certificate</span></a>
+      <a href="tools.html"><span class="sp-k">Free · Pro ₹149</span><b>Engineering calculators</b><span>Nozzle, shock and hybrid motor tools with PDF reports</span></a>
+      <a href="shop.html"><span class="sp-k">Instant PDF · from ₹149</span><b>Study packs</b><span>Project ideas, GATE Aerospace and research paper toolkit</span></a>
+    </div>
     <p class="paynote rv"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure payments by Razorpay: UPI, cards, net banking and wallets.</span><span>Prices in Indian rupees. Read our <a href="refund.html">refund policy</a> and <a href="terms.html">terms</a>.</span></p>
   </div>
 </section>
@@ -544,7 +558,7 @@ dialog.player::backdrop{background:rgba(4,10,20,.86);backdrop-filter:blur(6px)}
     </div>
     <div class="vgrid rv" id="vgrid"></div>
     <div class="ytbar rv">
-      <p>New videos every week on CFD, propulsion and Indian defence technology.</p>
+      <p>New videos every week on CFD, propulsion and Indian defence technology. Want structure and a certificate? Take the <a href="course.html" style="color:#A5CFF6">CFD Foundations course</a>.</p>
       <a class="btn btn-primary yt" href="https://www.youtube.com/@vyadhaerospace?sub_confirmation=1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.8 3.1z"/></svg>Subscribe on YouTube</a>
     </div>
     <div class="band rv">
@@ -662,7 +676,7 @@ dialog.player::backdrop{background:rgba(4,10,20,.86);backdrop-filter:blur(6px)}
         <address class="addr">Vyadh Aerospace Private Limited<br>17, R.H. Jagannathpuri, Gota Road, Chandlodia,<br>Ahmedabad, Gujarat 382481, India<br>CIN U72900GJ2023PTC138526<br><a href="mailto:info@vyadhaerospace.online" style="color:inherit">info@vyadhaerospace.online</a> · <a href="tel:+918160242331" style="color:inherit">+91 81602 42331</a></address>
       </div>
       <div><h4>Company</h4><ul><li><a href="#capabilities">Capabilities</a></li><li><a href="#research">Research</a></li><li><a href="#about">About</a></li><li><a href="#contact">Contact</a></li></ul></div>
-      <div><h4>Learn</h4><ul><li><a href="#programs">Programs and pricing</a></li><li><a href="#tutorials">Free tutorials</a></li><li><a href="https://chat.whatsapp.com/G7gJIFa6gGZFAheacmqk3q" target="_blank" rel="noopener">WhatsApp community</a></li><li><a href="https://www.youtube.com/@vyadhaerospace" target="_blank" rel="noopener">YouTube</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="#programs">Programs and pricing</a></li><li><a href="course.html">CFD Foundations course</a></li><li><a href="tools.html">Free calculators</a></li><li><a href="shop.html">Shop</a></li><li><a href="verify.html">Verify a certificate</a></li><li><a href="#tutorials">Free tutorials</a></li><li><a href="https://chat.whatsapp.com/G7gJIFa6gGZFAheacmqk3q" target="_blank" rel="noopener">WhatsApp community</a></li><li><a href="https://www.youtube.com/@vyadhaerospace" target="_blank" rel="noopener">YouTube</a></li></ul></div>
       <div><h4>Policies</h4><ul><li><a href="terms.html">Terms and conditions</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="refund.html">Refund and cancellation</a></li><li><a href="delivery.html">Service delivery</a></li><li><a href="contact.html">Contact us</a></li></ul></div>
     </div>
     <div class="row"><span>© <span id="yr">2026</span> Vyadh Aerospace Private Limited. All rights reserved.</span><span>Made in India</span></div>
