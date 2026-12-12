@@ -39,6 +39,7 @@ const white = new THREE.MeshStandardMaterial({ color: 0xe6e9ee, metalness: 0.25,
 const dark = new THREE.MeshStandardMaterial({ color: 0x1b1f26, metalness: 0.6, roughness: 0.35, clippingPlanes: clip });
 const metal = new THREE.MeshStandardMaterial({ color: 0x5b6270, metalness: 0.9, roughness: 0.28, clippingPlanes: clip, side: THREE.DoubleSide });
 
+const MARK = 'M220.62 62.88 L133.25 125.38 L161.62 154.38 L171.25 155.25 L177.00 150.00Z M218.38 55.62 L124.88 84.12 L81.25 76.12 L111.75 104.88 L136.88 109.12Z M45.25 40.75 L64.75 59.00 L124.12 73.00 L216.75 47.88 L231.12 41.75 L227.62 40.25Z';
 function bodyTex(label) {
   const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
   g.fillStyle = '#eceef1'; g.fillRect(0, 0, 2048, 1024);
@@ -46,11 +47,13 @@ function bodyTex(label) {
   for (let x = 0; x < 2048; x += 256) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 1024); g.stroke(); }
   for (let y = 128; y < 1024; y += 256) { g.beginPath(); g.moveTo(0, y); g.lineTo(2048, y); g.stroke(); }
   if (label) {
-    g.save(); g.translate(1024 - 40, 512); g.rotate(-Math.PI / 2); g.fillStyle = '#151a22';
+    // brand mark above the lettering
+    const mk = new Path2D(MARK); g.save(); g.translate(1024 - 40, 120); g.rotate(-Math.PI / 2); g.scale(0.62, 0.62); g.translate(-138, -98); g.fillStyle = '#18344D'; g.fill(mk, 'evenodd'); g.restore();
+    g.save(); g.translate(1024 - 40, 560); g.rotate(-Math.PI / 2); g.fillStyle = '#18344D';
     g.font = '600 150px Archivo, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     if (g.letterSpacing !== undefined) g.letterSpacing = '22px';
     g.fillText(label, 0, 0); g.restore();
-    g.fillStyle = '#F07A22'; g.fillRect(1024 + 70, 300, 14, 424);
+    g.fillStyle = '#18344D'; g.fillRect(1024 + 70, 260, 10, 560);
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
