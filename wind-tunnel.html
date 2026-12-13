@@ -94,6 +94,7 @@ details{background:#fff;border:1px solid var(--line);border-radius:3px;padding:1
     <details><summary>Why is the thin-airfoil value different?</summary><p>Thin airfoil theory ignores thickness. Thickness raises the lift-curve slope slightly above 2π per radian, so the panel method gives a little more lift.</p></details>
   </div>
   <div class="pro" style="margin-top:22px;background:var(--navy);color:#fff"><p style="color:#B8C8D8">Learn the theory behind this tunnel, from panel methods to shock waves, in the self-paced CFD Foundations course, or test yourself with free GATE AE questions.</p><a class="btn btn-light" href="course.html">CFD course</a><a class="btn btn-ghost" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)" href="gate.html">GATE practice</a></div>
+<p style="margin:26px 0 6px;font-size:15px;color:var(--mute)">Need numbers for a report? The <a href="airfoils.html">airfoil database</a> has lift tables, pressure plots and .dat coordinate files for 30 NACA airfoils.</p>
 </main>
 
 <dialog class="modal" id="pro"><button class="x" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
@@ -231,6 +232,7 @@ $('pdf').onclick=async()=>{if(needPro())return;const b=$('pdf');b.disabled=true;
   d.setFontSize(8.5);d.setTextColor(78,98,119);d.text(d.splitTextToSize('Method: Hess-Smith source and vortex panel method with 160 panels and the Kutta condition; lift and moment from surface pressure integration. Inviscid, attached flow: valid before stall. Profile drag from flat-plate skin friction with a thickness form factor (estimate).',182),14,y);
   d.setFontSize(7.5);d.setTextColor(135,150,168);d.text('Vyadh Aerospace Virtual Wind Tunnel  |  vyadhaerospace.online/wind-tunnel.html',14,290);d.save(`Wind tunnel - NACA ${lastCode} - ${a} deg.pdf`)}catch(e){}
   b.disabled=false;b.textContent='PDF report'};
+try{const q=new URLSearchParams(location.search),c=(q.get('naca')||'').replace(/\D/g,''),g=parseFloat(q.get('a'));if(c.length===4)$('code').value=c;if(isFinite(g))$('aoa').value=Math.max(-8,Math.min(18,g))}catch(e){}
 run();if(!reduce)requestAnimationFrame(draw);
 </script>
 <script src="anim.js" defer></script>

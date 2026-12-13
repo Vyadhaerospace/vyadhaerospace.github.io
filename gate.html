@@ -82,6 +82,13 @@ dialog.cf::backdrop{background:rgba(7,20,38,.6)}
 dialog.cf h3{font-size:20px;font-weight:500}dialog.cf p{color:var(--mute);font-size:15px;margin:8px 0 18px}
 @media (max-width:980px){.modes{grid-template-columns:1fr}.xwrap{grid-template-columns:1fr}.side{position:static}.score{grid-template-columns:1fr 1fr}.pattern{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.qacts{display:grid;grid-template-columns:1fr 1fr}.qacts .sp{display:none}#bNext{grid-column:1/-1;order:-1}.qcard{padding:18px}.qtext{font-size:16px}.grid{grid-template-columns:repeat(7,1fr)}.xbar{padding:10px 14px}.xbar b{font-size:14px}.nat input{width:100%}.mocks{grid-template-columns:repeat(4,1fr)}}
+.season{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;margin:0 0 22px;padding:20px 24px;border-radius:14px;color:#fff;background:radial-gradient(60% 140% at 90% 10%,rgba(125,227,195,.32),transparent 60%),linear-gradient(135deg,#0C2A4A,#071426);box-shadow:0 24px 60px -36px rgba(46,143,224,.7)}
+.season .cd{display:flex;align-items:baseline;gap:12px}.season .cd b{font-size:46px;font-weight:300;font-stretch:112%;letter-spacing:-.03em;line-height:1;background:linear-gradient(90deg,#A5D4FF,#7DE3C3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.season .cd span{color:#C9D7E5;font-size:15px;line-height:1.4}.season .of{color:#C9D7E5;font-size:15px;max-width:30em}.season .of b{color:#fff}.season .of s{color:#8FA4BA}
+.season .st{display:inline-flex;align-items:center;gap:6px;background:rgba(255,197,110,.16);color:#FFD9A0;border-radius:999px;padding:4px 12px;font-size:14px;margin-top:6px}
+.dx{margin:18px 0 22px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.dx>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px}.dx h3{font-size:17px;font-weight:500;margin-bottom:6px}.dx p{font-size:15px;color:var(--mute);margin-bottom:14px}
+.dx .wa{background:#1FAF5A;border-color:#1FAF5A;color:#fff}.dx .wa:hover{background:#178F49}
+@media (max-width:760px){.dx{grid-template-columns:1fr}.season .cd b{font-size:38px}}
 </style>
 </head>
 <body>
@@ -95,6 +102,7 @@ dialog.cf h3{font-size:20px;font-weight:500}dialog.cf p{color:var(--mute);font-s
   <p>Full-length mock tests with 65 questions in 3 hours, MCQ and NAT questions, negative marking and worked solutions. Every numerical answer is computed and checked by code.</p>
 </div></section>
 <main class="wrap">
+  <div class="season" id="season" hidden></div>
   <div class="papers" role="group" aria-label="Choose paper"><button data-p="AE" aria-pressed="true">Aerospace (AE)</button><button data-p="ME" aria-pressed="false">Mechanical (ME)</button></div>
   <div class="modes">
     <div class="mode"><span class="badge">Free every day</span><h2>Daily 10</h2><p>Ten fresh questions across your paper, with a 20-minute timer and full solutions. A new set appears every day.</p><p class="meta" id="dailyMeta"></p><button class="btn btn-primary" id="goDaily">Start today's set</button></div>
@@ -128,7 +136,7 @@ dialog.cf h3{font-size:20px;font-weight:500}dialog.cf p{color:var(--mute);font-s
 
 <dialog class="modal" id="pro"><button class="x" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
   <div class="mh"><span class="badge pro">GATE Pro</span><h2 style="margin-top:10px">Unlock every mock and subject test</h2></div>
-  <div class="mb"><p class="price">₹499 <small style="font-size:15px;color:var(--mute)">one-time, AE and ME</small></p>
+  <div class="mb"><p class="price" id="proPrice">₹499 <small style="font-size:15px;color:var(--mute)">one-time, AE and ME</small></p>
   <ul><li>15 full-length mocks for each branch</li><li>Unlimited subject-wise practice</li><li>Worked solutions for every question</li><li>Subject-wise score analysis</li></ul>
   <a class="btn btn-primary" id="buy" href="#" style="width:100%">Get GATE Pro</a>
   <p class="note">After payment you return here and GATE Pro unlocks automatically in this browser. Keep your activation link to use it on another device.</p></div>
@@ -138,7 +146,19 @@ dialog.cf h3{font-size:20px;font-weight:500}dialog.cf p{color:var(--mute);font-s
 
 <script src="pro.js"></script>
 <script>
-const $=id=>document.getElementById(id),PAY='https://rzp.io/rzp/vyadh-gate-pro';$('buy').href=PAY||'./#contact';
+const $=id=>document.getElementById(id),PAY='https://rzp.io/rzp/vyadh-gate-pro',PAYOFF='https://rzp.io/rzp/vyadh-gate-pro-offer';
+const GATE_START=Date.parse('2027-02-06T00:00:00+05:30'),OFFER_END=Date.parse('2027-02-21T23:59:59+05:30'),offerOn=()=>Date.now()<=OFFER_END;
+$('buy').href=(offerOn()?PAYOFF:PAY)||'./#contact';
+if(offerOn()){$('proPrice').innerHTML='<s style="color:var(--dim);font-size:22px;margin-right:6px">₹499</s>₹349 <small style="font-size:15px;color:var(--mute)">one-time, AE and ME · exam-season price until 21 February</small>';$('buy').textContent='Get GATE Pro for ₹349'}
+const today=()=>new Date().toISOString().slice(0,10);
+function streak(){let d=[];try{d=JSON.parse(localStorage.getItem('vyadh_gate_streak')||'[]')}catch(e){}const set=new Set(d);let n=0,t=new Date(today()+'T00:00:00Z');if(!set.has(today()))t=new Date(t-864e5);while(set.has(t.toISOString().slice(0,10))){n++;t=new Date(t-864e5)}return n}
+function markDaily(){try{const d=JSON.parse(localStorage.getItem('vyadh_gate_streak')||'[]');if(!d.includes(today()))d.push(today());localStorage.setItem('vyadh_gate_streak',JSON.stringify(d.slice(-120)))}catch(e){}}
+function season(){const el=$('season'),now=Date.now();if(now>OFFER_END){el.hidden=true;return}
+  const days=Math.ceil((GATE_START-now)/864e5),pro=VyadhPro.has('gatepro'),st=streak();
+  const cd=days>0?`<div class="cd"><b>${days}</b><span>day${days>1?'s':''} to GATE 2027<br>Exams start 6 February</span></div>`:`<div class="cd"><b>Now</b><span>GATE 2027 is on<br>6 to 21 February</span></div>`;
+  const of=pro?`<div class="of"><b>GATE Pro is active.</b> All 15 mocks per branch are open. ${days>0?`One mock every ${Math.max(1,Math.floor(days/15))} day${Math.floor(days/15)>1?'s':''} finishes them all before the exam.`:'Keep revising with subject practice.'}${st?`<br><span class="st">🔥 ${st}-day Daily 10 streak</span>`:''}</div>`
+    :`<div class="of"><b>Exam-season price:</b> GATE Pro for <s>₹499</s> <b>₹349</b>, until 21 February.${st?`<br><span class="st">🔥 ${st}-day Daily 10 streak</span>`:''}</div><a class="btn btn-primary" href="${PAYOFF||PAY}">Get GATE Pro for ₹349</a>`;
+  el.innerHTML=cd+of;el.hidden=false}
 const SUBJ={AE:['Aerodynamics','Flight Mechanics','Space Dynamics','Structures','Propulsion','Engineering Mathematics','General Aptitude'],
             ME:['Strength of Materials','Theory of Machines and Vibrations','Fluid Mechanics','Thermodynamics','Heat Transfer','Manufacturing and Industrial','Engineering Mathematics','General Aptitude']};
 let PAPER='AE',FREE=null,PRO=null;
@@ -170,7 +190,7 @@ function home(){document.querySelectorAll('.papers button').forEach(b=>b.setAttr
   const done=store.get('vyadh_gate_hist',[]).filter(h=>h.paper===PAPER&&h.kind==='mock').map(h=>h.n),pro=VyadhPro.has('gatepro');
   $('mocks').innerHTML=Array.from({length:15},(_,i)=>`<button data-m="${i+1}" class="${done.includes(i+1)?'done':''}">Mock ${i+1}<span class="lk">${i===0?'free':pro?(done.includes(i+1)?'retake':'start'):'Pro'}</span></button>`).join('');
   $('mocks').querySelectorAll('button').forEach(b=>b.onclick=()=>startMock(+b.dataset.m));
-  $('dailyMeta').textContent=`${PAPER} set for ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}`;
+  $('dailyMeta').textContent=`${PAPER} set for ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}${streak()?` · 🔥 ${streak()}-day streak`:''}`;season();
   const h=store.get('vyadh_gate_hist',[]).filter(x=>x.paper===PAPER).slice(-8).reverse();
   $('hist').innerHTML=h.length?`<h3>Your recent attempts (${PAPER})</h3><table><tr><th>Test</th><th>Date</th><th>Score</th><th>Accuracy</th></tr>${h.map(x=>`<tr><td>${x.title}</td><td>${new Date(x.t).toLocaleDateString('en-IN')}</td><td>${x.score.toFixed(2)} / ${x.max}</td><td>${x.acc}%</td></tr>`).join('')}</table>`:`<h3>Your recent attempts</h3><p style="color:var(--mute);font-size:15px">Your scores will appear here after your first test. They are saved in this browser only.</p>`}
 document.querySelectorAll('.papers button').forEach(b=>b.onclick=()=>{PAPER=b.dataset.p;try{localStorage.setItem('vyadh_gate_paper',PAPER)}catch(e){}home()});
@@ -225,7 +245,15 @@ function finish(){if(!X||X.done)return;X.done=true;clearInterval(tick);let score
   const pc=max?score/max:0,yay=pc>=0.6?['🎉','Excellent work!','You are scoring at a strong GATE level. Keep this rhythm going.']:pc>=0.4?['👏','Good work!','You are on track. Review the questions below to push your score higher.']:['💪','Good start!','Every attempt makes you sharper. Read the worked solutions below and try again tomorrow.'];
   $('rSub').innerHTML=`<div class="yay"><span class="e">${yay[0]}</span><div><b>${yay[1]}</b><br>${yay[2]}</div></div><table class="sub"><tr><th>Subject</th><th>Questions</th><th>Correct</th><th>Wrong</th><th>Marks</th></tr>${Object.entries(bySub).map(([k,s])=>`<tr><td>${k}</td><td>${s.n}</td><td>${s.c}</td><td>${s.w}</td><td>${s.sc.toFixed(2)} / ${s.mx}</td></tr>`).join('')}</table><p style="font-size:13px;color:var(--mute);margin-top:8px">Time taken: ${mins} min. Wrong MCQs lose one third of their marks; numerical answers have no negative marking.</p>`;
   const F=[['all','All'],['w','Wrong'],['u','Not answered'],['c','Correct']];$('rFilter').innerHTML=F.map(([k,l],j)=>`<button data-f="${k}" class="${j?'':'on'}">${l}</button>`).join('');
-  $('rFilter').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('rFilter').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));review(b.dataset.f)});review('all');if(pc>=0.4&&window.VyadhFX)setTimeout(()=>VyadhFX.confetti(),300)}
+  $('rFilter').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('rFilter').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));review(b.dataset.f)});review('all');if(pc>=0.4&&window.VyadhFX)setTimeout(()=>VyadhFX.confetti(),300);
+  if(X.kind==='daily'){markDaily();const st=streak(),pro=VyadhPro.has('gatepro'),days=Math.ceil((GATE_START-Date.now())/864e5);
+    const msg=`I scored ${score.toFixed(2)}/${max} in today's GATE ${PAPER} Daily 10${st>1?` (${st}-day streak 🔥)`:''}. Can you beat it? Free test: https://vyadhaerospace.online/gate.html`;
+    const share=`<div><h3>${st>1?`🔥 ${st}-day streak. Keep it going!`:'Challenge your friends'}</h3><p>Send today's set to your GATE group. Everyone gets the same 10 questions today, so you can compare scores.</p><a class="btn btn-primary wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Share on WhatsApp</a>${navigator.share?' <button class="btn btn-ghost" id="nShare">More options</button>':''}</div>`;
+    const up=pro?`<div><h3>Next: a full mock</h3><p>You have GATE Pro. A 3-hour mock builds the stamina the real paper needs.</p><button class="btn btn-ghost" id="toMocks">Choose a mock</button></div>`
+      :`<div><h3>${days>0?`${days} days left. Go beyond 10 questions.`:'Last-minute practice'}</h3><p>GATE Pro unlocks 15 full mocks per branch, unlimited subject practice and every worked solution.${offerOn()?' <b>₹349 until 21 February</b> (usually ₹499).':''}</p><a class="btn btn-primary" href="${(offerOn()?PAYOFF:PAY)||'./#contact'}">Unlock GATE Pro</a></div>`;
+    $('rSub').querySelector('.yay').insertAdjacentHTML('afterend',`<div class="dx">${share}${up}</div>`);
+    if($('nShare'))$('nShare').onclick=()=>navigator.share({title:'GATE Daily 10',text:msg}).catch(()=>{});
+    if($('toMocks'))$('toMocks').onclick=()=>$('rBack').click()}}
 function review(f){$('rList').innerHTML=X.qs.map((q,i)=>{const ok=correct(q,X.ans[i]),k=ok==null?'u':ok?'c':'w';if(f!=='all'&&f!==k)return '';
   const yours=X.ans[i]==null?'Not answered':q.type==='MCQ'?`${'ABCD'[X.ans[i]]}. ${q.opts[X.ans[i]]}`:X.ans[i];
   const key=q.type==='MCQ'?`${'ABCD'[q.ans]}. ${q.opts[q.ans]}`:`${q.ans[0]} to ${q.ans[1]}`;
