@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Report Maker: Format Your B.Tech Project Report as a PDF | Vyadh Aerospace</title>
+<meta name="description" content="Free project report maker for B.Tech and B.E. students. Fill in your details and chapters and get a properly formatted project report PDF with cover page, certificate, declaration, contents, list of figures, page numbers and references.">
+<link rel="canonical" href="https://vyadhaerospace.online/report-maker.html">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css">
+<meta property="og:title" content="Project Report Maker | Vyadh Aerospace"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
+<style>
+main.wrap{margin-top:-30px;position:relative;z-index:2}
+.grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:14px}
+.card h2{font-size:17px;font-weight:500;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.card h2 i{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#2E8FE0,#16A37F);color:#fff;font-size:13px;font-weight:600}
+.card .sub{font-size:13.5px;color:var(--mute);margin-bottom:12px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.fl.full{grid-column:1/-1}
+.fl input,.fl select,.fl textarea{font:inherit;font-size:15px;color:var(--ink);padding:9px 11px;border:1px solid var(--line2);border-radius:8px;background:#fff;transition:border-color .2s,box-shadow .2s}
+.fl textarea{min-height:110px;resize:vertical;line-height:1.5}
+.fl input:focus,.fl select:focus,.fl textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(46,143,224,.15)}
+.list{display:flex;flex-direction:column;gap:8px}
+.st{display:grid;grid-template-columns:1fr 150px 34px;gap:8px}
+.st input{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px}
+.x{border:0;background:var(--bg);border-radius:8px;cursor:pointer;font-size:18px;color:var(--mute)}.x:hover{background:#FDECEA;color:#B0302B}
+.chap{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);animation:in .4s cubic-bezier(.2,.8,.1,1)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.chap .hd{display:flex;gap:8px;align-items:center;margin-bottom:8px}.chap .hd b{font-weight:600;color:var(--mute);font-size:13px;white-space:nowrap}
+.chap .hd input{flex:1;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px}
+.chap textarea{width:100%;font:inherit;font-size:15px;line-height:1.55;min-height:150px;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;resize:vertical}
+.figs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fig{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:13px}
+.fig img{width:48px;height:36px;object-fit:cover;border-radius:4px}.fig input{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:4px 6px;width:180px}
+.addf{font-size:13px;color:var(--accent);cursor:pointer}
+.tips{font-size:12.5px;color:var(--dim);margin-top:6px}
+.side{position:sticky;top:90px}
+.sheet{aspect-ratio:210/297;background:#fff;border-radius:6px;box-shadow:0 30px 60px -30px rgba(12,42,74,.45),0 0 0 1px var(--line);padding:9% 7% 7% 11%;font-family:"Times New Roman",Times,serif;color:#111;text-align:center;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;font-size:clamp(7px,1.05vw,12.5px);transition:transform .4s}
+.sheet .t1{font-size:1.05em;letter-spacing:.05em}.sheet .ti{font-size:1.7em;font-weight:700;line-height:1.2;margin:.6em 0;text-transform:uppercase}
+.sheet .sm{font-size:.95em;font-style:italic}.sheet .dg{font-weight:700;font-size:1.15em;letter-spacing:.03em}
+.sheet img{max-height:5.5em;max-width:40%;margin:0 auto}
+.sheet .nm{line-height:1.5}
+.stats{display:flex;gap:10px;margin-top:14px}.stats div{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--mute)}.stats b{display:block;font-size:20px;font-weight:400;color:var(--ink)}
+.dl{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.dl .btn{width:100%}
+.dl p{font-size:12.5px;color:var(--mute);text-align:center}
+.saved{font-size:12px;color:var(--dim);text-align:center;margin-top:6px;min-height:16px}
+@media (max-width:1000px){.grid{grid-template-columns:1fr}.side{position:static}.sheet{max-width:420px;margin:0 auto}}
+@media (max-width:560px){.f2{grid-template-columns:1fr}.st{grid-template-columns:1fr 110px 34px}.fig input{width:130px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="./" aria-label="Vyadh Aerospace home"><svg class="logo" viewBox="43.2 38.1 540.4 126.5" role="img" aria-label="Vyadh Aerospace"><path fill-rule="evenodd" d="M220.62 62.88 L133.25 125.38 L161.62 154.38 L171.25 155.25 L177.00 150.00Z M218.38 55.62 L124.88 84.12 L81.25 76.12 L111.75 104.88 L136.88 109.12Z M45.25 40.75 L64.75 59.00 L124.12 73.00 L216.75 47.88 L231.12 41.75 L227.62 40.25Z M561.75 130.00 L560.88 131.12 L560.75 135.38 L560.88 161.00 L561.75 161.62 L581.12 161.38 L581.50 157.50 L580.50 156.12 L568.50 156.12 L567.25 154.88 L567.25 149.88 L567.88 148.25 L578.25 148.12 L579.00 147.50 L579.00 143.38 L578.25 142.62 L568.00 142.50 L567.25 141.38 L567.38 136.38 L568.50 135.50 L580.62 135.62 L581.50 134.50 L581.12 130.50 L580.38 129.88Z M301.88 130.12 L301.12 131.25 L301.38 161.25 L321.12 161.50 L321.50 157.25 L320.38 156.00 L308.50 156.12 L307.75 155.38 L307.88 148.50 L308.50 148.00 L318.62 147.88 L319.38 147.25 L319.62 143.38 L318.62 142.75 L308.50 142.75 L307.62 141.62 L307.62 136.50 L308.75 135.50 L320.88 135.50 L321.62 134.62 L321.25 130.50 L319.88 129.88Z M501.88 130.25 L500.62 129.75 L495.88 129.88 L494.38 131.00 L493.88 133.88 L485.12 157.12 L484.12 158.50 L484.12 161.38 L489.75 161.50 L492.00 156.12 L493.75 154.75 L504.38 154.88 L506.38 157.88 L507.50 161.38 L514.00 161.38 L512.62 155.88 L506.62 142.00 L503.75 133.38Z M498.62 138.38 L499.88 139.38 L502.75 148.38 L501.25 149.50 L495.38 149.38 L494.62 148.38 L496.50 142.50Z M473.50 132.12 L468.62 130.00 L454.38 129.88 L453.38 130.38 L452.88 132.00 L452.88 160.75 L453.50 161.62 L459.50 161.25 L459.75 152.50 L460.88 151.12 L470.12 150.62 L475.12 147.38 L476.62 144.38 L477.38 140.38 L476.50 136.25Z M459.62 136.25 L461.12 135.50 L468.25 136.12 L470.25 138.75 L470.12 142.75 L468.25 144.50 L466.00 145.38 L460.62 145.38 L459.62 143.38Z M335.50 130.12 L334.88 131.25 L335.12 161.25 L340.50 161.62 L341.25 161.12 L341.25 151.50 L342.12 150.38 L343.88 150.25 L346.12 151.38 L352.12 161.25 L359.00 161.62 L358.75 159.75 L352.62 150.00 L352.75 149.00 L357.00 145.25 L358.50 142.12 L358.62 137.75 L356.38 133.12 L351.25 130.12Z M341.25 136.12 L342.38 135.38 L349.50 136.00 L351.88 139.00 L351.38 141.75 L349.12 144.12 L342.00 144.12 L341.25 143.38Z M276.75 130.25 L275.25 129.75 L270.25 129.88 L269.38 130.50 L258.00 160.50 L258.25 161.50 L264.50 161.38 L266.88 155.62 L268.75 154.75 L279.00 154.88 L280.00 155.88 L282.12 161.38 L288.62 161.50 L288.75 160.25Z M273.25 137.88 L275.00 140.62 L277.38 148.62 L276.12 149.50 L270.12 149.50 L269.25 148.00 L271.12 143.62 L271.50 140.75Z M534.62 129.38 L529.75 130.50 L524.38 134.62 L521.38 140.25 L520.62 147.50 L521.62 152.25 L523.62 156.00 L526.00 158.62 L530.25 161.25 L537.62 162.50 L543.12 161.25 L545.50 160.00 L550.00 154.75 L550.25 153.00 L549.12 152.12 L545.38 151.25 L544.25 151.75 L541.62 154.88 L538.50 156.50 L533.88 156.25 L530.12 153.62 L527.88 150.12 L527.38 144.25 L528.00 140.88 L531.75 136.50 L535.00 135.38 L538.00 135.38 L540.38 136.25 L544.50 140.50 L549.50 139.88 L550.12 137.75 L546.25 132.62 L543.75 130.75 L538.50 129.38Z M385.62 129.38 L380.25 130.75 L376.50 133.38 L373.88 136.38 L371.50 142.38 L371.38 150.12 L374.25 156.12 L378.12 159.75 L381.25 161.38 L388.38 162.50 L393.38 161.50 L395.38 160.50 L400.00 156.50 L402.25 153.12 L403.75 148.75 L403.88 143.75 L402.12 138.25 L399.88 134.75 L397.25 132.25 L393.25 130.12Z M386.62 135.25 L390.25 135.50 L393.12 136.88 L395.25 139.38 L396.62 143.50 L396.38 149.50 L395.25 152.25 L393.00 154.62 L388.25 156.75 L384.75 156.50 L380.88 154.00 L377.62 148.25 L377.75 143.38 L379.50 139.50 L382.38 136.62Z M425.25 129.25 L420.25 130.62 L417.00 133.38 L415.25 136.50 L415.38 141.75 L416.88 144.38 L419.25 146.38 L422.75 147.88 L430.62 149.50 L433.00 151.88 L432.75 154.38 L429.50 156.62 L426.12 156.75 L422.38 155.12 L419.62 151.62 L414.62 152.00 L414.00 153.88 L415.50 157.50 L418.62 160.25 L421.62 161.50 L427.62 162.50 L433.38 161.38 L436.62 159.62 L438.62 157.00 L439.88 151.50 L438.38 147.75 L435.00 144.62 L430.62 142.88 L423.62 141.50 L421.62 139.62 L421.50 137.38 L424.00 135.50 L428.38 135.25 L431.25 136.50 L433.75 139.62 L438.62 139.38 L439.12 137.75 L437.25 133.38 L434.00 130.62 L431.00 129.62Z M453.12 40.38 L452.50 41.38 L452.75 107.88 L454.00 108.50 L482.75 108.25 L486.88 107.88 L491.25 106.62 L496.88 104.00 L501.62 100.38 L507.38 93.75 L510.12 88.38 L511.62 81.00 L512.50 79.25 L512.50 69.88 L510.12 60.25 L506.25 53.25 L502.25 48.50 L499.12 45.88 L493.88 43.00 L486.00 40.50Z M466.75 51.75 L479.12 51.62 L485.25 53.00 L489.62 55.25 L492.00 57.25 L496.12 62.75 L497.75 66.88 L498.38 72.12 L497.75 81.88 L493.62 90.00 L491.75 92.12 L487.25 95.25 L483.50 96.62 L475.50 97.38 L468.38 97.50 L466.25 96.38 L465.88 52.62Z M402.50 40.62 L400.50 44.00 L397.62 53.00 L377.88 104.38 L377.38 107.88 L378.62 108.50 L390.62 108.38 L392.38 105.00 L395.50 95.75 L397.12 94.50 L421.38 94.38 L423.75 95.00 L428.38 108.00 L430.38 108.50 L442.12 108.25 L442.38 106.88 L427.75 68.88 L419.25 46.12 L418.88 43.75 L417.25 40.62Z M409.38 56.00 L410.38 56.62 L412.62 62.25 L415.38 71.50 L418.88 80.12 L419.12 82.38 L418.38 82.88 L400.88 83.00 L400.25 82.50 L402.62 74.12 L406.38 65.25Z M580.62 40.38 L568.38 40.25 L567.88 40.75 L567.75 66.25 L567.12 67.25 L538.25 67.38 L537.50 66.12 L537.50 41.00 L535.88 40.25 L524.12 40.62 L524.00 107.62 L524.62 108.50 L536.38 108.50 L537.38 108.00 L537.62 79.88 L538.38 79.12 L567.12 79.25 L567.75 80.25 L567.75 107.62 L569.38 108.62 L579.75 108.50 L581.12 107.88 L581.25 41.12Z M384.62 40.25 L371.00 40.50 L354.62 67.12 L352.88 65.88 L337.25 40.38 L323.62 40.62 L323.62 41.75 L330.25 53.38 L347.00 80.75 L347.50 83.00 L347.38 107.62 L347.88 108.25 L359.38 108.62 L360.50 107.88 L360.75 82.38 L361.38 79.75 L385.00 42.00Z M254.75 40.38 L254.38 41.62 L278.12 107.62 L281.12 108.62 L293.50 108.38 L296.12 103.12 L299.00 93.50 L300.00 92.00 L309.12 64.88 L317.12 43.62 L317.38 40.50 L304.75 40.25 L304.12 40.75 L296.50 61.88 L293.75 71.25 L292.62 73.12 L291.38 78.12 L290.25 79.88 L290.00 82.25 L287.62 89.12 L286.50 90.12 L285.50 89.50 L268.62 41.12 L267.25 40.25Z"/></svg></a><nav><a href="./#programs">Programs</a><a href="gate.html">GATE</a><a href="engineering-calculators.html">Calculators</a><a href="shop.html">Shop</a><a class="cta" href="./#contact">Contact</a></nav></div></header>
+<section class="pagehead"><div class="wrap">
+  <p class="kicker">Project Report Maker</p>
+  <h1>Your project report, perfectly formatted.</h1>
+  <p>Fill in your details and chapters. Get a submission-ready PDF with cover page, certificate, declaration, acknowledgement, abstract, contents, list of figures, numbered chapters, page numbers and references, in the standard university format.</p>
+</div></section>
+<main class="wrap">
+ <div class="grid">
+  <form id="form" onsubmit="return false">
+   <div class="card"><h2><i>1</i>Project and college</h2><p class="sub">Shown on the cover page and certificate. <a href="#" id="sample">Fill with a sample</a></p>
+    <div class="f2">
+     <label class="fl full">Project title<input id="title" placeholder="Design and CFD Analysis of a Hybrid Rocket Nozzle"></label>
+     <label class="fl">Degree<select id="degree"><option>Bachelor of Technology</option><option>Bachelor of Engineering</option><option>Master of Technology</option><option>Master of Engineering</option><option>Diploma in Engineering</option></select></label>
+     <label class="fl">Branch<input id="branch" placeholder="Mechanical Engineering"></label>
+     <label class="fl">Department<input id="dept" placeholder="Department of Mechanical Engineering"></label>
+     <label class="fl">College<input id="college" placeholder="ABC Institute of Technology"></label>
+     <label class="fl">University<input id="univ" placeholder="XYZ Technological University"></label>
+     <label class="fl">City<input id="city" placeholder="Ahmedabad"></label>
+     <label class="fl">Academic year<input id="ay" placeholder="2026–27"></label>
+     <label class="fl">Month and year of submission<input id="month" placeholder="May 2027"></label>
+     <label class="fl full">College logo (optional)<input id="logo" type="file" accept="image/png,image/jpeg"></label>
+    </div></div>
+   <div class="card"><h2><i>2</i>Students and guide</h2><p class="sub">Up to six students.</p>
+    <div class="list" id="students"></div><button class="btn btn-ghost" type="button" id="addS" style="margin-top:8px;min-height:36px">Add student</button>
+    <div class="f2" style="margin-top:14px">
+     <label class="fl">Guide name<input id="guide" placeholder="Prof. A. B. Sharma"></label>
+     <label class="fl">Guide designation<input id="guideD" placeholder="Assistant Professor"></label>
+     <label class="fl">Head of department<input id="hod" placeholder="Dr. C. D. Patel"></label>
+     <label class="fl">HOD designation<input id="hodD" placeholder="Professor and Head"></label>
+    </div></div>
+   <div class="card"><h2><i>3</i>Front pages</h2><p class="sub">The certificate and declaration are written for you. Edit the acknowledgement as you like.</p>
+    <div class="f2">
+     <label class="fl full">Abstract<textarea id="abstract" placeholder="Summarise the problem, method, key results and conclusion in 200–300 words."></textarea></label>
+     <label class="fl full">Keywords<input id="keywords" placeholder="hybrid rocket, nozzle, CFD, thrust coefficient"></label>
+     <label class="fl full">Acknowledgement<textarea id="ack"></textarea></label>
+    </div></div>
+   <div class="card"><h2><i>4</i>Chapters</h2><p class="sub">Write or paste each chapter. Leave a blank line between paragraphs. Start a line with <b>##</b> for a numbered sub-heading and <b>-</b> for a bullet point. Add figures with captions to any chapter.</p>
+    <div class="list" id="chapters"></div><button class="btn btn-ghost" type="button" id="addC" style="margin-top:10px;min-height:36px">Add chapter</button></div>
+   <div class="card"><h2><i>5</i>References</h2><p class="sub">One reference per line. They are numbered [1], [2], … in order.</p>
+    <label class="fl full"><textarea id="refs" placeholder="J. D. Anderson, Fundamentals of Aerodynamics, 6th ed., McGraw-Hill, 2017."></textarea></label></div>
+  </form>
+  <aside class="side">
+   <div class="sheet" id="sheet"></div>
+   <div class="stats"><div><b id="sW">0</b>words</div><div><b id="sC">0</b>chapters</div><div><b id="sF">0</b>figures</div></div>
+   <div class="dl"><button class="btn btn-primary" type="button" id="final">Download final PDF</button><button class="btn btn-ghost" type="button" id="prev">Free preview PDF (watermarked)</button><p>The final PDF without the watermark is included with Vyadh Pro (₹149, one-time).</p></div>
+   <div class="saved" id="saved"></div>
+  </aside>
+ </div>
+</main>
+<dialog class="modal" id="pro"><button class="x" aria-label="Close" onclick="this.closest('dialog').close()" style="background:none">×</button>
+  <div class="mh"><span class="badge pro">Vyadh Pro</span><h2 style="margin-top:10px">Final project report PDF</h2></div>
+  <div class="mb"><p class="price">₹149 <small style="font-size:15px;color:var(--mute)">one-time</small></p>
+  <ul><li>Clean, watermark-free report PDF, as many times as you need</li><li>Reports from every virtual lab and Pro calculator</li><li>All future Pro tools</li></ul>
+  <a class="btn btn-primary" href="https://rzp.io/rzp/vyadh-pro-calculators" style="width:100%">Get Vyadh Pro</a>
+  <p class="note" style="font-size:13px;color:var(--mute);margin-top:10px">Your draft is saved in this browser, so you can pay and come back to download it.</p></div>
+</dialog>
+<footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a></div></div></footer>
+<script src="pro.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F=['title','degree','branch','dept','college','univ','city','ay','month','guide','guideD','hod','hodD','abstract','keywords','ack','refs'];
+let students=[],chapters=[],logo=null;
+const v=id=>($(id).value||'').trim()||$(id).placeholder||'';
+function ackDefault(){return `We express our sincere gratitude to our guide, ${v('guide')}, ${v('guideD')}, ${v('dept')}, for the constant guidance, encouragement and valuable suggestions throughout this project.\n\nWe are thankful to ${v('hod')}, ${v('hodD')}, for providing the facilities and support needed to complete this work, and to all the faculty and staff of the department.\n\nFinally, we thank our parents and friends for their support and motivation.`}
+/* ---------- students and chapters UI ---------- */
+function drawStudents(){$('students').innerHTML=students.map((s,i)=>`<div class="st"><input data-i="${i}" data-k="name" placeholder="Student name" value="${esc(s.name)}"><input data-i="${i}" data-k="roll" placeholder="Enrolment no." value="${esc(s.roll)}"><button type="button" class="x" data-rm="${i}" aria-label="Remove">×</button></div>`).join('');
+  $('students').querySelectorAll('input').forEach(e=>e.oninput=()=>{students[e.dataset.i][e.dataset.k]=e.value;changed()});
+  $('students').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{students.splice(b.dataset.rm,1);drawStudents();changed()});$('addS').disabled=students.length>=6}
+function drawChapters(){$('chapters').innerHTML=chapters.map((c,i)=>`<div class="chap"><div class="hd"><b>Chapter ${i+1}</b><input data-i="${i}" data-k="title" placeholder="Chapter title" value="${esc(c.title)}"><button type="button" class="x" data-rm="${i}" aria-label="Remove chapter">×</button></div>
+   <textarea data-i="${i}" data-k="text" placeholder="Write the chapter here.\n\n## A sub-heading\nA paragraph of text.\n\n- A bullet point">${esc(c.text)}</textarea>
+   <div class="figs">${c.figs.map((g,j)=>`<div class="fig"><img src="${g.src}" alt=""><input data-i="${i}" data-j="${j}" placeholder="Figure caption" value="${esc(g.cap)}"><button type="button" class="x" data-rf="${i}:${j}" aria-label="Remove figure">×</button></div>`).join('')}
+   <label class="addf">+ Add figure<input type="file" accept="image/png,image/jpeg" data-af="${i}" hidden multiple></label></div></div>`).join('');
+  $('chapters').querySelectorAll('.hd input,textarea').forEach(e=>e.oninput=()=>{chapters[e.dataset.i][e.dataset.k]=e.value;changed()});
+  $('chapters').querySelectorAll('.fig input').forEach(e=>e.oninput=()=>{chapters[e.dataset.i].figs[e.dataset.j].cap=e.value;changed()});
+  $('chapters').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(chapters[b.dataset.rm].text&&!confirmRemove())return;chapters.splice(b.dataset.rm,1);drawChapters();changed()});
+  $('chapters').querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{const [i,j]=b.dataset.rf.split(':');chapters[i].figs.splice(j,1);drawChapters();changed()});
+  $('chapters').querySelectorAll('[data-af]').forEach(inp=>inp.onchange=async()=>{for(const file of inp.files){chapters[inp.dataset.af].figs.push({src:await readImg(file,1600),cap:file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')})}drawChapters();changed()})}
+let rmArmed=0;function confirmRemove(){if(Date.now()-rmArmed<2500)return true;rmArmed=Date.now();window.VyadhFX&&VyadhFX.toast('Press × again to remove this chapter');return false}
+function readImg(file,max){return new Promise(ok=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.9))};im.src=r.result};r.readAsDataURL(file)})}
+$('addS').onclick=()=>{students.push({name:'',roll:''});drawStudents();changed()};
+$('addC').onclick=()=>{chapters.push({title:'',text:'',figs:[]});drawChapters();changed();setTimeout(()=>{const t=$('chapters').lastElementChild;t&&t.querySelector('input').focus()},50)};
+$('logo').onchange=async()=>{const f=$('logo').files[0];logo=f?await readImg(f,600):null;changed()};
+/* ---------- live cover preview, stats, autosave ---------- */
+function names(){const s=students.filter(x=>x.name.trim());return s.length?s:[{name:'Student Name',roll:'Enrolment No.'}]}
+function cover(){const n=names();$('sheet').innerHTML=`<div><div class="t1">A PROJECT REPORT ON</div><div class="ti">${esc(v('title'))}</div><div class="sm">Submitted in partial fulfilment of the requirements<br>for the award of the degree of</div><div class="dg" style="margin-top:.6em">${esc(v('degree')).toUpperCase()}</div><div>in</div><div class="dg">${esc(v('branch')).toUpperCase()}</div></div>
+  <div class="nm"><div class="sm">Submitted by</div>${n.map(s=>`<div><b>${esc(s.name)}</b>${s.roll?' ('+esc(s.roll)+')':''}</div>`).join('')}<div class="sm" style="margin-top:.6em">Under the guidance of</div><div><b>${esc(v('guide'))}</b></div><div>${esc(v('guideD'))}</div></div>
+  ${logo?`<img src="${logo}" alt="">`:''}<div><div class="dg" style="font-size:1em">${esc(v('dept')).toUpperCase()}</div><div class="dg" style="font-size:1.05em">${esc(v('college')).toUpperCase()}</div><div>${esc(v('univ'))}, ${esc(v('city'))}</div><div style="margin-top:.4em">${esc(v('month'))}</div></div>`}
+function stats(){const w=[v('abstract'),...chapters.map(c=>c.text)].join(' ').split(/\s+/).filter(Boolean).length;$('sW').textContent=w.toLocaleString('en-IN');$('sC').textContent=chapters.length;$('sF').textContent=chapters.reduce((a,c)=>a+c.figs.length,0)}
+let saveT;function changed(){cover();stats();clearTimeout(saveT);saveT=setTimeout(save,600)}
+function save(){const d={f:{},students,chapters:chapters.map(c=>({title:c.title,text:c.text,figs:c.figs}))};F.forEach(k=>d.f[k]=$(k).value);
+  try{localStorage.setItem('vyadh_report',JSON.stringify(d));$('saved').textContent='Draft saved in this browser '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}
+  catch(e){try{d.chapters=chapters.map(c=>({title:c.title,text:c.text,figs:[]}));localStorage.setItem('vyadh_report',JSON.stringify(d));$('saved').textContent='Draft text saved (figures are too large to keep; add them again before downloading)'}catch(e2){}}}
+function load(){try{const d=JSON.parse(localStorage.getItem('vyadh_report')||'null');if(!d)return false;F.forEach(k=>{if(d.f[k]!=null)$(k).value=d.f[k]});students=d.students||[];chapters=d.chapters||[];return true}catch(e){return false}}
+F.forEach(k=>$(k).addEventListener('input',changed));
+$('sample').onclick=e=>{e.preventDefault();const S={title:'Design and CFD Analysis of a Convergent–Divergent Nozzle for a Hybrid Rocket Motor',branch:'Mechanical Engineering',dept:'Department of Mechanical Engineering',college:'ABC Institute of Technology',univ:'XYZ Technological University',city:'Ahmedabad',ay:'2026–27',month:'May 2027',guide:'Prof. A. B. Sharma',guideD:'Assistant Professor',hod:'Dr. C. D. Patel',hodD:'Professor and Head',
+  abstract:'Hybrid rocket motors combine a solid fuel with a liquid or gaseous oxidiser, giving throttling and restart capability with improved safety. This project designs a convergent–divergent nozzle for a laboratory hybrid motor using isentropic flow relations and verifies the design with computational fluid dynamics. The predicted thrust coefficient and exit Mach number agree with the one-dimensional design within 3%, and the study identifies the effect of expansion ratio on thrust at sea level.',keywords:'hybrid rocket, nozzle design, CFD, thrust coefficient, isentropic flow',refs:'G. P. Sutton and O. Biblarz, Rocket Propulsion Elements, 9th ed., Wiley, 2017.\nJ. D. Anderson, Modern Compressible Flow, 3rd ed., McGraw-Hill, 2003.\nM. J. Chiaverini and K. K. Kuo, Fundamentals of Hybrid Rocket Combustion and Propulsion, AIAA, 2007.'};
+  Object.entries(S).forEach(([k,val])=>$(k).value=val);$('ack').value='';$('ack').value=ackDefault();
+  students=[{name:'Riya Shah',roll:'220123001'},{name:'Arjun Mehta',roll:'220123002'},{name:'Kunal Desai',roll:'220123003'}];
+  chapters=[{title:'Introduction',text:'Rocket propulsion works on Newton\'s third law: the motor expels mass at high velocity and the reaction produces thrust.\n\n## Hybrid rocket motors\nA hybrid motor stores the fuel as a solid grain and the oxidiser as a liquid or gas. The oxidiser flow can be controlled, so the motor can be throttled, shut down and restarted.\n\n## Objectives\n- Design a nozzle for the laboratory hybrid motor\n- Verify the design using CFD\n- Study the effect of expansion ratio on thrust',figs:[]},{title:'Literature Review',text:'Sutton and Biblarz present the one-dimensional theory of rocket nozzles used in this work.\n\nAnderson describes the isentropic relations between area ratio and Mach number.',figs:[]},{title:'Methodology',text:'## Nozzle design\nThe throat area is found from the required mass flow rate and chamber conditions, and the exit area from the design pressure ratio.\n\n## CFD set-up\nA two-dimensional axisymmetric model was meshed and solved with a density-based solver.',figs:[]},{title:'Results and Discussion',text:'The exit Mach number from CFD was 2.94 against 3.02 from theory, and the thrust coefficient differed by 2.6%.',figs:[]},{title:'Conclusion and Future Scope',text:'The nozzle design method was verified. Future work will include a contoured bell nozzle and hot-fire testing.',figs:[]}];
+  drawStudents();drawChapters();changed();window.VyadhFX&&VyadhFX.toast('Sample filled in. Replace it with your project')};
+/* ---------- PDF engine ---------- */
+async function lib(){if(window.jspdf)return;await new Promise((ok,no)=>{const s=document.createElement('script');s.src='jspdf.umd.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+const PW=210,PH=297,ML=38,MR=25,MT=25,MB=25,TW=PW-ML-MR,LH=6.35;
+const roman=n=>{const r=[[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']];let s='';for(const [k,c] of r)while(n>=k){s+=c;n-=k}return s};
+function layoutBody(d,record){/* renders the chapters and references from a new page; returns entries and figures with body page numbers */
+  const toc=[],lof=[];let y=MT,page=1;const np=()=>{d.addPage();page++;y=MT};
+  const para=(text,opt={})=>{d.setFont('times',opt.bold?'bold':'normal');d.setFontSize(opt.size||12);const w=opt.indent?TW-opt.indent:TW,lines=d.splitTextToSize(text,w);
+    lines.forEach((ln,k)=>{if(y+LH>PH-MB)np();const last=k===lines.length-1;d.text(ln,ML+(opt.indent||0),y+4.2,{align:(!last&&!opt.left)?'justify':'left',maxWidth:w});y+=LH});y+=opt.after!=null?opt.after:2.5};
+  chapters.forEach((c,ci)=>{if(ci>0||page>1)np();toc.push({lvl:0,t:`${ci+1}. ${c.title||'Chapter '+(ci+1)}`,p:page});
+    d.setFont('times','bold');d.setFontSize(14);d.text(`CHAPTER ${ci+1}`,PW/2+(ML-MR)/2,y+6,{align:'center'});y+=10;d.setFontSize(16);
+    d.splitTextToSize((c.title||'').toUpperCase(),TW).forEach(l=>{d.text(l,PW/2+(ML-MR)/2,y+6,{align:'center'});y+=8});y+=8;
+    let sub=0;const blocks=(c.text||'').replace(/\r/g,'').split(/\n\s*\n/);
+    blocks.forEach(b=>{const lines=b.split('\n');let buf=[];const flush=()=>{if(buf.length){para(buf.join(' '));buf=[]}};
+      lines.forEach(l=>{const t=l.trim();if(!t)return;if(t.startsWith('## ')){flush();sub++;if(y+LH*3>PH-MB)np();const h=`${ci+1}.${sub} ${t.slice(3).trim()}`;toc.push({lvl:1,t:h,p:page});para(h,{bold:true,size:13,left:true,after:1.5})}
+        else if(/^[-*•] /.test(t)){flush();if(y+LH>PH-MB)np();d.setFont('times','normal');d.setFontSize(12);d.text('•',ML+3,y+4.2);para(t.slice(2).trim(),{indent:8,after:0.5})}else buf.push(t)});flush()});
+    c.figs.forEach((g,fi)=>{const im=d.getImageProperties(g.src),wmax=TW*0.85,hmax=110;let w=wmax,h=w*im.height/im.width;if(h>hmax){h=hmax;w=h*im.width/im.height}
+      if(y+h+14>PH-MB)np();d.addImage(g.src,'JPEG',ML+(TW-w)/2,y+2,w,h);y+=h+6;const cap=`Fig. ${ci+1}.${fi+1}: ${g.cap||''}`;lof.push({t:cap,p:page});d.setFont('times','italic');d.setFontSize(11);d.splitTextToSize(cap,TW).forEach(l=>{d.text(l,PW/2+(ML-MR)/2,y+4,{align:'center'});y+=5.5});y+=5})});
+  const refs=v('refs').split('\n').map(s=>s.trim()).filter(Boolean);
+  if(refs.length){np();toc.push({lvl:0,t:'References',p:page});d.setFont('times','bold');d.setFontSize(16);d.text('REFERENCES',PW/2+(ML-MR)/2,y+6,{align:'center'});y+=16;
+    refs.forEach((r,i)=>{d.setFont('times','normal');d.setFontSize(12);if(y+LH>PH-MB)np();d.text(`[${i+1}]`,ML,y+4.2);para(r,{indent:10,left:true,after:2})})}
+  return {toc,lof,pages:page}}
+function centre(d,text,y,size,style){d.setFont('times',style||'normal');d.setFontSize(size);const ls=d.splitTextToSize(text,TW);ls.forEach((l,i)=>d.text(l,PW/2+(ML-MR)/2,y+i*size*0.45,{align:'center'}));return y+ls.length*size*0.45}
+function heading(d,t){d.setFont('times','bold');d.setFontSize(16);d.text(t,PW/2+(ML-MR)/2,MT+8,{align:'center'});return MT+22}
+function bodyText(d,text,y){d.setFont('times','normal');d.setFontSize(12);text.split(/\n\s*\n/).forEach(p=>{const ls=d.splitTextToSize(p.replace(/\n/g,' ').trim(),TW);ls.forEach((l,k)=>{d.text(l,ML,y+4.2,{align:k<ls.length-1?'justify':'left',maxWidth:TW});y+=LH});y+=3});return y}
+async function build(watermark){await lib();const {jsPDF}=window.jspdf;
+  const scratch=new jsPDF({unit:'mm',format:'a4'});const L=layoutBody(scratch);
+  const d=new jsPDF({unit:'mm',format:'a4'}),n=names(),who=n.map(s=>s.name).join(', '),title=v('title');d.setProperties({title,author:who,creator:'Vyadh Aerospace Project Report Maker'});
+  /* cover */
+  let y=MT+8;y=centre(d,'A PROJECT REPORT ON',y,13,'bold')+6;y=centre(d,title.toUpperCase(),y,18,'bold')+8;y=centre(d,'Submitted in partial fulfilment of the requirements for the award of the degree of',y,12,'italic')+6;
+  y=centre(d,v('degree').toUpperCase(),y,14,'bold')+2;y=centre(d,'in',y,12)+2;y=centre(d,v('branch').toUpperCase(),y,14,'bold')+10;y=centre(d,'Submitted by',y,12,'italic')+3;
+  n.forEach(s=>{y=centre(d,`${s.name}${s.roll?'  ('+s.roll+')':''}`,y,13,'bold')+1.5});y+=6;y=centre(d,'Under the guidance of',y,12,'italic')+3;y=centre(d,v('guide'),y,13,'bold');y=centre(d,v('guideD'),y,12)+8;
+  if(logo){const im=d.getImageProperties(logo),h=26,w=Math.min(60,h*im.width/im.height);d.addImage(logo,'JPEG',PW/2+(ML-MR)/2-w/2,y,w,w*im.height/im.width);y+=w*im.height/im.width+8}
+  y=Math.max(y,PH-MB-34);y=centre(d,v('dept').toUpperCase(),y,12,'bold')+1;y=centre(d,v('college').toUpperCase(),y,14,'bold')+1;y=centre(d,`${v('univ')}, ${v('city')}`,y,12)+2;centre(d,v('month'),y,12);
+  d.setLineWidth(0.6);d.rect(ML-10,MT-10,TW+20,PH-MT-MB+20);
+  const fr=[];const fp=t=>{d.addPage();fr.push(t);return heading(d,t)};
+  /* certificate */
+  y=fp('CERTIFICATE');y=bodyText(d,`This is to certify that the project report entitled "${title}" submitted by ${who} in partial fulfilment of the requirements for the award of the degree of ${v('degree')} in ${v('branch')} of ${v('univ')} is a bonafide record of the work carried out by them under my supervision and guidance during the academic year ${v('ay')}.`,y);
+  y=Math.max(y+30,190);d.setFont('times','bold');d.text(v('guide'),ML,y);d.text(v('hod'),PW-MR,y,{align:'right'});d.setFont('times','normal');d.text(v('guideD'),ML,y+6);d.text(v('hodD'),PW-MR,y+6,{align:'right'});d.text('Project Guide',ML,y+12);d.text('Head of Department',PW-MR,y+12,{align:'right'});
+  d.text('External Examiner',ML,y+40);d.text('Date:',PW-MR-40,y+40);d.text(`Place: ${v('city')}`,PW-MR-40,y+46);
+  /* declaration */
+  y=fp('DECLARATION');y=bodyText(d,`We hereby declare that the project report entitled "${title}", submitted to the ${v('dept')}, ${v('college')}, ${v('univ')}, in partial fulfilment of the requirements for the award of the degree of ${v('degree')} in ${v('branch')}, is a record of original work done by us under the guidance of ${v('guide')}. The results in this report have not been submitted, in part or in full, to any other university or institute for the award of any degree or diploma.`,y)+20;
+  d.setFont('times','normal');n.forEach(s=>{d.text(`${s.name}${s.roll?'  ('+s.roll+')':''}`,ML,y);d.text('Signature',PW-MR-48,y);d.line(PW-MR-30,y+0.8,PW-MR,y+0.8);y+=12});d.text(`Date:`,ML,y+8);d.text(`Place: ${v('city')}`,ML,y+14);
+  /* acknowledgement, abstract */
+  y=fp('ACKNOWLEDGEMENT');y=bodyText(d,($('ack').value.trim()||ackDefault()),y)+10;d.setFont('times','bold');n.forEach(s=>{d.text(s.name,PW-MR,y,{align:'right'});y+=6});
+  y=fp('ABSTRACT');y=bodyText(d,v('abstract'),y);if(v('keywords')){d.setFont('times','bold');d.text('Keywords:',ML,y+4);d.setFont('times','italic');d.text(d.splitTextToSize(v('keywords'),TW-22),ML+22,y+4)}
+  /* contents and list of figures */
+  const tocLines=[['Certificate',null],['Declaration',null],['Acknowledgement',null],['Abstract',null],...(L.lof.length?[['List of Figures',null]]:[]),...L.toc.map(e=>[e.t,e.p,e.lvl])];
+  let tocStart=fr.length;y=fp('CONTENTS');const front={Certificate:1,Declaration:2,Acknowledgement:3,Abstract:4};
+  const tocRow=(t,p,lvl)=>{if(y>PH-MB-6){d.addPage();fr.push('CONTENTS');y=MT}d.setFont('times',lvl===0?'bold':'normal');d.setFontSize(12);const x=ML+(lvl===1?8:0),ls=d.splitTextToSize(t,TW-30-(x-ML));ls.forEach((l,i)=>{d.text(l,x,y+4.2);if(i===ls.length-1){const tw=d.getTextWidth(l);d.setFont('times','normal');let dots='';const room=PW-MR-12-(x+tw+2);while(d.getTextWidth(dots+' .')<room)dots+=' .';d.text(dots,x+tw+1,y+4.2);d.text(String(p),PW-MR,y+4.2,{align:'right'})}y+=LH})};
+  const lofAt=L.lof.length?fr.length+Math.ceil(tocLines.length/30):0;
+  tocLines.forEach(r=>{const p=r[1]!=null?r[1]:roman(r[0]==='List of Figures'?lofAt:front[r[0]]);tocRow(r[0],p,r[2]==null?0:r[2])});
+  if(L.lof.length){y=fp('LIST OF FIGURES');L.lof.forEach(f=>{if(y>PH-MB-6){d.addPage();fr.push('LIST OF FIGURES');y=MT}d.setFont('times','normal');const ls=d.splitTextToSize(f.t,TW-16);ls.forEach((l,i)=>{d.text(l,ML,y+4.2);if(i===ls.length-1)d.text(String(f.p),PW-MR,y+4.2,{align:'right'});y+=LH})})}
+  const frontPages=d.getNumberOfPages();
+  /* body */
+  d.addPage();layoutBody(d);
+  /* page numbers and watermark */
+  const total=d.getNumberOfPages();for(let i=1;i<=total;i++){d.setPage(i);d.setFont('times','normal');d.setFontSize(11);if(i>1)d.text(i<=frontPages?roman(i-1):String(i-frontPages),PW/2+(ML-MR)/2,PH-12,{align:'center'});
+    if(watermark){d.saveGraphicsState();d.setGState(new d.GState({opacity:0.13}));d.setFont('helvetica','bold');d.setFontSize(46);d.setTextColor(30,96,214);d.text('PREVIEW',PW/2,PH/2,{align:'center',angle:35});d.setFontSize(14);d.text('vyadhaerospace.online/report-maker',PW/2,PH/2+16,{align:'center',angle:35});d.restoreGraphicsState();d.setTextColor(0)}}
+  return d}
+async function download(final){if(!chapters.length){window.VyadhFX&&VyadhFX.toast('Add at least one chapter first');return}
+  if(final&&!VyadhPro.has('tools')){save();$('pro').showModal();return}const b=final?$('final'):$('prev'),t=b.textContent;b.disabled=true;b.textContent='Preparing…';
+  try{const d=await build(!final);d.save(`${(v('title')||'Project report').slice(0,60).replace(/[^\w\s-]/g,'').trim()}${final?'':' (preview)'}.pdf`);final&&window.VyadhFX&&VyadhFX.confetti()}catch(e){console.error(e);window.VyadhFX&&VyadhFX.toast('Could not build the PDF. Try smaller images.')}
+  b.disabled=false;b.textContent=t}
+$('final').onclick=()=>download(true);$('prev').onclick=()=>download(false);
+if(!load()){students=[{name:'',roll:''}];chapters=[{title:'Introduction',text:'',figs:[]}]}
+if(!$('ack').value)$('ack').placeholder='We express our sincere gratitude to our guide…';
+drawStudents();drawChapters();cover();stats();
+</script>
+<script src="anim.js" defer></script>
+<script src="fx.js" defer></script>
+</body>
+</html>
