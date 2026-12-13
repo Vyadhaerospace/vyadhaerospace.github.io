@@ -15,7 +15,7 @@ main.wrap{margin-top:-30px;position:relative;z-index:2}
 .leg{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);padding:4px 4px 0}
 .leg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
 .flight{position:relative;margin-top:18px;border-radius:14px;overflow:hidden;background:#071426;border:1px solid #0E2238;box-shadow:0 30px 70px -40px rgba(46,143,224,.55)}
-#fc{display:block;width:100%;height:auto;aspect-ratio:2.5/1}
+#fc{display:block;width:100%;height:auto;aspect-ratio:2.5/1}#f3{width:100%;aspect-ratio:2.5/1;cursor:grab}@media (max-width:700px){#f3{aspect-ratio:1/1}}
 .fhud{position:absolute;left:16px;top:14px;display:flex;gap:12px;flex-wrap:wrap;pointer-events:none}
 .fhud div{color:#C9D7E5;font-size:12px;background:rgba(6,17,31,.72);padding:8px 12px;border-radius:10px}
 .fhud b{display:block;color:#fff;font-weight:400;font-size:24px;font-stretch:108%;font-variant-numeric:tabular-nums}
@@ -59,7 +59,7 @@ main.wrap{margin-top:-30px;position:relative;z-index:2}
   <div class="design"><canvas id="rc" width="1320" height="300" aria-label="Rocket side view with centre of gravity and centre of pressure"></canvas>
     <div class="leg"><span><i style="background:conic-gradient(#0F2236 0 25%,#FFC56E 0 50%,#0F2236 0 75%,#FFC56E 0)"></i>Centre of gravity (with motor)</span><span><i style="background:#E0452E"></i>Centre of pressure (Barrowman)</span><span id="cal"></span></div>
     <div class="chips" id="chips"></div></div>
-  <div class="flight"><canvas id="fc" width="1320" height="528" aria-label="Animated flight"></canvas>
+  <div class="flight"><canvas id="fc" width="1320" height="528" aria-label="Animated flight"></canvas><canvas id="f3" style="display:none" aria-label="3D launch. Drag to look around."></canvas>
     <div class="fhud"><div class="big">Apogee<b id="hA">–</b></div><div>Max speed<b id="hV">–</b></div><div>Time<b id="hT">0.0 s</b></div><div>Altitude now<b id="hH">0 m</b></div></div>
     <button class="btn btn-primary" id="launch" type="button">Launch</button></div>
 
@@ -164,7 +164,7 @@ function run(){I=inputs();R=VRocket.rocketCalc(I);stopFlight();
   const dd=R.delay-R.bestDelay;ch.push(Math.abs(dd)>1.5?`<span class="bad">⚠ The parachute opens ${dd<0?'before':'after'} the top at ${f(Math.abs(ej.v),0)} m/s. A ${Math.max(0,Math.round(R.bestDelay))} s delay is better.</span>`:`<span>✓ Parachute opens near the top</span>`);
   ch.push(R.vt&&R.vt>6.5?`<span class="bad">⚠ Lands at ${f(R.vt,1)} m/s: use a parachute of about ${f(chuteFor(4.5),0)} cm</span>`:`<span>✓ Gentle landing</span>`);
   if(R.maxM>0.8)ch.push(`<span class="bad">⚠ Reaches Mach ${f(R.maxM,2)}: transonic drag makes the apogee optimistic</span>`);
-  $('chips').innerHTML=ch.join('');drawRocket();drawTime();drawFlight(0,true)}
+  $('chips').innerHTML=ch.join('');drawRocket();drawTime();window.Rocket3D&&Rocket3D.design(I,R);drawFlight(0,true)}
 IDS.forEach(id=>$(id).addEventListener('input',()=>{$('presets').querySelectorAll('button').forEach(x=>x.classList.remove('on'));run()}));
 /* ---------- rocket drawing ---------- */
 const rc=$('rc'),rx=rc.getContext('2d'),RW=rc.width,RH=rc.height;
@@ -206,7 +206,7 @@ function stopFlight(){if(anim){cancelAnimationFrame(anim);anim=null}smoke=[];$('
 function stateAt(t){/* ascent from the simulation, then parachute descent with drift */const P=R.path,ej=R.ej||{t:R.tApo,h:R.apo,v:0};
   if(t<=ej.t){let k=P.findIndex(p=>p[0]>=t);if(k<0)k=P.length-1;const p=P[k];return {h:Math.max(0,p[1]),v:p[2],x:0,phase:t<R.tb?'burn':'coast'}}
   const vt=R.vt||8,open=Math.min(1,(t-ej.t)/1.2),h=Math.max(0,ej.h-vt*(t-ej.t)*open);return {h,v:-vt,x:I.wind*(t-ej.t),phase:h<=0?'landed':'chute'}}
-function drawFlight(t,still){const apo=Math.max(R.apo,10),ground=FH-46,top=128,sc=(ground-top)/apo,st=stateAt(t);
+function drawFlight(t,still){if(window.Rocket3D){const st=stateAt(t);Rocket3D.show(t,st,still);$('hT').textContent=f(t,1)+' s';$('hH').textContent=f(st.h,0)+' m';return st}const apo=Math.max(R.apo,10),ground=FH-46,top=128,sc=(ground-top)/apo,st=stateAt(t);
   const sky=fx.createLinearGradient(0,0,0,FH);const k=Math.min(1,st.h/Math.max(apo,300)*0.6);sky.addColorStop(0,`rgb(${Math.round(10+40*(1-k))},${Math.round(30+70*(1-k))},${Math.round(60+90*(1-k))})`);sky.addColorStop(1,'#1D4E7E');fx.fillStyle=sky;fx.fillRect(0,0,FW,FH);
   fx.fillStyle='#0E2C1E';fx.fillRect(0,ground,FW,FH-ground);fx.fillStyle='#1B4A30';fx.fillRect(0,ground,FW,4);
   /* altitude scale */
@@ -247,6 +247,8 @@ $('pdf').onclick=async()=>{if(needPro())return;const b=$('pdf');b.disabled=true;
   b.disabled=false;b.textContent='PDF flight report'};
 setPreset(0);
 </script>
+<script>document.addEventListener('rocket3d',()=>{if(window.Rocket3D&&I){Rocket3D.design(I,R);drawFlight(0,true)}})</script>
+<script type="module" src="rocket3d.js"></script>
 <script src="anim.js" defer></script>
 <script src="fx.js" defer></script>
 </body>

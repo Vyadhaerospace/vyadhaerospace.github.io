@@ -10,6 +10,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Vyadh Drone Design Studio","applicationCategory":"EngineeringApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
 <style>
 main.wrap{margin-top:-30px;position:relative;z-index:2}
+#d3{width:100%;aspect-ratio:2.2/1;cursor:grab}@media (max-width:700px){#d3{aspect-ratio:4/3}}#d3:active{cursor:grabbing}.hint3d{position:absolute;right:16px;top:14px;font-size:12px;color:#9FC3E6;background:rgba(7,20,38,.55);padding:5px 10px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .4s}#d3[style*="block"]~.hint3d{opacity:1}
 .stage{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(90% 120% at 50% 0%,#12335A 0%,#071426 70%);box-shadow:0 30px 70px -40px rgba(46,143,224,.55);border:1px solid #0E2238}
 #dc{display:block;width:100%;height:auto;aspect-ratio:2.2/1}
 .hud{position:absolute;left:16px;top:14px;display:flex;gap:12px;flex-wrap:wrap;pointer-events:none}
@@ -58,6 +59,8 @@ details.adv{margin-top:12px;border:0;padding:0;background:transparent}details.ad
 <main class="wrap">
   <div class="stage">
     <canvas id="dc" width="1320" height="600" aria-label="Animated drone at hover"></canvas>
+    <canvas id="d3" aria-label="3D drone at hover. Drag to rotate, scroll to zoom." style="display:none"></canvas>
+    <div class="hint3d">Drag to rotate · scroll to zoom</div>
     <div class="hud"><div class="big">Flight time<b id="hT">–</b></div><div>All-up weight<b id="hW">–</b></div><div>Hover power<b id="hP">–</b></div><div>Hover rpm<b id="hR">–</b></div></div>
     <div class="chips" id="chips"></div>
   </div>
@@ -151,7 +154,7 @@ function run(){I=inputs();R=VDrone.droneCalc(I);const ch_=VDrone.CHEM[I.chem],hi
   ch.push(R.tipMax<0.6?`<span class="ok">✓ Prop tips subsonic</span>`:`<span class="bad">⚠ Prop tip Mach ${f(R.tipMax,2)} at full power: noisy and inefficient</span>`);
   ch.push(R.battFrac<0.5?`<span class="ok">✓ Battery ${f(R.battFrac*100,0)}% of weight</span>`:`<span class="bad">⚠ Battery is ${f(R.battFrac*100,0)}% of the weight: little gain from more</span>`);
   ch.push(best[0]>I.mAh*1.15?`<span>Longest flight ${mmss(best[1])} min with about ${f(Math.round(best[0]/100)*100,0)} mAh</span>`:`<span class="ok">✓ Battery is near the best size</span>`);
-  $('chips').innerHTML=ch.join('');drawSweep();if(reduce)drawDrone(0)}
+  $('chips').innerHTML=ch.join('');drawSweep();window.Drone3D&&Drone3D.update(I,R);if(reduce)drawDrone(0)}
 document.querySelectorAll('#n,#dry,#payload,#chem,#S,#mAh,#D,#P,#TW,#alt,#Ct,#FM,#etaM,#etaE,#avW,#usable').forEach(e=>e.addEventListener('input',()=>{$('presets').querySelectorAll('button').forEach(x=>x.classList.remove('on'));run()}));
 $('fit').onclick=()=>{const t=num('tgt',20),c=VDrone.batteryFor(inputs(),t,200,200000);
   if(c){$('mAh').value=c;run();$('fitMsg').textContent=`${f(c,0)} mAh gives ${mmss(R.t)} min. Battery weight is included.`;window.VyadhFX&&VyadhFX.toast('Battery found')}
@@ -206,7 +209,7 @@ function drawDrone(time){const t=time/1000,n=I.n,D=I.D*0.0254,Rarm=Math.max(R.di
     for(let i=0;i<4;i++){const j=(i+1)%4;cx.fillStyle=side;cx.beginPath();cx.moveTo(B[i][0],B[i][1]);cx.lineTo(B[j][0],B[j][1]);cx.lineTo(T[j][0],T[j][1]);cx.lineTo(T[i][0],T[i][1]);cx.closePath();cx.fill()}
     cx.fillStyle=top;cx.beginPath();T.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fill()}}
 let vis=true;new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!reduce)requestAnimationFrame(loop)}).observe(cv);
-function loop(ts){if(!vis)return;drawDrone(ts);requestAnimationFrame(loop)}
+function loop(ts){if(!vis||window.Drone3D)return;drawDrone(ts);requestAnimationFrame(loop)}
 /* ---------- Pro ---------- */
 function needPro(){if(VyadhPro.has('tools'))return false;$('pro').showModal();return true}
 const rowsTxt=()=>[...$('out').children].map(d=>[d.querySelector('span').textContent,d.querySelector('b').textContent,d.querySelector('small').textContent]);
@@ -217,7 +220,7 @@ $('pdf').onclick=async()=>{if(needPro())return;const b=$('pdf');b.disabled=true;
   const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'});drawDrone(performance.now());
   d.setFillColor(7,20,38);d.rect(0,0,210,24,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(14);d.text('Drone Design Report',14,11);d.setFont('helvetica','normal');d.setFontSize(9.5);
   d.text(`${I.n}-rotor  |  ${I.S}S ${I.mAh} mAh ${R.chem}  |  ${I.D}x${I.P} in props  |  ${new Date().toLocaleDateString('en-IN')}`,14,18);
-  d.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',14,29,182,182*CH/CW);let y=29+182*CH/CW+8;d.setTextColor(15,34,54);d.setFontSize(10);
+  let img,ih=182*CH/CW;if(window.Drone3D){img=Drone3D.snapshot();const c3=$('d3');ih=182*c3.height/c3.width}else img=cv.toDataURL('image/jpeg',0.9);d.addImage(img,'JPEG',14,29,182,ih);let y=29+ih+8;d.setTextColor(15,34,54);d.setFontSize(10);
   const ins=[['Drone mass without battery',I.dry+' g'],['Payload',I.payload+' g'],['Battery',`${I.S}S ${I.mAh} mAh ${R.chem}`],['Propellers',`${I.D} x ${I.P} in, CT ${I.Ct}, FM ${I.FM}`],['Thrust-to-weight target',String(I.TW)],['Altitude',I.alt+' m']];
   d.setFont('helvetica','bold');d.text('Inputs',14,y);y+=6;d.setFont('helvetica','normal');ins.forEach((r,i)=>{if(i%2){d.setFillColor(244,248,251);d.rect(14,y-4.5,182,6.5,'F')}d.text(r[0],16,y);d.text(r[1],194,y,{align:'right'});y+=6.5});
   y+=3;d.setFont('helvetica','bold');d.text('Results',14,y);y+=6;d.setFont('helvetica','normal');
@@ -228,6 +231,8 @@ $('pdf').onclick=async()=>{if(needPro())return;const b=$('pdf');b.disabled=true;
   b.disabled=false;b.textContent='PDF design report'};
 run();if(!reduce)requestAnimationFrame(loop);else drawDrone(0);
 </script>
+<script>document.addEventListener('drone3d',()=>window.Drone3D&&I&&Drone3D.update(I,R))</script>
+<script type="module" src="drone3d.js"></script>
 <script src="anim.js" defer></script>
 <script src="fx.js" defer></script>
 </body>
