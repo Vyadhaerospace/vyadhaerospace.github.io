@@ -22,6 +22,46 @@
     p.innerHTML='<a href="gate.html">'+(d>0?'<b>GATE 2027 in '+d+' day'+(d>1?'s':'')+'.</b> Free daily test':'<b>GATE 2027 is on.</b> Last-minute practice')+'<em>Start →</em></a><button aria-label="Hide this">×</button>';
     p.querySelector('button').onclick=function(){p.classList.remove('on');setTimeout(function(){p.remove()},500);try{localStorage.setItem('vyadh_gpill_x',Date.now())}catch(e){}};
     setTimeout(function(){document.body.appendChild(p);requestAnimationFrame(function(){requestAnimationFrame(function(){p.classList.add('on')})})},4000)})();
+
+  /* ---------- Motion layer: smooth scroll, instant pages, premium hover and reveal effects ---------- */
+  (function(){
+    var fine=matchMedia('(hover:hover) and (pointer:fine)').matches,home=!!document.querySelector('.hero');
+    var css='html.lenis,html.lenis body{height:auto}html.lenis{scroll-behavior:auto!important}.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}.lenis [data-lenis-prevent]{overscroll-behavior:contain}.lenis.lenis-smooth iframe{pointer-events:none}'
+      +'.spot{position:relative}.spot>.spl,.spot2>.spl{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s ease;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(46,143,224,.11),rgba(125,227,195,.05) 35%,transparent 60%);z-index:1}.spot:hover>.spl,.spot2:hover>.spl{opacity:1}'
+      +'.mag{transition:transform .45s cubic-bezier(.2,.8,.1,1)}.mag.on{transition:transform .12s linear}'
+      +'.tilt{transition:transform .5s cubic-bezier(.2,.8,.1,1),box-shadow .5s,border-color .3s;transform-style:preserve-3d;will-change:transform}.tilt.on{transition:transform .1s linear,box-shadow .5s,border-color .3s;box-shadow:0 26px 50px -30px rgba(12,42,74,.45)}'
+      +'.btn:active{transform:scale(.97)!important;transition-duration:.08s!important}'
+      +'.pagehead h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}.pagehead h1 .w>span{display:inline-block;transform:translateY(108%);animation:vw .95s cubic-bezier(.16,.84,.12,1) forwards;animation-delay:calc(var(--i)*42ms + 60ms)}@keyframes vw{to{transform:none}}'
+      +'@supports (animation-timeline:scroll()){.pagehead>.wrap{animation:vph linear both;animation-timeline:scroll(root);animation-range:0 380px}@keyframes vph{to{transform:translateY(70px);opacity:.15}}}'
+      +'@media (prefers-reduced-motion:reduce){.pagehead h1 .w>span{animation:none;transform:none}.pagehead>.wrap{animation:none}.tilt,.mag{transform:none!important}}';
+    var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+    /* instant page loads: prerender a page when the visitor hovers or starts to tap its link */
+    try{if(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules')){var sr=document.createElement('script');sr.type='speculationrules';
+      sr.textContent=JSON.stringify({prerender:[{where:{and:[{href_matches:'/*'},{not:{href_matches:'/activate.html*'}},{not:{href_matches:'/download.html*'}},{not:{href_matches:'/*.dat'}},{not:{selector_matches:'[target=_blank],[download]'}}]},eagerness:'moderate'}]});document.head.appendChild(sr)}}catch(e){}
+    if(reduce)return;
+    /* headline: words rise in one after another */
+    document.querySelectorAll('.pagehead h1').forEach(function(h){if(h.children.length||h.dataset.split)return;h.dataset.split=1;var w=h.textContent.trim().split(/\s+/);h.setAttribute('aria-label',h.textContent.trim());
+      h.innerHTML=w.map(function(x,i){return '<span class="w" aria-hidden="true"><span style="--i:'+i+'">'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span></span>'}).join(' ')});
+    if(!fine)return;
+    /* smooth inertial scrolling on desktop */
+    var ls=document.createElement('script');ls.src='lenis.min.js';ls.onload=function(){try{
+      document.querySelectorAll('dialog,.coords,.xwrap .side,[style*="overflow"]').forEach(function(e){e.setAttribute('data-lenis-prevent','')});
+      window.lenis=new Lenis({autoRaf:true,lerp:0.11,wheelMultiplier:1,anchors:true,allowNestedScroll:true});
+      new MutationObserver(function(){var open=document.querySelector('dialog[open]');if(open)window.lenis.stop();else window.lenis.start()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+    }catch(e){}};document.head.appendChild(ls);
+    /* cursor spotlight and gentle 3D tilt on cards */
+    var cards='.hc,.p,.mode,.card,.plan,.vcard,.box,.dx>div,.wt,.wtl,.selfpaced a,.sp a,.cap,.why>div';
+    document.querySelectorAll(cards).forEach(function(c){if(c.closest('dialog')||c.querySelector('canvas,input,select,textarea,table')&&!c.matches('.p,.hc,.mode'))return;
+      c.classList.add(getComputedStyle(c).position==='static'?'spot':'spot2');var l=document.createElement('span');l.className='spl';c.appendChild(l);
+      var tilt=c.matches('.hc,.p,.wt,.wtl,.plan,.vcard,.selfpaced a,.sp a');if(tilt)c.classList.add('tilt');var raf=0;
+      c.addEventListener('pointermove',function(ev){var r=c.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;c.style.setProperty('--mx',x+'px');c.style.setProperty('--my',y+'px');
+        if(!tilt||raf)return;raf=requestAnimationFrame(function(){raf=0;var rx=(0.5-y/r.height)*4,ry=(x/r.width-0.5)*5;c.classList.add('on');c.style.transform='perspective(900px) rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg) translateY(-3px)'})});
+      c.addEventListener('pointerleave',function(){c.classList.remove('on');c.style.transform=''})});
+    /* magnetic primary buttons */
+    document.querySelectorAll('.btn-primary,.btn-light,a.cta,.newpill').forEach(function(b){if(b.closest('dialog,form,.xbar'))return;b.classList.add('mag');
+      b.addEventListener('pointermove',function(ev){var r=b.getBoundingClientRect(),dx=ev.clientX-(r.left+r.width/2),dy=ev.clientY-(r.top+r.height/2);b.classList.add('on');b.style.transform='translate('+(dx*0.18).toFixed(1)+'px,'+(dy*0.28).toFixed(1)+'px)'});
+      b.addEventListener('pointerleave',function(){b.classList.remove('on');b.style.transform=''})});
+  })();
   var b=document.createElement('div');b.className='vprog';document.body.appendChild(b);
   var tick=false;function upd(){var h=document.documentElement.scrollHeight-innerHeight;b.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')';tick=false}
   addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});upd();

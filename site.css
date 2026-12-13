@@ -98,3 +98,5 @@ input,select,textarea{border-radius:8px!important}
 .yay b{font-size:18px;color:#0F2236}
 .yay .e{font-size:26px;line-height:1}
 @media (prefers-reduced-motion:reduce){.pagehead::before{animation:none}.btn-primary::after{display:none}.vtoast{transition:none}}
+
+header.top{view-transition-name:hdr}::view-transition-group(hdr){animation-duration:0s}
