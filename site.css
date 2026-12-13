@@ -100,3 +100,17 @@ input,select,textarea{border-radius:8px!important}
 @media (prefers-reduced-motion:reduce){.pagehead::before{animation:none}.btn-primary::after{display:none}.vtoast{transition:none}}
 
 header.top{view-transition-name:hdr}::view-transition-group(hdr){animation-duration:0s}
+/* mobile menu (inner pages) */
+.mbtn{display:none}
+@media (max-width:760px){
+header.top.hasm .mbtn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-10px;border:0;background:transparent;color:#fff;cursor:pointer;border-radius:10px}
+header.top.hasm .mbtn:active{background:rgba(255,255,255,.1)}
+header.top.hasm nav{display:none}
+header.top.hasm.open nav{display:flex;position:absolute;left:0;right:0;top:60px;flex-direction:column;align-items:stretch;gap:0;background:#0B1C31;padding:6px 20px 20px;box-shadow:0 30px 40px -24px rgba(0,0,0,.7);font-size:16.5px;animation:mnav .25s ease-out}
+header.top.hasm.open nav a,header.top.hasm.open nav a[href$="#programs"]{display:block;padding:14px 2px;border-bottom:1px solid rgba(255,255,255,.08);color:#DCE7F2}
+header.top.hasm.open nav a.on{color:#fff;font-weight:500}
+header.top.hasm.open nav a.cta{display:block;margin-top:14px;text-align:center;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:12px}
+@keyframes mnav{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+}
+/* easier sliders on touch screens */
+@media (pointer:coarse){input[type=range]{min-height:30px}}

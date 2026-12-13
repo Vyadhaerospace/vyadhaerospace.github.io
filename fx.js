@@ -15,13 +15,14 @@
   document.querySelectorAll('[data-after]').forEach(function(e){if(now<=Date.parse(e.getAttribute('data-after')))e.style.display='none'});
   /* GATE 2027 countdown pill, dismissible, hidden on the GATE and checkout pages */
   (function(){var S=Date.parse('2027-02-06T00:00:00+05:30'),E=Date.parse('2027-02-21T23:59:59+05:30');
-    if(now>E||/(gate|activate|verify|download)\.html/.test(location.pathname))return;
+    /* only on browsing pages, never over a lab, calculator or form */
+    if(now>E||!/(\/|index\.html|shop\.html|course\.html|airfoils\.html|naca-[0-9]+-airfoil\.html|engineering-calculators\.html)$/.test(location.pathname))return;
     try{if(now-(+localStorage.getItem('vyadh_gpill_x')||0)<3*864e5)return}catch(e){}
     var st=document.createElement('style');st.textContent='.gpill{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:8px 8px 8px 16px;border-radius:999px;background:#0C2A4A;color:#fff;box-shadow:0 18px 40px -18px rgba(7,20,38,.7);font:500 14px/1.3 inherit;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s cubic-bezier(.2,.7,.1,1)}.gpill.on{opacity:1;transform:none}.gpill a{color:#fff;text-decoration:none}.gpill a b{background:linear-gradient(90deg,#A5D4FF,#7DE3C3);-webkit-background-clip:text;background-clip:text;color:transparent}.gpill a em{font-style:normal;color:#A5D4FF;margin-left:6px}.gpill button{border:0;background:rgba(255,255,255,.12);color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;flex:none}.gpill button:hover{background:rgba(255,255,255,.22)}@media (max-width:560px){.gpill{left:12px;right:12px;bottom:12px;justify-content:space-between}}@media (prefers-reduced-motion:reduce){.gpill{transition:none}}';
     document.head.appendChild(st);var d=Math.ceil((S-now)/864e5),p=document.createElement('div');p.className='gpill';
     p.innerHTML='<a href="gate.html">'+(d>0?'<b>GATE 2027 in '+d+' day'+(d>1?'s':'')+'.</b> Free daily test':'<b>GATE 2027 is on.</b> Last-minute practice')+'<em>Start →</em></a><button aria-label="Hide this">×</button>';
     p.querySelector('button').onclick=function(){p.classList.remove('on');setTimeout(function(){p.remove()},500);try{localStorage.setItem('vyadh_gpill_x',Date.now())}catch(e){}};
-    setTimeout(function(){document.body.appendChild(p);requestAnimationFrame(function(){requestAnimationFrame(function(){p.classList.add('on')})})},4000)})();
+    setTimeout(function(){document.body.appendChild(p);requestAnimationFrame(function(){requestAnimationFrame(function(){p.classList.add('on')})});setTimeout(function(){p.classList.remove('on');setTimeout(function(){p.remove()},600)},14000)},4000)})();
 
   /* ---------- Motion layer: smooth scroll, instant pages, premium hover and reveal effects ---------- */
   (function(){
@@ -65,4 +66,15 @@
   var b=document.createElement('div');b.className='vprog';document.body.appendChild(b);
   var tick=false;function upd(){var h=document.documentElement.scrollHeight-innerHeight;b.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')';tick=false}
   addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});upd();
+})();
+/* Mobile menu for inner pages: one button opens all links */
+(function(){var h=document.querySelector('header.top'),n=h&&h.querySelector('nav');if(!n||h.querySelector('.mbtn'))return;
+  var B='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',X='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var b=document.createElement('button');b.className='mbtn';b.type='button';b.setAttribute('aria-label','Menu');b.setAttribute('aria-expanded','false');b.innerHTML=B;
+  h.querySelector('.wrap').appendChild(b);h.classList.add('hasm');
+  function set(o){h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.innerHTML=o?X:B}
+  b.onclick=function(){set(!h.classList.contains('open'))};
+  n.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
+  document.addEventListener('click',function(e){if(h.classList.contains('open')&&e.composedPath().indexOf(h)<0)set(false)});
 })();

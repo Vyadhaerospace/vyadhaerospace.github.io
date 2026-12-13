@@ -55,7 +55,7 @@ h3{font-stretch:100%;font-weight:500;font-size:21px;line-height:1.25;letter-spac
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-stretch:118%;font-weight:600;font-size:17px;letter-spacing:.06em}
 .brand svg{width:30px;height:30px}
 .brand small{display:block;font-stretch:87%;font-weight:400;font-size:11px;letter-spacing:.08em;color:var(--mute);margin-top:-2px}
-.menu{display:flex;align-items:center;gap:34px;list-style:none;font-size:15px}
+.menu{display:flex;align-items:center;gap:clamp(14px,2.1vw,34px);list-style:none;font-size:15px;white-space:nowrap}@media (min-width:1021px) and (max-width:1240px){.menu li:has(a[href="#research"]),.menu li:has(a[href="#tutorials"]){display:none}}
 .menu a{text-decoration:none;color:var(--mute);transition:color .2s;position:relative}
 .menu a:not(.cta)::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
 .menu a:not(.cta):hover{color:var(--text)}
@@ -457,6 +457,7 @@ dialog.player::backdrop{background:rgba(4,10,20,.86);backdrop-filter:blur(6px)}
     <ul class="menu" id="menu">
       <li><a href="#capabilities">Capabilities</a></li>
       <li><a href="#programs">Programs</a></li>
+      <li><a href="#labs">Labs</a></li>
       <li><a href="gate.html">GATE</a></li>
       <li><a href="shop.html">Shop</a></li>
       <li><a href="engineering-calculators.html">Calculators</a></li>
@@ -577,7 +578,7 @@ dialog.player::backdrop{background:rgba(4,10,20,.86);backdrop-filter:blur(6px)}
       <a href="gate.html"><span class="sp-k">Free daily · Pro ₹499</span><b>GATE AE and ME mock tests</b><span>Full 65-question papers with negative marking and solutions</span></a>
       <a href="aerodle.html"><span class="sp-k">Daily game · free</span><b>Aerodle</b><span>Guess the five-letter aerospace word in six tries</span></a>
     </div>
-    <div class="selfpaced labs rv">
+    <div class="selfpaced labs rv" id="labs" style="scroll-margin-top:90px">
       <a class="feat" href="cfd-simulator.html"><span class="sp-k">New · free CAD and CFD</span><b>Flow Studio: draw any shape, watch the air flow around it</b><span>A real flow solver in your browser. Vortices, pressure, drag and lift live, with DXF export for your CAD program.</span></a>
       <a href="wind-tunnel.html"><span class="sp-k">Virtual lab · free</span><b>Wind tunnel</b><span>Live streamlines, pressure and lift on any NACA airfoil</span></a>
       <a href="drone-design.html"><span class="sp-k">New · free</span><b>Drone Design Studio</b><span>Flight time, motor KV, ESC and battery for your drone</span></a>
