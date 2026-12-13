@@ -10,7 +10,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 } catch (e) { hero.classList.add('no-webgl'); throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 761 ? 1.25 : 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -113,7 +113,7 @@ function glowTex(inner, outer) {
   const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, inner); gr.addColorStop(0.35, outer); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const N = 2600;
+const N = innerWidth < 761 ? 1300 : 2400;
 const pGeo = new THREE.BufferGeometry();
 const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), life = new Float32Array(N), vel = new Float32Array(N * 3);
 pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -159,7 +159,7 @@ const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('rgba(255,
 core.position.y = -1.1; core.scale.set(1.6, 1.6, 1); rig.add(core);
 
 /* ---------- stars ---------- */
-const sN = 700, sPos = new Float32Array(sN * 3);
+const sN = innerWidth < 761 ? 380 : 700, sPos = new Float32Array(sN * 3);
 for (let i = 0; i < sN; i++) { sPos[i * 3] = (Math.random() - 0.5) * 120; sPos[i * 3 + 1] = (Math.random() - 0.5) * 70; sPos[i * 3 + 2] = -30 - Math.random() * 40; }
 const sGeo = new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
 const stars = new THREE.Points(sGeo, new THREE.PointsMaterial({ size: 0.12, color: 0x9fb2c9, transparent: true, opacity: 0.55, depthWrite: false }));

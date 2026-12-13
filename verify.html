@@ -19,9 +19,10 @@ async function certId(name,date){const s=name.toUpperCase()+'|'+date+'|CFDF|vyad
 const q=new URLSearchParams(location.search);if(q.get('id'))document.getElementById('id').value=q.get('id');if(q.get('n'))document.getElementById('n').value=q.get('n');if(q.get('d'))document.getElementById('d').value=q.get('d');
 async function check(e){if(e)e.preventDefault();const id=document.getElementById('id').value.trim().toUpperCase(),n=document.getElementById('n').value.trim().replace(/\s+/g,' '),d=document.getElementById('d').value,out=document.getElementById('out');if(!id||!n||!d)return;
   const ok=(await certId(n,d))===id;out.className='out show '+(ok?'ok':'no');
-  out.innerHTML=ok?`<b>Valid certificate.</b><br>${n.replace(/</g,'&lt;')} completed <b>CFD Foundations: From First Mesh to Shock Waves</b>, issued on ${new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}.`
+  if(ok)setTimeout(()=>window.VyadhFX&&VyadhFX.confetti(null,null,90),200);out.innerHTML=ok?`<b>Valid certificate.</b><br>${n.replace(/</g,'&lt;')} completed <b>CFD Foundations: From First Mesh to Shock Waves</b>, issued on ${new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}.`
     :`<b>Not verified.</b> The ID does not match this name and date. Check for typing errors, or email <a href="mailto:training@vyadhaerospace.online">training@vyadhaerospace.online</a> for help.`}
 document.getElementById('vf').addEventListener('submit',check);if(q.get('id')&&q.get('n')&&q.get('d'))check();
 </script>
 <script src="anim.js" defer></script>
+<script src="fx.js" defer></script>
 </body></html>

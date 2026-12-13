@@ -135,10 +135,11 @@ $('done').onclick=()=>{stopRec();const q=S.qs[S.i],a=$('ans').value.trim(),t=nor
   $('next').onclick=()=>{if(S.i<S.qs.length-1){S.i++;show()}else summary()}};
 function summary(){$('sess').style.display='none';const r=S.res.filter(Boolean),avg=r.length?Math.round(r.reduce((a,x)=>a+x.score,0)/r.length):0;
   const h=JSON.parse(localStorage.getItem('vyadh_viva_hist')||'[]');h.push({s:S.subj,avg,t:Date.now()});try{localStorage.setItem('vyadh_viva_hist',JSON.stringify(h.slice(-40)))}catch(e){}
-  $('sum').innerHTML=`<p class="kicker" style="color:var(--accent)">${S.subj}</p><h2 style="font-size:30px;font-weight:300;font-stretch:112%;margin:6px 0 16px">Session score: ${avg}%</h2>
+  const yay=avg>=70?['🎉','Brilliant answers!','You covered most of what examiners look for.']:avg>=40?['👏','Nice progress!','Add the missed points below and you will sound even more confident.']:['💪','Great that you practised out loud!','Read the model answers, then try the same questions again.'];
+  $('sum').innerHTML=`<div class="yay"><span class="e">${yay[0]}</span><div><b>${yay[1]}</b><br>${yay[2]}</div></div><p class="kicker" style="color:var(--accent)">${S.subj}</p><h2 style="font-size:30px;font-weight:300;font-stretch:112%;margin:6px 0 16px">Session score: ${avg}%</h2>
    <table class="s"><tr><th>Question</th><th>Missed points</th><th>Score</th></tr>${r.map(x=>`<tr><td>${x.q}</td><td>${x.miss.join(', ')||'None'}</td><td>${x.score}%</td></tr>`).join('')}</table>
    <div class="row" style="margin-top:20px"><button class="btn btn-primary" id="more">Practise again</button><button class="btn btn-ghost" id="pdf">Download PDF report</button></div>`;
-  $('sum').style.display='block';window.scrollTo({top:$('sum').offsetTop-80});
+  $('sum').style.display='block';window.scrollTo({top:$('sum').offsetTop-80});if(avg>=60&&window.VyadhFX)setTimeout(()=>VyadhFX.confetti(),400);
   $('more').onclick=()=>{$('sum').style.display='none';$('pick').style.display='block';drawSubs()};
   $('pdf').onclick=async()=>{if(!VyadhPro.has('viva')){$('pro').showModal();return}await new Promise((ok,no)=>{if(window.jspdf)return ok();const s=document.createElement('script');s.src='jspdf.umd.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
     const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),san=s=>String(s).replace(/<[^>]+>/g,'').replace(/[^\x00-\x7E]/g,'');let y=0;
@@ -151,5 +152,6 @@ function summary(){$('sess').style.display='none';const r=S.res.filter(Boolean),
 drawSubs();
 </script>
 <script src="anim.js" defer></script>
+<script src="fx.js" defer></script>
 </body>
 </html>

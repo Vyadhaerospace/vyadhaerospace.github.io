@@ -222,9 +222,10 @@ function finish(){if(!X||X.done)return;X.done=true;clearInterval(tick);let score
   $('exam').style.display='none';$('result').style.display='block';window.scrollTo(0,0);
   $('rKick').textContent=X.title;$('rTitle').textContent=`You scored ${score.toFixed(2)} out of ${max}`;
   $('rScore').innerHTML=[['Score',score.toFixed(2)],['Correct',c],['Wrong',w],['Not answered',X.qs.length-att],['Accuracy',acc+'%']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
-  $('rSub').innerHTML=`<table class="sub"><tr><th>Subject</th><th>Questions</th><th>Correct</th><th>Wrong</th><th>Marks</th></tr>${Object.entries(bySub).map(([k,s])=>`<tr><td>${k}</td><td>${s.n}</td><td>${s.c}</td><td>${s.w}</td><td>${s.sc.toFixed(2)} / ${s.mx}</td></tr>`).join('')}</table><p style="font-size:13px;color:var(--mute);margin-top:8px">Time taken: ${mins} min. Wrong MCQs lose one third of their marks; numerical answers have no negative marking.</p>`;
+  const pc=max?score/max:0,yay=pc>=0.6?['🎉','Excellent work!','You are scoring at a strong GATE level. Keep this rhythm going.']:pc>=0.4?['👏','Good work!','You are on track. Review the questions below to push your score higher.']:['💪','Good start!','Every attempt makes you sharper. Read the worked solutions below and try again tomorrow.'];
+  $('rSub').innerHTML=`<div class="yay"><span class="e">${yay[0]}</span><div><b>${yay[1]}</b><br>${yay[2]}</div></div><table class="sub"><tr><th>Subject</th><th>Questions</th><th>Correct</th><th>Wrong</th><th>Marks</th></tr>${Object.entries(bySub).map(([k,s])=>`<tr><td>${k}</td><td>${s.n}</td><td>${s.c}</td><td>${s.w}</td><td>${s.sc.toFixed(2)} / ${s.mx}</td></tr>`).join('')}</table><p style="font-size:13px;color:var(--mute);margin-top:8px">Time taken: ${mins} min. Wrong MCQs lose one third of their marks; numerical answers have no negative marking.</p>`;
   const F=[['all','All'],['w','Wrong'],['u','Not answered'],['c','Correct']];$('rFilter').innerHTML=F.map(([k,l],j)=>`<button data-f="${k}" class="${j?'':'on'}">${l}</button>`).join('');
-  $('rFilter').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('rFilter').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));review(b.dataset.f)});review('all')}
+  $('rFilter').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('rFilter').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));review(b.dataset.f)});review('all');if(pc>=0.4&&window.VyadhFX)setTimeout(()=>VyadhFX.confetti(),300)}
 function review(f){$('rList').innerHTML=X.qs.map((q,i)=>{const ok=correct(q,X.ans[i]),k=ok==null?'u':ok?'c':'w';if(f!=='all'&&f!==k)return '';
   const yours=X.ans[i]==null?'Not answered':q.type==='MCQ'?`${'ABCD'[X.ans[i]]}. ${q.opts[X.ans[i]]}`:X.ans[i];
   const key=q.type==='MCQ'?`${'ABCD'[q.ans]}. ${q.opts[q.ans]}`:`${q.ans[0]} to ${q.ans[1]}`;
@@ -235,5 +236,6 @@ addEventListener('beforeunload',e=>{if(X&&!X.done&&$('exam').style.display==='bl
 home();
 </script>
 <script src="anim.js" defer></script>
+<script src="fx.js" defer></script>
 </body>
 </html>
