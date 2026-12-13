@@ -21,7 +21,7 @@ export function makeStage(canvas, o = {}) {
   const sc = o.shadowSize || 3; Object.assign(key.shadow.camera, { left: -sc, right: sc, top: sc, bottom: -sc }); key.shadow.radius = 4; key.shadow.bias = -0.0004; scene.add(key);
   const rim = new THREE.DirectionalLight(0x7de3c3, 0.9); rim.position.set(-5, 3, -4); scene.add(rim);
   const controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true; controls.dampingFactor = 0.07; controls.enablePan = false;
+  controls.enableDamping = true; controls.dampingFactor = 0.07; controls.enablePan = false; controls.enableZoom = false;
   controls.target.set(...(o.target || [0, 0, 0])); controls.minDistance = o.minDist || 1; controls.maxDistance = o.maxDist || 12;
   controls.maxPolarAngle = o.maxPolar || Math.PI * 0.62; controls.autoRotate = !reduce && o.autoRotate !== false; controls.autoRotateSpeed = o.autoRotateSpeed || 0.6;
   let idle = 0; controls.addEventListener('start', () => { controls.autoRotate = false; idle = performance.now(); });
