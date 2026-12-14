@@ -105,7 +105,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric
    <div class="out">
     <div><span>Pressure recovery, theory</span><b id="oRec"></b><small id="oRecS"></small></div>
     <div><span>Military standard MIL-E-5007D</span><b id="oMil"></b><small id="oMilS"></small></div>
-    <div class="live"><span>Pressure recovery, CFD</span><b id="oCfd">…</b><small id="oCfdS">at the duct exit, mass averaged</small></div>
+    <div class="live"><span>Pressure recovery, CFD</span><b id="oCfd">…</b><small id="oCfdS">at the engine face, mixed out</small></div>
     <div class="live"><span>Mass flow ratio, CFD</span><b id="oMfr">…</b><small id="oMfrS">1.00 means no spillage</small></div>
     <div><span>Mach before terminal shock</span><b id="oMt"></b><small id="oMtS"></small></div>
     <div><span>Air mass flow</span><b id="oMd"></b><small id="oMdS"></small></div>
@@ -119,7 +119,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric
   <div class="card"><h2>Recovery against flight Mach number</h2><canvas id="ch1" width="640" height="360"></canvas><p class="c" id="ch1c"></p></div>
  </div>
  <div class="two">
-  <div class="card"><h2>Operating map from your CFD runs</h2><canvas id="ch2" width="640" height="360"></canvas><p class="c">Each settled CFD run adds a point. The grey line is the one-dimensional theory for a choked engine plug: opening it beyond critical drops recovery at full mass flow (supercritical), closing it spills air at nearly constant recovery (subcritical).</p></div>
+  <div class="card"><h2>Operating map from your CFD runs</h2><canvas id="ch2" width="640" height="360"></canvas><p class="c">Each settled CFD run adds a point, using the mixed-out recovery at the engine face. The grey line is the one-dimensional theory for a choked engine plug with shock losses only: opening it beyond critical drops recovery at full mass flow (supercritical), closing it spills air at nearly constant recovery (subcritical). The CFD points sit a little below it because the duct also loses total pressure as its uneven flow mixes out.</p></div>
   <div class="card"><h2>What the CFD is showing</h2><div id="explain" style="font-size:15px;color:var(--mute);line-height:1.6"></div></div>
  </div>
  <section class="more">
@@ -132,7 +132,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric
   </div>
   <div class="g" style="margin-top:14px">
    <div><h3>What the solver does</h3><p>The CFD solves the two-dimensional (or axisymmetric) compressible Euler equations with a finite-volume method: MUSCL reconstruction with the van Leer limiter, the HLLC Riemann solver, and two-stage Runge–Kutta time stepping, on your device's graphics processor. Walls are slip walls placed with their true normals. Being inviscid, it has no boundary layers, so it does not show shock–boundary-layer interaction or the bleed systems real inlets need; real recoveries are a few per cent lower.</p>
-    <p class="val"><b>Checked against exact theory:</b> a 10° wedge at Mach 2 gives a pressure ratio of 1.7066 behind the shock in the CFD and 1.7066 from the oblique-shock relations, with the flow turned by 10.0°. For the default inlet (Mach 2.5, ramps of 8° and 10°, 522 × 226 cells), the automatic inlet control settles at critical operation with a mass flow ratio of 0.99 and a CFD recovery of 0.789, against 0.790 from shock theory. Recovery is mass averaged at the engine face. Where the flow there is still supersonic, as in supercritical operation, the loss of the normal shock it must still pass is included.</p></div>
+    <p class="val"><b>Checked against exact theory:</b> a 10° wedge at Mach 2 gives a pressure ratio of 1.7066 behind the shock in the CFD and 1.7066 from the oblique-shock relations, with the flow turned by 10.0°. For the default inlet (Mach 2.5, ramps of 8° and 10°, 522 × 226 cells), the automatic inlet control settles at critical operation with a mass flow ratio of 0.99. The rake-averaged total pressure at the engine face is 0.79, the same as shock theory gives. The lab reports the mixed-out recovery as its main CFD value: the uniform flow with the same mass, momentum and energy fluxes, which is what a real turbulent duct hands to the engine. It is lower (about 0.74 at critical) because the flow behind the shocks is uneven, and it falls correctly as the inlet goes supercritical.</p></div>
    <div><h3>References</h3><ul>
     <li>Ames Research Staff, Equations, Tables, and Charts for Compressible Flow, NACA Report 1135, 1953</li>
     <li>K. Oswatitsch, Pressure Recovery for Missiles with Reaction Propulsion at High Supersonic Speeds, NACA TM 1140, 1947</li>
@@ -287,13 +287,15 @@ new ResizeObserver(()=>{if(grid)sizeOverlay(grid.nx,grid.ny);draw()}).observe(gl
 function entranceMach(){const {nx,h,dg}=grid,sol=sim.solid(),{L,S:Sp}=GEO,th=GEO.th*D,ht=GEO.ht,pin=[(L[0]+Sp[0])/2+0.5*ht*Math.cos(th),(L[1]+Sp[1])/2+0.5*ht*Math.sin(th)],ii=Math.round((pin[0]-dg.xMin)/h),jj=Math.round(pin[1]/h);
   let Mi=0,k=0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const q=(jj+b)*nx+ii+a;if(sol[q])continue;const w=sim.prim(DATA,q*4);Mi+=Math.hypot(w[1],w[2])/Math.sqrt(G*w[3]/w[0]);k++}return Mi/Math.max(k,1)}
 /* measure recovery and mass flow at the engine face, just ahead of the plug */
-function measure(){if(!sim||!grid)return;DATA=sim.read();const {nx,ny,h,dg}=grid,i=Math.round((dg.xFace-dg.xMin)/h),axi=S.t==='axi',ptinf=V.ptp(S.M)/G,sol=sim.solid();let m=0,mp=0;
+/* mixed-out state: the uniform flow with the same mass, momentum and energy fluxes, as a real (turbulent) duct delivers to the engine */
+function mixedOut(F1,F2,A,H,ptinf){const a=(G+1)/(2*(G-1)),b=-G/(G-1)*F2/F1,d=b*b-4*a*H;if(!(F1>0)||d<0)return null;const u=(-b-Math.sqrt(d))/(2*a),p=(F2-F1*u)/A,r=F1/(u*A),M=u/Math.sqrt(G*p/r);return p>0&&r>0?p*V.ptp(M)/ptinf:null}
+function measure(){if(!sim||!grid)return;DATA=sim.read();const {nx,ny,h,dg}=grid,i=Math.round((dg.xFace-dg.xMin)/h),axi=S.t==='axi',ptinf=V.ptp(S.M)/G,sol=sim.solid();let m=0,mp=0,F2=0,A=0,Hs=0;
   for(let j=0;j<ny;j++){const y=(j+0.5)*h;if(y<dg.yFe||y>dg.yCe||sol[j*nx+i])continue;const [r,u,v,p]=sim.prim(DATA,(j*nx+i)*4),c=Math.sqrt(G*p/r),M=Math.hypot(u,v)/c,w=axi?2*Math.PI*(j+0.5):1,dm=r*u*w;
-    m+=dm;mp+=dm*p*V.ptp(M)/ptinf*(M>1?V.normal(M,G).pt:1)}
-  const cap=(axi?Math.PI*grid.capC*grid.capC:grid.capC)*S.M,mfr=m/cap,rec=m>0?mp/m:0;if(!isFinite(mfr)||!isFinite(rec))return;hist.push([mfr,rec]);if(hist.length>60)hist.shift();
+    m+=dm;mp+=dm*p*V.ptp(M)/ptinf*(M>1?V.normal(M,G).pt:1);F2+=(r*u*u+p)*w;A+=w;Hs+=dm*(G/(G-1)*p/r+0.5*(u*u+v*v))}
+  const cap=(axi?Math.PI*grid.capC*grid.capC:grid.capC)*S.M,mfr=m/cap,rake=m>0?mp/m:0,rec=mixedOut(m,F2,A,Hs/m,ptinf)??rake;if(!isFinite(mfr)||!isFinite(rec))return;hist.push([mfr,rec,rake]);if(hist.length>60)hist.shift();
   const since=sim.steps-(curRun.from||0),n=hist.length;let settled=false;if(plugNow!==S.plug||since<crossSteps){status(false);$('oCfdS').textContent=plugNow!==S.plug?'opening the engine plug…':S.auto?'finding the critical point…':'settling…';$('oCfd').textContent='…';$('oMfr').textContent='…';return}
-  let mfrA=mfr,recA=rec;
-  if(since>(curRun.from!=null?2:3)*crossSteps&&n>=24){const mean=(a,k)=>a.reduce((s,x)=>s+x[k],0)/a.length,a=hist.slice(-12),b=hist.slice(-24,-12);mfrA=mean(a,0);recA=mean(a,1);settled=Math.abs(mfrA-mean(b,0))<0.015&&Math.abs(recA-mean(b,1))<0.015;
+  let mfrA=mfr,recA=rec,rakeA=rake;
+  if(since>(curRun.from!=null?2:3)*crossSteps&&n>=24){const mean=(a,k)=>a.reduce((s,x)=>s+x[k],0)/a.length,a=hist.slice(-12),b=hist.slice(-24,-12);mfrA=mean(a,0);recA=mean(a,1);rakeA=mean(a,2);settled=Math.abs(mfrA-mean(b,0))<0.015&&Math.abs(recA-mean(b,1))<0.015;
     /* inlet control: in auto mode, move the plug until the shock sits on the lip with no spillage */
     if(S.auto&&(settled||since>10*crossSteps)){const mf=mfrA;
       /* inlet control, approached from the subcritical side as in a wind-tunnel test: while air spills, the terminal shock stands
@@ -304,7 +306,7 @@ function measure(){if(!sim||!grid)return;DATA=sim.read();const {nx,ny,h,dg}=grid
     if(settled){const Mi=entranceMach();
       const nm=mfrA<0.97?'sub':Mi>1.05?'super':'crit';if(nm!==mode||!curRun.done){mode=nm;if(!curRun.done){curRun.done=true;RUNS.push({key:curveKey,plug:S.plug,mfr:mfrA,rec:recA,mode});chart2()}explain()}}
     else if(since>12*crossSteps){const a=hist.slice(-24),mean=k=>a.reduce((s,x)=>s+x[k],0)/a.length;mfrA=mean(0);recA=mean(1);const nm=mfrA<0.97?'unsteady':'super';if(nm!==mode){mode=nm;explain()}}}
-  $('oCfd').textContent=f(recA,3);$('oCfdS').textContent=settled?`${f(recA/R.rec*100,1)}% of the theory value`:'settling…';
+  $('oCfd').textContent=f(recA,3);$('oCfdS').textContent=settled?`mixed out; rake average ${f(rakeA,3)} is ${f(rakeA/R.rec*100,1)}% of shock theory`:'settling…';
   $('oMfr').textContent=f(mfrA>1&&mfrA<1.03?1:Math.min(mfrA,1.2),2);$('oMfrS').textContent=mfrA<0.97?`${f((1-mfrA)*100,1)}% of the air spills`:'1.00 means no spillage';
   status(settled)}
 function status(settled){const lab={settling:S.auto?'Inlet control: finding the critical point…':'Flow settling…',crit:'Critical: terminal shock at the lip',super:'Supercritical: shock swallowed into the duct',sub:'Subcritical: shock ahead of the lip, air spilling',unsteady:'Subcritical and unsteady: the shock oscillates (buzz)'};
