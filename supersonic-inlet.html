@@ -254,10 +254,10 @@ function ductGeometry(plug){if(!GEO)return null;const {C,L,S:Sp,ht}=GEO,th=GEO.t
 let plugNow=0.75,plugStep=0,lastReadStep=0,sim=null,run=true,spf=6,lastT=0,lastRead=0,DATA=null,grid=null,hist=[],mode='settling',crossSteps=1,cfdOK=true,curRun=null;
 const glc=$('gl'),ov=$('ov'),og=ov.getContext('2d'),QS=new URLSearchParams(location.search);
 function polysFor(dg,hh){const toC=p=>[(p[0]-dg.xMin)/hh,p[1]/hh];return [dg.body.map(toC),dg.cowl.map(toC)]}
-function rebuild(){if(!cfdOK)return;S.crit=null;S.bis=null;if(S.auto)S.plug=1.1;plugNow=Math.min(S.plug,0.75);const dg=ductGeometry(plugNow);grid=null;if(!dg){if(sim)sim.reset();draw();return}
+function rebuild(){if(!cfdOK)return;S.crit=null;if(S.auto)S.plug=1.1;plugNow=Math.min(S.plug,0.75);const dg=ductGeometry(plugNow);grid=null;if(!dg){if(sim)sim.reset();draw();return}
   const mob=matchMedia('(max-width:700px)').matches,qc=+QS.get('cells'),cells=qc>5000&&qc<400000?qc:mob?52000:118000,Lx=dg.xMax-dg.xMin,Ly=dg.yTop,h=Math.sqrt(Lx*Ly/cells);
-  /* first guess for the critical plug: finer grids resolve the sharp plug contraction better, so it passes a little less air per unit area */
-  if(S.auto)S.plug=Math.min(1.25,Math.max(1.0,1.02+0.19*(cells-24000)/94000));
+  /* start a little below the expected critical plug (finer grids resolve the sharp plug contraction, which then passes less air per unit area) */
+  if(S.auto)S.plug=0.92*Math.min(1.3,Math.max(1.0,1.04+0.19*(cells-24000)/94000));
   let nx=Math.min(960,Math.round(Lx/h)),ny=Math.round(Ly/h);const hh=Lx/nx;ny=Math.round(Ly/hh);
   const geo=VEuler.geometry(nx,ny,polysFor(dg,hh));
   try{if(!sim)sim=VEuler.create(glc,{nx,ny,cfl:0.8,schlieren:9,damp:QS.get('damp')!=null?+QS.get('damp'):0.5});sim.setGeometry(geo,[nx,ny])}catch(e){cfdOK=false;failCFD(e);return}
@@ -276,7 +276,7 @@ function updatePlug(){if(!sim||!grid)return;if(S.plug<plugNow)applyPlug(S.plug);
 function failCFD(e){$('status').innerHTML='<span>Live CFD needs WebGL 2 with float textures, which this browser does not offer. The design view and all theory results still work.</span>';S.view='design';segSet('view','design');drawDesign()}
 function plugText(){const a=S.plug;$('pbv').textContent=`plug ${f(a*100,0)}%`;$('pb').value=a}
 let ptm=0;$('pb').addEventListener('input',()=>{segSet('pre','');S.auto=false;S.plug=+$('pb').value;plugText();clearTimeout(ptm);ptm=setTimeout(updatePlug,120)});
-document.querySelectorAll('#pre button').forEach(b=>b.onclick=()=>{const c=S.crit||1.1,v=b.dataset.v;S.auto=v==='crit';if(S.auto&&!S.crit)S.bis=null;S.plug=v==='sub'?c*0.88:v==='super'?c*1.1:c;segSet('pre',v);plugText();updatePlug()});
+document.querySelectorAll('#pre button').forEach(b=>b.onclick=()=>{const c=S.crit||1.1,v=b.dataset.v;S.auto=v==='crit';S.plug=v==='sub'?c*0.88:v==='super'?c*1.1:S.crit&&S.plug>S.crit+0.005?c*0.92:c;segSet('pre',v);plugText();updatePlug()});
 document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;segSet('view',S.view);legend();draw()});
 $('theo').onchange=()=>{S.theo=$('theo').checked;draw()};
 $('pause').onclick=()=>{run=!run;$('pause').textContent=run?'Pause':'Resume'};
@@ -295,15 +295,11 @@ function measure(){if(!sim||!grid)return;DATA=sim.read();const {nx,ny,h,dg}=grid
   let mfrA=mfr,recA=rec;
   if(since>(curRun.from!=null?2:3)*crossSteps&&n>=24){const mean=(a,k)=>a.reduce((s,x)=>s+x[k],0)/a.length,a=hist.slice(-12),b=hist.slice(-24,-12);mfrA=mean(a,0);recA=mean(a,1);settled=Math.abs(mfrA-mean(b,0))<0.015&&Math.abs(recA-mean(b,1))<0.015;
     /* inlet control: in auto mode, move the plug until the shock sits on the lip with no spillage */
-    if(S.auto&&(settled||since>10*crossSteps)){const mf=mfrA,Mi=entranceMach(),B=S.bis||(S.bis={lo:0,hi:9});
-      /* bracket the critical plug: lo = largest plug seen spilling air, hi = smallest seen without spillage; halve the gap until it is under 2% */
-      const move=v=>{S.plug=Math.max(0.8,Math.min(1.6,v));applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…'};
-      if(mf<0.975){B.lo=Math.max(B.lo,S.plug);if(B.hi<9&&B.hi-B.lo<=0.021)B.hi=Math.min(1.6,B.lo+0.03);
-        /* a choked plug passes air in proportion to its area, so scale it by the spillage until both sides are bracketed */
-        if(S.plug<1.6){move(B.hi<9?(B.hi-B.lo<=0.031?B.hi:(B.lo+B.hi)/2):S.plug*Math.min(1.12,Math.max(1.02,0.995/mf)));return}}
-      else if(mf>=0.98){B.hi=Math.min(B.hi,S.plug);
-        if(B.lo>0&&B.hi-B.lo>0.021){move((B.lo+B.hi)/2);return}
-        if(B.lo===0&&Mi>1.05&&S.plug>0.8){move(S.plug-0.04);return}}
+    if(S.auto&&(settled||since>10*crossSteps)){const mf=mfrA;
+      /* inlet control, approached from the subcritical side as in a wind-tunnel test: while air spills, the terminal shock stands
+         ahead of the lip and the choked plug passes air in proportion to its area, so open it by the measured shortfall.
+         The first plug with no spillage puts the shock at the lip: that is the critical point. */
+      if(mf<(S.crit?0.955:0.975)&&S.plug<1.6){S.plug=Math.min(1.6,S.plug*Math.min(1.10,Math.max(1.015,0.99/mf)));applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…';return}
       S.crit=S.plug}
     if(settled){const Mi=entranceMach();
       const nm=mfrA<0.97?'sub':Mi>1.05?'super':'crit';if(nm!==mode||!curRun.done){mode=nm;if(!curRun.done){curRun.done=true;RUNS.push({key:curveKey,plug:S.plug,mfr:mfrA,rec:recA,mode});chart2()}explain()}}
@@ -365,7 +361,7 @@ ov.addEventListener('pointerleave',()=>$('tip').style.display='none');
 let vis=true;new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(glc);
 function loop(t){requestAnimationFrame(loop);if(!sim||!grid||!cfdOK||!vis||document.hidden)return;
   const dt=lastT?t-lastT:16;lastT=t;
-  if(run&&grid&&plugNow<S.plug&&sim.steps-plugStep>0.35*crossSteps){applyPlug(Math.min(S.plug,plugNow+0.05));curRun.from=sim.steps;hist=[]}
+  if(run&&grid&&plugNow<S.plug&&sim.steps-plugStep>0.35*crossSteps&&(plugNow>0.75||sim.steps>6*crossSteps||(hist.length>3&&hist[hist.length-1][0]<0.9))){applyPlug(Math.min(S.plug,plugNow+0.05));curRun.from=sim.steps;hist=[]}
   const due=()=>sim.steps-lastReadStep>=Math.max(20,crossSteps/6)&&t-lastRead>150;
   if(run&&S.view!=='design'){if(dt>26&&spf>2)spf--;else if(dt<19&&spf<40)spf++;sim.run(spf);draw();if(due()){lastRead=t;lastReadStep=sim.steps;measure()}}
   else if(run&&S.view==='design'){sim.run(spf);if(due()){lastRead=t;lastReadStep=sim.steps;measure()}}}
