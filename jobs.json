@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "jobs": [
     {
       "id": "bel-gad-te-2026-12",
@@ -54,7 +54,7 @@
       "apply": "https://forms.gle/2W3J98brPyqYL8oW9",
       "notice": "https://hal-india.co.in/career",
       "added": "2026-12-13",
-      "verified": "2026-12-13"
+      "verified": "2026-12-14"
     },
     {
       "id": "drdo-cabs-jrf-2027-01",
@@ -75,6 +75,24 @@
       "verified": "2026-12-13"
     },
     {
+      "id": "iaf-afcat-01-2027",
+      "org": "Indian Air Force",
+      "title": "AFCAT 01/2027: Flying, Ground Duty (Technical) and Ground Duty (Non-Technical)",
+      "cat": "defence",
+      "posts": 284,
+      "who": "Graduates can apply; engineering graduates can join the Ground Duty (Technical) branch. See the notice for branches, marks and age limits.",
+      "branches": ["Aeronautical", "Mechanical", "Electronics", "Engineering"],
+      "location": "All India",
+      "opens": "2026-11-12",
+      "closes": "2026-12-18",
+      "event": "Last date extended from 11 Dec to 18 Dec 2026. Online exam on 31 January 2027.",
+      "pay": "Commissioned officer (Flying Officer)",
+      "freshers": true,
+      "apply": "https://afcat.edcil.co.in/",
+      "added": "2026-12-14",
+      "verified": "2026-12-14"
+    },
+    {
       "id": "icg-ac-2028",
       "org": "Indian Coast Guard",
       "title": "Assistant Commandant, General Duty and Technical (2028 course)",
@@ -91,6 +109,25 @@
       "apply": "https://joinindiancoastguard.cdac.in/",
       "added": "2026-12-13",
       "verified": "2026-12-13"
+    },
+    {
+      "id": "iitkgp-ae-jrf-blr-2026",
+      "org": "IIT Kharagpur, Department of Aerospace Engineering",
+      "title": "Junior Research Fellow (JRF): boron-loaded gel fuel for ramjet propulsion",
+      "cat": "research",
+      "posts": 1,
+      "who": "Engineering graduate or postgraduate with GATE, NET or a similar national test; age up to 28. Experience in combustion, fluid mechanics or thermal sciences preferred.",
+      "branches": ["Aerospace", "Mechanical", "Engineering"],
+      "location": "Kharagpur, West Bengal",
+      "opens": "",
+      "closes": "2026-12-22",
+      "event": "DRDO (ARDB) funded project, 24 months. Adv. No. IIT/SRIC/R/BLR/2026/103",
+      "pay": "Up to ₹37,000 per month",
+      "freshers": true,
+      "apply": "https://erp.iitkgp.ac.in/SRICStaffRecruitment2/temporaryJobs.htm",
+      "notice": "https://erp.iitkgp.ac.in/SricWeb/showAdvtFilePdf.htm?ref_no=IIT/SRIC/R/BLR/2026/103",
+      "added": "2026-12-14",
+      "verified": "2026-12-14"
     },
     {
       "id": "isro-start-2027",
@@ -113,20 +150,20 @@
     {
       "id": "skyroot-get",
       "org": "Skyroot Aerospace, Hyderabad",
-      "title": "Graduate Engineer Trainee and fresher roles (rolling)",
+      "title": "Kalpana Fellowship and open applications for freshers (rolling)",
       "cat": "startup",
       "posts": 0,
-      "who": "Recent B.Tech/M.Tech graduates and final-semester students who can join full-time on site.",
+      "who": "Final-year students and B.Tech/M.Tech graduates within 2 years of finishing; Indian nationals. Other roles need experience.",
       "branches": ["Aerospace", "Mechanical", "Electronics", "Computer Science"],
       "location": "Hyderabad, Telangana",
       "opens": "",
       "closes": "",
-      "event": "Applications accepted all year on the careers page",
-      "pay": "As per company",
+      "event": "12-month paid fellowship with mentorship; general resume form for other candidates",
+      "pay": "Stipend (fellowship); as per company for jobs",
       "freshers": true,
       "apply": "https://skyroot.in/careers",
       "added": "2026-12-13",
-      "verified": "2026-12-13"
+      "verified": "2026-12-14"
     }
   ],
   "watch": [
