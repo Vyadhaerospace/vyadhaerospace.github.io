@@ -132,7 +132,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric
   </div>
   <div class="g" style="margin-top:14px">
    <div><h3>What the solver does</h3><p>The CFD solves the two-dimensional (or axisymmetric) compressible Euler equations with a finite-volume method: MUSCL reconstruction with the van Leer limiter, the HLLC Riemann solver, and two-stage Runge–Kutta time stepping, on your device's graphics processor. Walls are slip walls placed with their true normals. Being inviscid, it has no boundary layers, so it does not show shock–boundary-layer interaction or the bleed systems real inlets need; real recoveries are a few per cent lower.</p>
-    <p class="val"><b>Checked against exact theory:</b> a 10° wedge at Mach 2 gives a pressure ratio of 1.7066 behind the shock in the CFD and 1.7066 from the oblique-shock relations, with the flow turned by 10.0°. For the default inlet (Mach 2.5, ramps of 8° and 10°), the automatic inlet control settles at critical operation with no spillage and a CFD recovery of about 0.81, against 0.79 from shock theory: the terminal shock stands just inside the cowl, where the flow has been compressed a little more.</p></div>
+    <p class="val"><b>Checked against exact theory:</b> a 10° wedge at Mach 2 gives a pressure ratio of 1.7066 behind the shock in the CFD and 1.7066 from the oblique-shock relations, with the flow turned by 10.0°. For the default inlet (Mach 2.5, ramps of 8° and 10°, 522 × 226 cells), the automatic inlet control settles at critical operation with a mass flow ratio of 0.99 and a CFD recovery of 0.789, against 0.790 from shock theory. Recovery is mass averaged at the engine face. Where the flow there is still supersonic, as in supercritical operation, the loss of the normal shock it must still pass is included.</p></div>
    <div><h3>References</h3><ul>
     <li>Ames Research Staff, Equations, Tables, and Charts for Compressible Flow, NACA Report 1135, 1953</li>
     <li>K. Oswatitsch, Pressure Recovery for Missiles with Reaction Propulsion at High Supersonic Speeds, NACA TM 1140, 1947</li>
@@ -254,7 +254,7 @@ function ductGeometry(plug){if(!GEO)return null;const {C,L,S:Sp,ht}=GEO,th=GEO.t
 let plugNow=0.75,plugStep=0,lastReadStep=0,sim=null,run=true,spf=6,lastT=0,lastRead=0,DATA=null,grid=null,hist=[],mode='settling',crossSteps=1,cfdOK=true,curRun=null;
 const glc=$('gl'),ov=$('ov'),og=ov.getContext('2d'),QS=new URLSearchParams(location.search);
 function polysFor(dg,hh){const toC=p=>[(p[0]-dg.xMin)/hh,p[1]/hh];return [dg.body.map(toC),dg.cowl.map(toC)]}
-function rebuild(){if(!cfdOK)return;S.crit=null;if(S.auto)S.plug=1.1;plugNow=Math.min(S.plug,0.75);const dg=ductGeometry(plugNow);grid=null;if(!dg){if(sim)sim.reset();draw();return}
+function rebuild(){if(!cfdOK)return;S.crit=null;S.bis=null;if(S.auto)S.plug=1.1;plugNow=Math.min(S.plug,0.75);const dg=ductGeometry(plugNow);grid=null;if(!dg){if(sim)sim.reset();draw();return}
   const mob=matchMedia('(max-width:700px)').matches,qc=+QS.get('cells'),cells=qc>5000&&qc<400000?qc:mob?52000:118000,Lx=dg.xMax-dg.xMin,Ly=dg.yTop,h=Math.sqrt(Lx*Ly/cells);
   let nx=Math.min(960,Math.round(Lx/h)),ny=Math.round(Ly/h);const hh=Lx/nx;ny=Math.round(Ly/hh);
   const geo=VEuler.geometry(nx,ny,polysFor(dg,hh));
@@ -274,7 +274,7 @@ function updatePlug(){if(!sim||!grid)return;if(S.plug<plugNow)applyPlug(S.plug);
 function failCFD(e){$('status').innerHTML='<span>Live CFD needs WebGL 2 with float textures, which this browser does not offer. The design view and all theory results still work.</span>';S.view='design';segSet('view','design');drawDesign()}
 function plugText(){const a=S.plug;$('pbv').textContent=`plug ${f(a*100,0)}%`;$('pb').value=a}
 let ptm=0;$('pb').addEventListener('input',()=>{segSet('pre','');S.auto=false;S.plug=+$('pb').value;plugText();clearTimeout(ptm);ptm=setTimeout(updatePlug,120)});
-document.querySelectorAll('#pre button').forEach(b=>b.onclick=()=>{const c=S.crit||1.1,v=b.dataset.v;S.auto=v==='crit';S.plug=v==='sub'?c*0.88:v==='super'?c*1.1:c;segSet('pre',v);plugText();updatePlug()});
+document.querySelectorAll('#pre button').forEach(b=>b.onclick=()=>{const c=S.crit||1.1,v=b.dataset.v;S.auto=v==='crit';if(S.auto&&!S.crit)S.bis=null;S.plug=v==='sub'?c*0.88:v==='super'?c*1.1:c;segSet('pre',v);plugText();updatePlug()});
 document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;segSet('view',S.view);legend();draw()});
 $('theo').onchange=()=>{S.theo=$('theo').checked;draw()};
 $('pause').onclick=()=>{run=!run;$('pause').textContent=run?'Pause':'Resume'};
@@ -287,15 +287,20 @@ function entranceMach(){const {nx,h,dg}=grid,sol=sim.solid(),{L,S:Sp}=GEO,th=GEO
 /* measure recovery and mass flow at the engine face, just ahead of the plug */
 function measure(){if(!sim||!grid)return;DATA=sim.read();const {nx,ny,h,dg}=grid,i=Math.round((dg.xFace-dg.xMin)/h),axi=S.t==='axi',ptinf=V.ptp(S.M)/G,sol=sim.solid();let m=0,mp=0;
   for(let j=0;j<ny;j++){const y=(j+0.5)*h;if(y<dg.yFe||y>dg.yCe||sol[j*nx+i])continue;const [r,u,v,p]=sim.prim(DATA,(j*nx+i)*4),c=Math.sqrt(G*p/r),M=Math.hypot(u,v)/c,w=axi?2*Math.PI*(j+0.5):1,dm=r*u*w;
-    m+=dm;mp+=dm*p*V.ptp(M)/ptinf}
+    m+=dm;mp+=dm*p*V.ptp(M)/ptinf*(M>1?V.normal(M,G).pt:1)}
   const cap=(axi?Math.PI*grid.capC*grid.capC:grid.capC)*S.M,mfr=m/cap,rec=m>0?mp/m:0;if(!isFinite(mfr)||!isFinite(rec))return;hist.push([mfr,rec]);if(hist.length>60)hist.shift();
   const since=sim.steps-(curRun.from||0),n=hist.length;let settled=false;if(plugNow!==S.plug||since<crossSteps){status(false);$('oCfdS').textContent=plugNow!==S.plug?'opening the engine plug…':S.auto?'finding the critical point…':'settling…';$('oCfd').textContent='…';$('oMfr').textContent='…';return}
   let mfrA=mfr,recA=rec;
   if(since>(curRun.from!=null?2:3)*crossSteps&&n>=24){const mean=(a,k)=>a.reduce((s,x)=>s+x[k],0)/a.length,a=hist.slice(-12),b=hist.slice(-24,-12);mfrA=mean(a,0);recA=mean(a,1);settled=Math.abs(mfrA-mean(b,0))<0.015&&Math.abs(recA-mean(b,1))<0.015;
     /* inlet control: in auto mode, move the plug until the shock sits on the lip with no spillage */
-    if(S.auto&&n>=12&&since>2*crossSteps){const a=hist.slice(-12),mf=a.reduce((s,x)=>s+x[0],0)/12,Mi=entranceMach();
-      if(mf<0.975&&S.plug<1.6){S.plug=Math.min(1.6,S.plug+Math.min(0.08,Math.max(0.02,1.2*(1-mf)*S.plug)));applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…';return}
-      if(Mi>1.05&&S.plug>0.8){S.plug=Math.max(0.8,S.plug-0.015);applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…';return}
+    if(S.auto&&n>=12&&since>2*crossSteps){const a=hist.slice(-12),mf=a.reduce((s,x)=>s+x[0],0)/12,Mi=entranceMach(),B=S.bis||(S.bis={lo:0,hi:9});
+      /* bracket the critical plug: lo = largest plug seen spilling air, hi = smallest seen without spillage; halve the gap until it is under 2% */
+      const move=v=>{S.plug=Math.max(0.8,Math.min(1.6,v));applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…'};
+      if(mf<0.975){B.lo=Math.max(B.lo,S.plug);if(B.hi<9&&B.hi-B.lo<=0.021)B.hi=Math.min(1.6,B.lo+0.03);
+        if(S.plug<1.6){move(B.hi<9?(B.hi-B.lo<=0.031?B.hi:(B.lo+B.hi)/2):S.plug+Math.min(0.08,Math.max(0.02,1.2*(1-mf)*S.plug)));return}}
+      else if(mf>=0.98){B.hi=Math.min(B.hi,S.plug);
+        if(B.lo>0&&B.hi-B.lo>0.021){move((B.lo+B.hi)/2);return}
+        if(B.lo===0&&Mi>1.05&&S.plug>0.8){move(S.plug-0.04);return}}
       S.crit=S.plug}
     if(settled){const Mi=entranceMach();
       const nm=mfrA<0.97?'sub':Mi>1.05?'super':'crit';if(nm!==mode||!curRun.done){mode=nm;if(!curRun.done){curRun.done=true;RUNS.push({key:curveKey,plug:S.plug,mfr:mfrA,rec:recA,mode});chart2()}explain()}}
