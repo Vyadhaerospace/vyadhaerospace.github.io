@@ -78,3 +78,14 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
   document.addEventListener('click',function(e){if(h.classList.contains('open')&&e.composedPath().indexOf(h)<0)set(false)});
 })();
+/* Visitor statistics (Google Analytics 4). Nothing loads until GA_ID is set. Counts page views,
+   clicks on payment links (begin_checkout), Pro offers shown (pro_offer_view) and unlocked purchases (purchase). */
+(function(){var GA_ID='';window.vq=window.vq||[];
+  if(!GA_ID||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID);
+  var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(s);
+  function send(n,p){gtag('event',n,p||{})}
+  window.vq.forEach(function(e){send(e[0],e[1])});window.vq.push=function(e){send(e[0],e[1]);return 0};
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="rzp.io"]');if(!a)return;var m=a.href.match(/rzp\/([\w-]+)/);send('begin_checkout',{item_id:m?m[1]:'payment',page_path:location.pathname})},true);
+  if(window.HTMLDialogElement){var sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){send('pro_offer_view',{dialog:this.id||'dialog',page_path:location.pathname});return sm.apply(this,arguments)}}
+})();
