@@ -296,7 +296,7 @@ function measure(){if(!sim||!grid)return;DATA=sim.read();const {nx,ny,h,dg}=grid
     if(S.auto&&n>=12&&since>2*crossSteps){const a=hist.slice(-12),mf=a.reduce((s,x)=>s+x[0],0)/12,Mi=entranceMach();
       if(mf<0.975&&S.plug<1.45){S.plug=Math.min(1.45,S.plug+(mf<0.9?0.04:0.02));applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…';return}
       if(Mi>1.05&&S.plug>0.8){S.plug=Math.max(0.8,S.plug-0.015);applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…';return}
-      S.auto=false;S.crit=S.plug}
+      S.crit=S.plug}
     if(settled){const Mi=entranceMach();
       const nm=mfrA<0.97?'sub':Mi>1.05?'super':'crit';if(nm!==mode||!curRun.done){mode=nm;if(!curRun.done){curRun.done=true;RUNS.push({key:curveKey,plug:S.plug,mfr:mfrA,rec:recA,mode});chart2()}explain()}}
     else if(since>12*crossSteps){const a=hist.slice(-24),mean=k=>a.reduce((s,x)=>s+x[k],0)/a.length;mfrA=mean(0);recA=mean(1);const nm=mfrA<0.97?'unsteady':'super';if(nm!==mode){mode=nm;explain()}}}
