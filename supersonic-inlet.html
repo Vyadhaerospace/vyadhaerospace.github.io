@@ -256,6 +256,8 @@ const glc=$('gl'),ov=$('ov'),og=ov.getContext('2d'),QS=new URLSearchParams(locat
 function polysFor(dg,hh){const toC=p=>[(p[0]-dg.xMin)/hh,p[1]/hh];return [dg.body.map(toC),dg.cowl.map(toC)]}
 function rebuild(){if(!cfdOK)return;S.crit=null;S.bis=null;if(S.auto)S.plug=1.1;plugNow=Math.min(S.plug,0.75);const dg=ductGeometry(plugNow);grid=null;if(!dg){if(sim)sim.reset();draw();return}
   const mob=matchMedia('(max-width:700px)').matches,qc=+QS.get('cells'),cells=qc>5000&&qc<400000?qc:mob?52000:118000,Lx=dg.xMax-dg.xMin,Ly=dg.yTop,h=Math.sqrt(Lx*Ly/cells);
+  /* first guess for the critical plug: finer grids resolve the sharp plug contraction better, so it passes a little less air per unit area */
+  if(S.auto)S.plug=Math.min(1.25,Math.max(1.0,1.02+0.19*(cells-24000)/94000));
   let nx=Math.min(960,Math.round(Lx/h)),ny=Math.round(Ly/h);const hh=Lx/nx;ny=Math.round(Ly/hh);
   const geo=VEuler.geometry(nx,ny,polysFor(dg,hh));
   try{if(!sim)sim=VEuler.create(glc,{nx,ny,cfl:0.8,schlieren:9,damp:QS.get('damp')!=null?+QS.get('damp'):0.5});sim.setGeometry(geo,[nx,ny])}catch(e){cfdOK=false;failCFD(e);return}
@@ -293,11 +295,12 @@ function measure(){if(!sim||!grid)return;DATA=sim.read();const {nx,ny,h,dg}=grid
   let mfrA=mfr,recA=rec;
   if(since>(curRun.from!=null?2:3)*crossSteps&&n>=24){const mean=(a,k)=>a.reduce((s,x)=>s+x[k],0)/a.length,a=hist.slice(-12),b=hist.slice(-24,-12);mfrA=mean(a,0);recA=mean(a,1);settled=Math.abs(mfrA-mean(b,0))<0.015&&Math.abs(recA-mean(b,1))<0.015;
     /* inlet control: in auto mode, move the plug until the shock sits on the lip with no spillage */
-    if(S.auto&&n>=12&&since>2*crossSteps){const a=hist.slice(-12),mf=a.reduce((s,x)=>s+x[0],0)/12,Mi=entranceMach(),B=S.bis||(S.bis={lo:0,hi:9});
+    if(S.auto&&(settled||since>10*crossSteps)){const mf=mfrA,Mi=entranceMach(),B=S.bis||(S.bis={lo:0,hi:9});
       /* bracket the critical plug: lo = largest plug seen spilling air, hi = smallest seen without spillage; halve the gap until it is under 2% */
       const move=v=>{S.plug=Math.max(0.8,Math.min(1.6,v));applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…'};
       if(mf<0.975){B.lo=Math.max(B.lo,S.plug);if(B.hi<9&&B.hi-B.lo<=0.021)B.hi=Math.min(1.6,B.lo+0.03);
-        if(S.plug<1.6){move(B.hi<9?(B.hi-B.lo<=0.031?B.hi:(B.lo+B.hi)/2):S.plug+Math.min(0.08,Math.max(0.02,1.2*(1-mf)*S.plug)));return}}
+        /* a choked plug passes air in proportion to its area, so scale it by the spillage until both sides are bracketed */
+        if(S.plug<1.6){move(B.hi<9?(B.hi-B.lo<=0.031?B.hi:(B.lo+B.hi)/2):S.plug*Math.min(1.12,Math.max(1.02,0.995/mf)));return}}
       else if(mf>=0.98){B.hi=Math.min(B.hi,S.plug);
         if(B.lo>0&&B.hi-B.lo>0.021){move((B.lo+B.hi)/2);return}
         if(B.lo===0&&Mi>1.05&&S.plug>0.8){move(S.plug-0.04);return}}
