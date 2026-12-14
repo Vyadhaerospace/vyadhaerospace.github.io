@@ -5,7 +5,7 @@
 <title>Aerodle: The Daily Aerospace Word Game | Vyadh Aerospace</title>
 <meta name="description" content="Aerodle is a free daily word game for aerospace and mechanical engineers. Guess the five-letter engineering word in six tries, learn what it means, and share your score.">
 <link rel="canonical" href="https://vyadhaerospace.online/aerodle.html">
-<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css?v=1812f4c8">
 <meta property="og:title" content="Aerodle: the daily aerospace word game"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
 <style>
 main.wrap{margin-top:-30px;position:relative;z-index:2;max-width:620px}
@@ -172,7 +172,7 @@ $('kb').addEventListener('click',e=>{const b=e.target.closest('.k');if(b){key(b.
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Enter')key('Enter');else if(e.key==='Backspace')key('Back');else if(/^[a-z]$/i.test(e.key))key(e.key)});
 $('sk').textContent=stats.last===DAY||stats.last===DAY-1?stats.streak:0;restore();
 </script>
-<script src="anim.js" defer></script>
-<script src="fx.js" defer></script>
+<script src="anim.js?v=6120de46" defer></script>
+<script src="fx.js?v=6ecdfa2e" defer></script>
 </body>
 </html>

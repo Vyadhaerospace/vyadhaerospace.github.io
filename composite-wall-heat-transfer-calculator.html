@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Composite Wall Heat Transfer Calculator | Free Online | Vyadh Aerospace</title>
 <meta name="description" content="Free composite wall heat transfer calculator: Up to three conduction layers plus convection on both sides. Formulas shown, instant results, works on mobile.">
-<link rel="canonical" href="https://vyadhaerospace.online/composite-wall-heat-transfer-calculator.html"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css">
+<link rel="canonical" href="https://vyadhaerospace.online/composite-wall-heat-transfer-calculator.html"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css?v=1812f4c8">
 <meta property="og:title" content="Composite Wall Heat Transfer Calculator | Vyadh Aerospace"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does this include contact resistance?", "acceptedAnswer": {"@type": "Answer", "text": "No. Add contact resistance as an extra thin layer if you know its value."}}]}</script>
 <style>
@@ -44,7 +44,7 @@ details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:
 <div class="cta"><p>Preparing for GATE ME? Take a free daily practice set in the real exam pattern, with worked solutions.</p><a class="btn btn-light" href="gate.html">Practise for GATE free</a></div>
 </main>
 <footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div></div></footer>
-<script src="calcviz.js"></script>
+<script src="calcviz.js?v=bfae19c9"></script>
 <script>
 const $=id=>document.getElementById(id),DP={"R": 5, "q": 2, "Q": 2, "Ts": 2};
 function fmt(v,d){if(v==null||!isFinite(v))return '–';const a=Math.abs(v);if(a!==0&&(a>=1e7||a<1e-4))return v.toExponential(4);return v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d})}
@@ -80,4 +80,4 @@ $('ln').onclick=()=>{const u=location.origin+location.pathname+'?'+new URLSearch
     for(let k=0;k<=12;k++){const oo=Object.assign({},o,{[xi]:+rg.min+(+rg.max-+rg.min)*k/12});try{const R=calc(...args(oo));if(R&&!R.err&&R[yo]!=null&&isFinite(R[yo]))ys.push(R[yo])}catch(e){}}
     if(ys.length>6){const a=Math.min(...ys),b=Math.max(...ys);if(b-a>0.02*Math.max(Math.abs(a),Math.abs(b),1e-12)){vy.value=yo;vx.value=xi;return}}}})();
 run();
-</script><script src="anim.js" defer></script><script src="fx.js" defer></script></body></html>
+</script><script src="anim.js?v=6120de46" defer></script><script src="fx.js?v=6ecdfa2e" defer></script></body></html>

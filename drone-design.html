@@ -5,7 +5,7 @@
 <title>Drone Design Studio: Free Drone Flight Time, Motor, Prop and Battery Calculator | Vyadh Aerospace</title>
 <meta name="description" content="Free online drone design calculator. Enter frame, payload, battery and propeller and get flight time, hover power, current, motor KV, ESC size, battery C rating and the best battery size, with a live 3D drone.">
 <link rel="canonical" href="https://vyadhaerospace.online/drone-design.html">
-<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css?v=1812f4c8">
 <meta property="og:title" content="Drone Design Studio | Vyadh Aerospace"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Vyadh Drone Design Studio","applicationCategory":"EngineeringApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
 <style>
@@ -127,9 +127,9 @@ details.adv{margin-top:12px;border:0;padding:0;background:transparent}details.ad
 
 <!--related--><section class="wrap related" aria-label="More labs"><h2>Keep exploring</h2><div><a href="paper-plane.html"><b>Paper plane lab</b><span>Why planes glide, stall or dive</span></a><a href="space-station.html"><b>Space station tracker</b><span>See the ISS from your city</span></a><a href="supersonic-inlet.html"><b>Supersonic inlet lab</b><span>Ramps, cones and live shock CFD</span></a><a class="more" href="labs.html"><b>All labs</b><span>See every lab and what it teaches</span></a></div></section><!--/related-->
 <footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a></div></div></footer>
-<script src="pro.js"></script>
-<script src="aff.js"></script>
-<script src="drone-core.js"></script>
+<script src="pro.js?v=ab1057bb"></script>
+<script src="aff.js?v=b3d63a63"></script>
+<script src="drone-core.js?v=7d23eda5"></script>
 <script>
 const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PRESETS=[
@@ -271,8 +271,8 @@ $('pdf').onclick=async()=>{if(needPro())return;const b=$('pdf');b.disabled=true;
 run();if(!reduce)requestAnimationFrame(loop);else drawDrone(0);
 </script>
 <script>document.addEventListener('drone3d',()=>window.Drone3D&&I&&Drone3D.update(I,R))</script>
-<script>(function(){var go=function(){if(go.d)return;go.d=1;var s=document.createElement("script");s.type="module";s.src="drone3d.js";document.body.appendChild(s)},idle=function(t){(window.requestIdleCallback||function(f){setTimeout(f,t)})(go,{timeout:t})};var el=document.getElementById("d3");if(el&&"IntersectionObserver" in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();idle(700)}},{rootMargin:"300px"});io.observe(el.parentElement)}addEventListener("load",function(){idle(3500)})})();</script>
-<script src="anim.js" defer></script>
-<script src="fx.js" defer></script>
+<script>(function(){var go=function(){if(go.d)return;go.d=1;var s=document.createElement("script");s.type="module";s.src="drone3d.js?v=c694f466";document.body.appendChild(s)},idle=function(t){(window.requestIdleCallback||function(f){setTimeout(f,t)})(go,{timeout:t})};var el=document.getElementById("d3");if(el&&"IntersectionObserver" in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();idle(700)}},{rootMargin:"300px"});io.observe(el.parentElement)}addEventListener("load",function(){idle(3500)})})();</script>
+<script src="anim.js?v=6120de46" defer></script>
+<script src="fx.js?v=6ecdfa2e" defer></script>
 </body>
 </html>

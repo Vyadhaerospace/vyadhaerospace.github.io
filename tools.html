@@ -5,7 +5,7 @@
 <title>Free Aerospace Calculators: Rocket Nozzle, Shock Waves, Hybrid Motor | Vyadh Aerospace</title>
 <meta name="description" content="Free online aerospace engineering calculators: rocket nozzle thrust and Isp, normal and oblique shock relations, and hybrid rocket motor grain sizing. Download PDF design reports with Pro.">
 <link rel="canonical" href="https://vyadhaerospace.online/tools.html">
-<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css?v=1812f4c8">
 <meta property="og:title" content="Aerospace engineering calculators | Vyadh Aerospace"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
 <style>
 .tabs{display:flex;gap:4px;margin-top:-26px;position:relative;z-index:2;flex-wrap:wrap}
@@ -159,7 +159,7 @@
 
 <footer class="bot"><div class="wrap"><span>© 2026 Vyadh Aerospace Private Limited</span><span><a href="terms.html">Terms</a><a href="refund.html">Refunds</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></span></div></footer>
 
-<script src="pro.js"></script>
+<script src="pro.js?v=ab1057bb"></script>
 <script>
 const $=id=>document.getElementById(id), num=id=>parseFloat($(id).value);
 const G0=9.80665, RU=8314.462;
@@ -297,7 +297,7 @@ document.querySelectorAll('[data-pdf]').forEach(b=>b.addEventListener('click',as
     doc.setFontSize(8.5);doc.setTextColor(135,150,168);const disc=doc.splitTextToSize('These results are ideal-model estimates for preliminary design and education. Verify with detailed analysis, CFD and testing before hardware decisions. For a full study contact info@vyadhaerospace.online.',W-28);doc.text(disc,14,Math.max(y,270));
     doc.save(`Vyadh-${k}-report.pdf`)}catch(e){alert('Could not create the PDF. Please try again.')}finally{b.disabled=false;b.textContent='Download PDF report'}}));
 </script>
-<script src="anim.js" defer></script>
-<script src="fx.js" defer></script>
+<script src="anim.js?v=6120de46" defer></script>
+<script src="fx.js?v=6ecdfa2e" defer></script>
 </body>
 </html>

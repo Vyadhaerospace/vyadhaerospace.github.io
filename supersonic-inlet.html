@@ -5,7 +5,7 @@
 <title>Supersonic Inlet Design Lab: Ramp and Cone Intakes with Live CFD | Vyadh Aerospace</title>
 <meta name="description" content="Design a supersonic engine inlet with exact oblique-shock and Taylor-Maccoll theory, then watch it run in a live compressible CFD simulation. Pressure recovery, shock-on-lip geometry, critical, subcritical and supercritical operation, Kantrowitz limit.">
 <link rel="canonical" href="https://vyadhaerospace.online/supersonic-inlet.html">
-<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css?v=1812f4c8">
 <meta property="og:title" content="Supersonic inlet design lab with live CFD | Vyadh Aerospace"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Vyadh Supersonic Inlet Lab","applicationCategory":"EducationalApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
 <style>
@@ -99,7 +99,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric
     <div class="cv"><canvas id="gl" width="960" height="440" aria-label="Live compressible flow simulation of the inlet"></canvas><canvas id="ov" width="960" height="440" aria-hidden="true"></canvas>
      <div class="legend" id="legend"><i id="lgb"></i><div><span id="lg0"></span><span id="lgt"></span><span id="lg1"></span></div></div>
      <div class="status" id="status"></div><div class="tip" id="tip"></div></div>
-    <div class="bp"><span>Engine airflow</span><input id="pb" type="range" min="0.7" max="1.3" step="0.01" value="1.04" aria-label="Engine airflow, as exit plug area relative to the theoretical critical area"><b id="pbv"></b>
+    <div class="bp"><span>Engine airflow</span><input id="pb" type="range" min="0.7" max="1.6" step="0.01" value="1.1" aria-label="Engine airflow, as exit plug area relative to the theoretical critical area"><b id="pbv"></b>
      <div class="seg" id="pre"><button type="button" data-v="super">Supercritical</button><button type="button" data-v="crit" aria-pressed="true">Critical (auto)</button><button type="button" data-v="sub">Subcritical</button></div></div>
    </div>
    <div class="out">
@@ -144,14 +144,14 @@ table.st{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric
 </main>
 <!--related--><section class="wrap related" aria-label="More labs"><h2>Keep exploring</h2><div><a href="cfd-simulator.html"><b>Flow Studio</b><span>Draw any shape and run CFD</span></a><a href="wind-tunnel.html"><b>Wind tunnel</b><span>NACA airfoils, pressure and lift</span></a><a href="jet-engine-simulator.html"><b>Jet engine simulator</b><span>Turbojet and turbofan cycles</span></a><a class="more" href="labs.html"><b>All labs</b><span>See every lab and what it teaches</span></a></div></section><!--/related-->
 <footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a></div></div></footer>
-<script src="inlet-core.js"></script>
-<script src="euler-core.js"></script>
+<script src="inlet-core.js?v=8be019aa"></script>
+<script src="euler-core.js?v=a6aecf31"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id),V=VInlet,G=1.4,D=Math.PI/180,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const f=(v,d)=>(v==null||!isFinite(v))?'–':v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
 /* ---------- state (shareable through the URL) ---------- */
-const S={t:'2d',M:2.5,n:2,d:[8,10,12],dc:22,alt:11000,ac:0.5,plug:1.06,auto:true,crit:null,view:'0',theo:true};
+const S={t:'2d',M:2.5,n:2,d:[8,10,12],dc:22,alt:11000,ac:0.5,plug:1.1,auto:true,crit:null,view:'0',theo:true};
 try{const q=new URLSearchParams(location.search);if(q.get('t')==='axi')S.t='axi';if(q.get('M'))S.M=Math.min(3.5,Math.max(1.3,+q.get('M')));
   if(q.get('n')!=null)S.n=Math.min(3,Math.max(0,+q.get('n')|0));if(q.get('d'))q.get('d').split(',').forEach((x,i)=>{if(i<3&&isFinite(+x))S.d[i]=+x});if(q.get('dc'))S.dc=+q.get('dc')}catch(e){}
 let R=null,GEO=null,LOC=[];
@@ -254,7 +254,7 @@ function ductGeometry(plug){if(!GEO)return null;const {C,L,S:Sp,ht}=GEO,th=GEO.t
 let plugNow=0.75,plugStep=0,lastReadStep=0,sim=null,run=true,spf=6,lastT=0,lastRead=0,DATA=null,grid=null,hist=[],mode='settling',crossSteps=1,cfdOK=true,curRun=null;
 const glc=$('gl'),ov=$('ov'),og=ov.getContext('2d'),QS=new URLSearchParams(location.search);
 function polysFor(dg,hh){const toC=p=>[(p[0]-dg.xMin)/hh,p[1]/hh];return [dg.body.map(toC),dg.cowl.map(toC)]}
-function rebuild(){if(!cfdOK)return;S.crit=null;if(S.auto)S.plug=1.06;plugNow=Math.min(S.plug,0.75);const dg=ductGeometry(plugNow);grid=null;if(!dg){if(sim)sim.reset();draw();return}
+function rebuild(){if(!cfdOK)return;S.crit=null;if(S.auto)S.plug=1.1;plugNow=Math.min(S.plug,0.75);const dg=ductGeometry(plugNow);grid=null;if(!dg){if(sim)sim.reset();draw();return}
   const mob=matchMedia('(max-width:700px)').matches,qc=+QS.get('cells'),cells=qc>5000&&qc<400000?qc:mob?52000:118000,Lx=dg.xMax-dg.xMin,Ly=dg.yTop,h=Math.sqrt(Lx*Ly/cells);
   let nx=Math.min(960,Math.round(Lx/h)),ny=Math.round(Ly/h);const hh=Lx/nx;ny=Math.round(Ly/hh);
   const geo=VEuler.geometry(nx,ny,polysFor(dg,hh));
@@ -274,7 +274,7 @@ function updatePlug(){if(!sim||!grid)return;if(S.plug<plugNow)applyPlug(S.plug);
 function failCFD(e){$('status').innerHTML='<span>Live CFD needs WebGL 2 with float textures, which this browser does not offer. The design view and all theory results still work.</span>';S.view='design';segSet('view','design');drawDesign()}
 function plugText(){const a=S.plug;$('pbv').textContent=`plug ${f(a*100,0)}%`;$('pb').value=a}
 let ptm=0;$('pb').addEventListener('input',()=>{segSet('pre','');S.auto=false;S.plug=+$('pb').value;plugText();clearTimeout(ptm);ptm=setTimeout(updatePlug,120)});
-document.querySelectorAll('#pre button').forEach(b=>b.onclick=()=>{const c=S.crit||1.06,v=b.dataset.v;S.auto=v==='crit';S.plug=v==='sub'?c*0.88:v==='super'?c*1.1:c;segSet('pre',v);plugText();updatePlug()});
+document.querySelectorAll('#pre button').forEach(b=>b.onclick=()=>{const c=S.crit||1.1,v=b.dataset.v;S.auto=v==='crit';S.plug=v==='sub'?c*0.88:v==='super'?c*1.1:c;segSet('pre',v);plugText();updatePlug()});
 document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;segSet('view',S.view);legend();draw()});
 $('theo').onchange=()=>{S.theo=$('theo').checked;draw()};
 $('pause').onclick=()=>{run=!run;$('pause').textContent=run?'Pause':'Resume'};
@@ -294,7 +294,7 @@ function measure(){if(!sim||!grid)return;DATA=sim.read();const {nx,ny,h,dg}=grid
   if(since>(curRun.from!=null?2:3)*crossSteps&&n>=24){const mean=(a,k)=>a.reduce((s,x)=>s+x[k],0)/a.length,a=hist.slice(-12),b=hist.slice(-24,-12);mfrA=mean(a,0);recA=mean(a,1);settled=Math.abs(mfrA-mean(b,0))<0.015&&Math.abs(recA-mean(b,1))<0.015;
     /* inlet control: in auto mode, move the plug until the shock sits on the lip with no spillage */
     if(S.auto&&n>=12&&since>2*crossSteps){const a=hist.slice(-12),mf=a.reduce((s,x)=>s+x[0],0)/12,Mi=entranceMach();
-      if(mf<0.975&&S.plug<1.45){S.plug=Math.min(1.45,S.plug+(mf<0.9?0.04:0.02));applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…';return}
+      if(mf<0.975&&S.plug<1.6){S.plug=Math.min(1.6,S.plug+Math.min(0.08,Math.max(0.02,1.2*(1-mf)*S.plug)));applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…';return}
       if(Mi>1.05&&S.plug>0.8){S.plug=Math.max(0.8,S.plug-0.015);applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…';return}
       S.crit=S.plug}
     if(settled){const Mi=entranceMach();
@@ -369,7 +369,7 @@ rampSliders();syncCone();calc();legend();chart2();explain();rebuild();requestAni
 window.VInletLab={get sim(){return sim},get grid(){return grid}};
 })();
 </script>
-<script src="anim.js" defer></script>
-<script src="fx.js" defer></script>
+<script src="anim.js?v=6120de46" defer></script>
+<script src="fx.js?v=6ecdfa2e" defer></script>
 </body>
 </html>

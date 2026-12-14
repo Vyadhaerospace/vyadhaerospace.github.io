@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beam Deflection Calculator | Free Online | Vyadh Aerospace</title>
 <meta name="description" content="Free beam deflection calculator: Cantilever and simply supported beams with a point load or a uniform load. Formulas shown, instant results, works on mobile.">
-<link rel="canonical" href="https://vyadhaerospace.online/beam-deflection-calculator.html"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css">
+<link rel="canonical" href="https://vyadhaerospace.online/beam-deflection-calculator.html"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css?v=1812f4c8">
 <meta property="og:title" content="Beam Deflection Calculator | Vyadh Aerospace"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which unit is I in?", "acceptedAnswer": {"@type": "Answer", "text": "Enter I in millions of mm\u2074. For example, a 100 \u00d7 200 mm rectangle has I = 100\u00d7200\u00b3/12 = 66.67 \u00d710\u2076 mm\u2074."}}]}</script>
 <style>
@@ -44,7 +44,7 @@ details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:
 <div class="cta"><p>Preparing for GATE ME? Take a free daily practice set in the real exam pattern, with worked solutions.</p><a class="btn btn-light" href="gate.html">Practise for GATE free</a></div>
 </main>
 <footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div></div></footer>
-<script src="calcviz.js"></script>
+<script src="calcviz.js?v=bfae19c9"></script>
 <script>
 const $=id=>document.getElementById(id),DP={"d": 4, "M": 4, "s": 3};
 function fmt(v,d){if(v==null||!isFinite(v))return '–';const a=Math.abs(v);if(a!==0&&(a>=1e7||a<1e-4))return v.toExponential(4);return v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d})}
@@ -80,4 +80,4 @@ $('ln').onclick=()=>{const u=location.origin+location.pathname+'?'+new URLSearch
     for(let k=0;k<=12;k++){const oo=Object.assign({},o,{[xi]:+rg.min+(+rg.max-+rg.min)*k/12});try{const R=calc(...args(oo));if(R&&!R.err&&R[yo]!=null&&isFinite(R[yo]))ys.push(R[yo])}catch(e){}}
     if(ys.length>6){const a=Math.min(...ys),b=Math.max(...ys);if(b-a>0.02*Math.max(Math.abs(a),Math.abs(b),1e-12)){vy.value=yo;vx.value=xi;return}}}})();
 run();
-</script><script src="anim.js" defer></script><script src="fx.js" defer></script></body></html>
+</script><script src="anim.js?v=6120de46" defer></script><script src="fx.js?v=6ecdfa2e" defer></script></body></html>

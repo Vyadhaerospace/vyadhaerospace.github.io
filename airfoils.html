@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NACA Airfoil Database: Lift Coefficients, Plots and .dat Coordinates | Vyadh Aerospace</title>
 <meta name="description" content="Free data for 30 NACA 4-digit airfoils: lift coefficient against angle of attack, zero-lift angle, pressure distribution, shape plots and .dat coordinate files.">
-<link rel="canonical" href="https://vyadhaerospace.online/airfoils.html"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css">
+<link rel="canonical" href="https://vyadhaerospace.online/airfoils.html"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css?v=1812f4c8">
 <style>main.wrap{margin-top:-30px;position:relative;z-index:2}
 .grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px;align-items:start}
 .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 26px;margin-bottom:22px}
@@ -37,4 +37,4 @@ details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:
 <footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div></div></footer>
 <script>document.querySelectorAll('#filt button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#filt button').forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;
 document.querySelectorAll('#tbl tbody tr').forEach(r=>{const c=r.cells[0].textContent.slice(5),m=+c[0],t=+c.slice(2);r.style.display=(f==='all'||f==='sym'&&!m||f==='cam'&&m||f==='thin'&&t<12||f==='thick'&&t>=15)?'':'none'})})</script>
-<script src="anim.js" defer></script><script src="fx.js" defer></script></body></html>
+<script src="anim.js?v=6120de46" defer></script><script src="fx.js?v=6ecdfa2e" defer></script></body></html>

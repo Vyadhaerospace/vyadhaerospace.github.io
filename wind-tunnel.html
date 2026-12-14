@@ -5,7 +5,7 @@
 <title>Virtual Wind Tunnel: Airfoil Lift, Pressure and Streamlines Online | Vyadh Aerospace</title>
 <meta name="description" content="Free online virtual wind tunnel. Pick any NACA 4-digit airfoil, change the angle of attack and see live streamlines, the pressure field, Cp distribution, lift and moment coefficients computed with a panel method.">
 <link rel="canonical" href="https://vyadhaerospace.online/wind-tunnel.html">
-<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css?v=1812f4c8">
 <meta property="og:title" content="Virtual Wind Tunnel | Vyadh Aerospace"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Vyadh Virtual Wind Tunnel","applicationCategory":"EducationalApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"description":"Interactive airfoil wind tunnel with live streamlines, pressure field and lift computed by a vortex-source panel method."}</script>
 <style>
@@ -107,7 +107,7 @@ details{background:#fff;border:1px solid var(--line);border-radius:3px;padding:1
 
 <!--related--><section class="wrap related" aria-label="More labs"><h2>Keep exploring</h2><div><a href="jet-engine-simulator.html"><b>Jet engine simulator</b><span>Turbojet and turbofan cycles</span></a><a href="rocket-lab.html"><b>Model rocket lab</b><span>Stability, apogee and launch</span></a><a href="drone-design.html"><b>Drone design studio</b><span>Motors, props, batteries and parts</span></a><a class="more" href="labs.html"><b>All labs</b><span>See every lab and what it teaches</span></a></div></section><!--/related-->
 <footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a></div></div></footer>
-<script src="pro.js"></script>
+<script src="pro.js?v=ab1057bb"></script>
 <script>
 const $=id=>document.getElementById(id);
 /* ---------- geometry ---------- */
@@ -281,7 +281,7 @@ $('pdf').onclick=async()=>{if(needPro())return;const b=$('pdf');b.disabled=true;
 try{const q=new URLSearchParams(location.search),c=(q.get('naca')||'').replace(/\D/g,''),g=parseFloat(q.get('a'));if(c.length===4)$('code').value=c;if(isFinite(g))$('aoa').value=Math.max(-8,Math.min(18,g))}catch(e){}
 run();if(!reduce)requestAnimationFrame(draw);
 </script>
-<script src="anim.js" defer></script>
-<script src="fx.js" defer></script>
+<script src="anim.js?v=6120de46" defer></script>
+<script src="fx.js?v=6ecdfa2e" defer></script>
 </body>
 </html>
