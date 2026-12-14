@@ -240,6 +240,8 @@
     $('out').innerHTML = cell('Drag coefficient C<sub>D</sub>', f(r.cd, 3), r.settled ? 'time average' : 'settling') + cell('Lift coefficient C<sub>L</sub>', f(r.cl, 3), r.settled ? 'time average' : 'settling') + cell('Lift-to-drag L/D', ld != null ? f(ld, 2) : '–', '') +
       cell('Strouhal number', r.st ? f(r.st, 3) : '–', r.st ? 'vortex shedding' : 'no steady shedding') + cell('Reynolds number', fRe(Re), `based on ${r.how}`) + cell('Blockage', f(stats.h / NY * 100, 0) + '%', stats.h / NY > .3 ? 'high: walls affect results' : 'share of tunnel height');
     $('why').innerHTML = explain(r); chart();
+    if (r.settled && !(panel.saved > 0 && Date.now() - panel.saved < 5000)) { panel.saved = Date.now(); try { const nm = shapes.length === 1 ? (shapes[0].type === 'airfoil' ? 'NACA ' + shapes[0].naca + ' airfoil at ' + (shapes[0].a || 0) + '°' : ((n => (/^[aeiou]/.test(n) ? 'an ' : 'a ') + n)(TYPES[shapes[0].type].name.toLowerCase()))) : 'a custom 2D body';
+      localStorage.setItem('vyadh_lab_flow', JSON.stringify({ t: '2D CFD study (lattice-Boltzmann)', d: `Simulated the flow around ${nm} at Reynolds number ${fRe(Re)} with a GPU lattice-Boltzmann solver\nMeasured a drag coefficient of ${f(r.cd, 3)} and lift coefficient of ${f(r.cl, 3)}${r.st ? ', with vortex shedding at Strouhal number ' + f(r.st, 3) : ''}\nVisualised vortices, pressure and velocity fields to explain the forces`, at: new Date().toISOString().slice(0, 10) })); } catch (e) { } }
   }
   const cell = (a, b, c) => `<div><span>${a}</span><b>${b}</b><small>${c}</small></div>`;
   function explain(r) {

@@ -40,6 +40,13 @@ details.adv{margin-top:12px;border:0;padding:0;background:transparent}details.ad
 .out small{color:var(--dim);font-size:12px;display:block}
 #sw{width:100%;height:auto;display:block;margin-top:14px;border:1px solid var(--line);border-radius:10px}
 .cap{font-size:12.5px;color:var(--mute);margin-top:6px}
+.parts{margin-top:18px}.parts .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.parts .ph h2{margin:0}
+.ptab{display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 44px auto;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid var(--line);font-size:14.5px}
+.pr:first-child{border-top:0}.pr b{font-weight:500}.pr .sp{color:var(--mute);font-size:13.5px}.pr .q{text-align:center;color:var(--mute)}
+.pr .lk{display:flex;gap:6px;justify-content:flex-end}.pr .lk a{font-size:13px;padding:6px 10px;border:1px solid var(--line2);border-radius:8px;text-decoration:none;color:var(--ink);white-space:nowrap;transition:border-color .2s,background .2s}
+.pr .lk a:hover{border-color:var(--accent);background:#F2F8FE}
+@media (max-width:640px){.pr{grid-template-columns:minmax(0,1fr) 40px;row-gap:4px}.pr .sp{grid-column:1/-1;grid-row:2}.pr .lk{grid-column:1/-1;justify-content:flex-start}}
 .pro{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;padding:14px 16px;background:var(--bg);border-radius:10px}
 .pro p{flex:1 1 240px;font-size:14px;color:var(--mute)}
 .note{font-size:13.5px;color:var(--mute);margin-top:16px;line-height:1.6}
@@ -95,6 +102,11 @@ details.adv{margin-top:12px;border:0;padding:0;background:transparent}details.ad
       <div class="pro"><p>Get a PDF design report for your project file, with the drone, every result and the battery chart, plus the full CSV with Vyadh Pro.</p><button class="btn btn-ghost" id="csv" type="button">CSV data</button><button class="btn btn-primary" id="pdf" type="button">PDF design report</button></div>
     </div>
   </div>
+  <div class="box parts" id="partsBox"><div class="ph"><h2>Parts list for this drone</h2><button class="btn btn-ghost" id="partsCsv" type="button">Download list (CSV)</button></div>
+    <p class="cap" style="margin:0 0 10px">Sized from your results above. The search links open matching parts; compare ratings before you buy.</p>
+    <div class="ptab" id="parts"></div>
+    <p class="cap" id="affNote"></p>
+  </div>
   <p class="note"><b>How it works.</b> Hover thrust per rotor is the weight divided by the number of rotors. Rotor speed and shaft power come from the propeller's thrust coefficient and its figure of merit (momentum theory), then motor and ESC losses and electronics power give the electrical power. Flight time is the usable battery energy divided by that power. Battery mass comes from typical pack energy density (140 Wh/kg for LiPo, 200 Wh/kg for Li-ion). Results are design estimates, usually within 10–15% of a real build; measured propeller data gives the best accuracy.</p>
   <div class="more"><h2>Questions</h2>
     <details><summary>Why doesn't a bigger battery always fly longer?</summary><p>Every extra gram of battery needs extra power to lift. Hover power grows with weight to the power 1.5, so after a point the extra energy is used just to carry itself. The chart shows where your design reaches its longest flight.</p></details>
@@ -115,6 +127,7 @@ details.adv{margin-top:12px;border:0;padding:0;background:transparent}details.ad
 
 <footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a></div></div></footer>
 <script src="pro.js"></script>
+<script src="aff.js"></script>
 <script src="drone-core.js"></script>
 <script>
 const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -133,6 +146,31 @@ function inputs(){const P=num('P',4.5),D=Math.max(1,num('D',10)),r=P/D;const ctI
     avW:Math.max(0,num('avW',6)),TW:Math.max(1.1,num('TW',2)),alt:num('alt',0),usable:Math.min(1,Math.max(0.1,num('usable',80)/100))}}
 const f=(v,d)=>isFinite(v)?v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
 let I,R,SW,best;
+/* ---------- parts list ---------- */
+const STATOR=[[3,'1404'],[4,'2004'],[5,'2207'],[6,'2507'],[7,'2806.5'],[8,'2810'],[9,'2212'],[11,'2216'],[12,'3508'],[13,'4010'],[15,'4114'],[17,'5010'],[20,'6010'],[24,'8108']];
+const CRATE=[20,25,30,35,45,50,60,75,100,120];
+let PARTS=[];
+function parts(){
+  const n=I.n,D=I.D,P=I.P,S=I.S,kind=n===4?'quadcopter':n===6?'hexacopter':n===8?'octocopter':n+'-rotor',
+    stator=(STATOR.filter(x=>x[0]<=D+0.01).pop()||STATOR[0])[1],kv=R.KV<1500?Math.round(R.KV/50)*50:Math.round(R.KV/100)*100,
+    li=R.chem==='LiPo',c=li?(CRATE.find(x=>x>=R.Creq*1.2)||120):null,frame=Math.round(R.diag/10)*10,fpv=D<=7;
+  PARTS=[
+    ["Frame",`${frame} mm or larger ${kind} frame (motor to motor)`,1,`${frame}mm ${kind} frame`],
+    ['Motors',`${stator}-size brushless, about ${kv} KV, at least ${f(R.ImaxM,0)} A each`,n,`${stator} ${kv}kv brushless motor`],
+    ['Propellers',`${D} × ${P} inch, half clockwise and half anticlockwise (buy a spare set)`,n*2,`${D}x${P} propeller`],
+    [fpv&&n===4?'ESC (4-in-1)':'ESCs',fpv&&n===4?`4-in-1 ESC, ${R.esc} A per motor, ${S}S`:`${R.esc} A brushless ESC, ${S}S`,fpv&&n===4?1:n,fpv&&n===4?`4 in 1 ESC ${R.esc}A ${S}S`:`${R.esc}A brushless ESC`],
+    ['Battery',li?`${S}S ${I.mAh} mAh LiPo, ${c}C or more`:`${S}S ${I.mAh} mAh Li-ion pack (high-drain cells)`,1,li?`${S}S ${I.mAh}mAh lipo battery ${c}C`:`${S}S ${I.mAh}mAh li-ion battery pack`],
+    ['Flight controller',fpv?'F405 or F722 FPV flight controller':'Pixhawk-class flight controller with GPS',1,fpv?'F405 flight controller':'Pixhawk flight controller GPS'],
+    ['Radio','6-channel or more transmitter and matching receiver',1,'6 channel transmitter receiver drone'],
+    ['Charger',`${li?'LiPo':'Li-ion'} balance charger for ${S}S`,1,`${S}S ${li?'lipo':'li-ion'} balance charger`],
+    ['Connectors and wire',`XT60 connectors, silicone wire, heat shrink`,1,'XT60 connector silicone wire kit']];
+  const tag=(window.VYADH_AFF&&VYADH_AFF.amazon)||'',az=q=>`https://www.amazon.in/s?k=${encodeURIComponent(q)}${tag?'&tag='+encodeURIComponent(tag):''}`,rb=q=>`https://robu.in/?s=${encodeURIComponent(q)}&post_type=product`;
+  $('parts').innerHTML=PARTS.map(p=>`<div class="pr"><b>${p[0]}</b><span class="sp">${p[1]}</span><span class="q">×${p[2]}</span><span class="lk"><a href="${az(p[3])}" target="_blank" rel="noopener sponsored">Amazon</a><a href="${rb(p[3])}" target="_blank" rel="noopener">Robu</a></span></div>`).join('');
+  $('affNote').textContent=tag?'As an Amazon Associate, Vyadh Aerospace earns from qualifying purchases, at no extra cost to you.':'';
+  try{localStorage.setItem('vyadh_lab_drone',JSON.stringify({t:`Multirotor drone sizing (${kind})`,d:`Sized a ${f(R.auw,0)} g ${kind} with momentum theory for ${D}-inch propellers and a ${S}S ${I.mAh} mAh ${R.chem} battery\nPredicted ${mmss(R.t).replace(':',' min ')} s hover endurance at ${f(R.Pel,0)} W electrical power\nSelected ${kv} KV motors, ${R.esc} A ESCs and a ${f(R.diag,0)} mm frame, and wrote the full parts list`,at:new Date().toISOString().slice(0,10)}))}catch(e){}
+}
+$('partsCsv').onclick=()=>{const rows=[['Part','Specification','Quantity']].concat(PARTS.map(p=>[p[0],p[1],p[2]]));const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='drone-parts-list.csv';a.click()};
+
 function mmss(t){const m=Math.floor(t),s=Math.round((t-m)*60);return s===60?`${m+1}:00`:`${m}:${String(s).padStart(2,'0')}`}
 function run(){I=inputs();R=VDrone.droneCalc(I);const ch_=VDrone.CHEM[I.chem],hi=Math.max(I.mAh*2.5,2000,3*(I.dry+I.payload)/1000*ch_.e/(ch_.v*I.S)*1000);SW=VDrone.sweep(I,Math.max(200,I.mAh*0.15),hi,80);best=SW.reduce((a,b)=>b[1]>a[1]?b:a);
   $('hT').textContent=mmss(R.t)+' min';$('hW').textContent=f(R.auw/1000,2)+' kg';$('hP').textContent=f(R.Pel,0)+' W';$('hR').textContent=f(R.rpmH,0);
@@ -154,7 +192,7 @@ function run(){I=inputs();R=VDrone.droneCalc(I);const ch_=VDrone.CHEM[I.chem],hi
   ch.push(R.tipMax<0.6?`<span class="ok">✓ Prop tips subsonic</span>`:`<span class="bad">⚠ Prop tip Mach ${f(R.tipMax,2)} at full power: noisy and inefficient</span>`);
   ch.push(R.battFrac<0.5?`<span class="ok">✓ Battery ${f(R.battFrac*100,0)}% of weight</span>`:`<span class="bad">⚠ Battery is ${f(R.battFrac*100,0)}% of the weight: little gain from more</span>`);
   ch.push(best[0]>I.mAh*1.15?`<span>Longest flight ${mmss(best[1])} min with about ${f(Math.round(best[0]/100)*100,0)} mAh</span>`:`<span class="ok">✓ Battery is near the best size</span>`);
-  $('chips').innerHTML=ch.join('');drawSweep();window.Drone3D&&Drone3D.update(I,R);if(reduce)drawDrone(0)}
+  $('chips').innerHTML=ch.join('');parts();drawSweep();window.Drone3D&&Drone3D.update(I,R);if(reduce)drawDrone(0)}
 document.querySelectorAll('#n,#dry,#payload,#chem,#S,#mAh,#D,#P,#TW,#alt,#Ct,#FM,#etaM,#etaE,#avW,#usable').forEach(e=>e.addEventListener('input',()=>{$('presets').querySelectorAll('button').forEach(x=>x.classList.remove('on'));run()}));
 $('fit').onclick=()=>{const t=num('tgt',20),c=VDrone.batteryFor(inputs(),t,200,200000);
   if(c){$('mAh').value=c;run();$('fitMsg').textContent=`${f(c,0)} mAh gives ${mmss(R.t)} min. Battery weight is included.`;window.VyadhFX&&VyadhFX.toast('Battery found')}

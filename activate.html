@@ -8,11 +8,13 @@
 <main class="wrap"><div class="card box" id="box"><div class="ic">…</div><h1>Activating</h1><p>One moment while we unlock your purchase on this device.</p></div></main>
 <script src="pro.js"></script>
 <script>
-const HASH={tools:'70670b7a9703d4bedb282b3d60e82da63bb59b0aa23fe8cc8f663d5d925d1b9a',course:'f4e5491cc255eaa40ec225b1a436ef2155f8d1a11f94a13633a96de9caed34ca',gatepro:'c9900a7e6a3d5826dbab79de30547df15141bcbbf2394f0bb6cb38ab7543b9df',viva:'75cc7a9b36a61b9ef82bc26888c25393f37e74bb0b9fb2e75420f31e6c44c809'};
+const HASH={tools:'70670b7a9703d4bedb282b3d60e82da63bb59b0aa23fe8cc8f663d5d925d1b9a',course:'f4e5491cc255eaa40ec225b1a436ef2155f8d1a11f94a13633a96de9caed34ca',gatepro:'c9900a7e6a3d5826dbab79de30547df15141bcbbf2394f0bb6cb38ab7543b9df',viva:'75cc7a9b36a61b9ef82bc26888c25393f37e74bb0b9fb2e75420f31e6c44c809',resume:'31da97d059a7e403c88b2e250c44aebe1acef6cfb40a58f31d1c15ddd2485330',cert:'fedb325f8f7c7c51b156de537b4fb392126ad8521188eaa518a8afbbd8eaf526'};
 const DEST={tools:['tools.html','Vyadh Pro is active','PDF reports and CSV exports are now unlocked for all calculators on this device.','Open the calculators'],
             course:['course.html','Your course is unlocked','Notes, quizzes, the final assessment and your certificate are now available on this device.','Start the course'],
             gatepro:['gate.html','GATE Pro is active','All full-length mock tests, solutions and score reports are now unlocked in this browser.','Open GATE mock tests'],
-            viva:['viva.html','Viva Coach Pro is active','All subjects, unlimited practice sessions and PDF feedback reports are now unlocked in this browser.','Open Viva Coach']};
+            viva:['viva.html','Viva Coach Pro is active','All subjects, unlimited practice sessions and PDF feedback reports are now unlocked in this browser.','Open Viva Coach'],
+            resume:['resume-builder.html','Premium resume templates are active','The Modern and Compact templates are unlocked in this browser, with no "Made with" line on any template.','Open the resume builder'],
+            cert:['skill-certificates.html','Skill certificates are unlocked','All four certificate exams are unlocked in this browser. Pass any exam with 70% or more to download your certificate.','Start an exam']};
 (async()=>{
   const q=new URLSearchParams(location.search),box=document.getElementById('box');
   const sha=async k=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)))).map(b=>b.toString(16).padStart(2,'0')).join('');

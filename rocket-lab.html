@@ -141,6 +141,7 @@ function chuteFor(v){const m=R.mb/1000;return Math.sqrt(8*m*9.80665/(Math.PI*1.2
 function run(){I=inputs();R=VRocket.rocketCalc(I);stopFlight();
   const st=R.stab0,ok=st>=1,ej=R.ej||{h:R.apo,v:0};
   $('hA').textContent=f(R.apo,0)+' m';$('hV').textContent=f(R.maxV,0)+' m/s';$('hT').textContent='0.0 s';$('hH').textContent='0 m';
+  try{localStorage.setItem('vyadh_lab_rocket',JSON.stringify({t:'Model rocket design and flight simulation',d:`Designed a ${I.N}-fin model rocket, ${f(I.d,0)} mm diameter and ${f(I.Ln+I.Lb,0)} mm long, with Barrowman stability analysis\nAchieved a ${f(st,2)} calibre stability margin at liftoff\nSimulated the flight: ${f(R.apo,0)} m apogee and ${f(R.maxV,0)} m/s peak speed (Mach ${f(R.maxM,2)}), with ejection timing and parachute sizing`,at:new Date().toISOString().slice(0,10)}))}catch(e){}
   $('cal').innerHTML=`<b style="color:${st<1?'#B0302B':st>3?'#8A5A12':'#0B6B4F'}">Stability ${f(st,2)} calibres at liftoff, ${f(R.stabB,2)} at burnout</b>`;
   const cells=[
    ['Stability margin',f(st,2)+' cal',`${f(R.stabB,2)} cal at burnout`],

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Resume Builder for Aerospace and Mechanical Engineering Freshers | Vyadh Aerospace</title>
+<meta name="description" content="Make a one-page engineering resume in minutes: ATS-friendly PDF, live preview, an ATS check, and projects imported straight from your Vyadh lab work. Free, with premium templates for ₹99.">
+<link rel="canonical" href="https://vyadhaerospace.online/resume-builder.html">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css">
+<meta property="og:title" content="Free resume builder for aerospace and mechanical freshers"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
+<style>
+main.wrap{margin-top:-30px;position:relative;z-index:2}
+.rb{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+.card>summary{list-style:none;cursor:pointer;padding:16px 20px;font-weight:600;font-size:15.5px;display:flex;justify-content:space-between;align-items:center}
+.card>summary::-webkit-details-marker{display:none}.card>summary::after{content:'+';color:var(--mute);font-weight:400;font-size:20px}.card[open]>summary::after{content:'–'}
+.card .in{padding:0 20px 18px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fg .w{grid-column:1/-1}
+label.f{display:block;font-size:13px;color:var(--mute)}label.f input,label.f textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line2);border-radius:9px;background:#fff;color:var(--ink)}
+label.f textarea{min-height:84px;resize:vertical;line-height:1.5}label.f small{float:right;color:var(--dim)}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;position:relative;background:var(--bg)}
+.item .rm{position:absolute;right:8px;top:6px;border:0;background:none;font-size:18px;color:var(--mute);cursor:pointer;padding:4px 8px}
+.add{margin-top:10px;font:inherit;font-size:14px;border:1px dashed var(--line2);background:#fff;border-radius:10px;padding:9px 14px;cursor:pointer;color:var(--ink)}.add:hover{border-color:var(--accent)}
+.imp{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.imp button{font:inherit;font-size:13px;border:1px solid #BFD8F0;background:#EAF2FC;color:#1F5E99;border-radius:999px;padding:6px 12px;cursor:pointer}
+.side{position:sticky;top:78px}
+.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tpls button{font:inherit;font-size:13.5px;border:1px solid var(--line2);background:#fff;border-radius:12px;padding:10px 8px;cursor:pointer;color:var(--ink);text-align:left}
+.tpls button b{display:block;font-weight:500}.tpls button span{font-size:12px;color:var(--mute)}
+.tpls button.on{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+.pv{background:#DCE3EA;border-radius:14px;padding:14px;max-height:calc(100vh - 230px);overflow:auto}
+.pv canvas{display:block;width:100%;height:auto;background:#fff;box-shadow:0 10px 30px -14px rgba(12,42,74,.45);margin-bottom:12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ats{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.ats h3{font-size:15px;font-weight:600;display:flex;justify-content:space-between;margin-bottom:8px}.ats h3 b{font-weight:500}
+.ats li{list-style:none;font-size:14px;padding:5px 0 5px 24px;position:relative;color:var(--ink)}
+.ats li::before{content:'✓';position:absolute;left:2px;color:#147a57;font-weight:700}.ats li.no::before{content:'!';color:#C2410C;left:6px}
+.ats li small{display:block;color:var(--mute);font-size:12.5px}
+.bar0{height:8px;border-radius:4px;background:var(--bg);overflow:hidden;margin-bottom:6px}.bar0 i{display:block;height:100%;background:linear-gradient(90deg,#2E8FE0,#7DE3C3);transition:width .4s}
+.lockb{font-size:11px;background:#FFF1DE;color:#8A5A12;border-radius:999px;padding:1px 7px;margin-left:4px}
+@media (max-width:980px){.rb{grid-template-columns:1fr}.side{position:static}.pv{max-height:none}}
+@media (max-width:520px){.fg{grid-template-columns:1fr}.tpls{grid-template-columns:1fr 1fr 1fr}.tpls button{padding:8px 6px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="./" aria-label="Vyadh Aerospace home"><svg class="logo" viewBox="43.2 38.1 540.4 126.5" role="img" aria-label="Vyadh Aerospace"><path fill-rule="evenodd" d="M220.62 62.88 L133.25 125.38 L161.62 154.38 L171.25 155.25 L177.00 150.00Z M218.38 55.62 L124.88 84.12 L81.25 76.12 L111.75 104.88 L136.88 109.12Z M45.25 40.75 L64.75 59.00 L124.12 73.00 L216.75 47.88 L231.12 41.75 L227.62 40.25Z M561.75 130.00 L560.88 131.12 L560.75 135.38 L560.88 161.00 L561.75 161.62 L581.12 161.38 L581.50 157.50 L580.50 156.12 L568.50 156.12 L567.25 154.88 L567.25 149.88 L567.88 148.25 L578.25 148.12 L579.00 147.50 L579.00 143.38 L578.25 142.62 L568.00 142.50 L567.25 141.38 L567.38 136.38 L568.50 135.50 L580.62 135.62 L581.50 134.50 L581.12 130.50 L580.38 129.88Z M301.88 130.12 L301.12 131.25 L301.38 161.25 L321.12 161.50 L321.50 157.25 L320.38 156.00 L308.50 156.12 L307.75 155.38 L307.88 148.50 L308.50 148.00 L318.62 147.88 L319.38 147.25 L319.62 143.38 L318.62 142.75 L308.50 142.75 L307.62 141.62 L307.62 136.50 L308.75 135.50 L320.88 135.50 L321.62 134.62 L321.25 130.50 L319.88 129.88Z M501.88 130.25 L500.62 129.75 L495.88 129.88 L494.38 131.00 L493.88 133.88 L485.12 157.12 L484.12 158.50 L484.12 161.38 L489.75 161.50 L492.00 156.12 L493.75 154.75 L504.38 154.88 L506.38 157.88 L507.50 161.38 L514.00 161.38 L512.62 155.88 L506.62 142.00 L503.75 133.38Z M498.62 138.38 L499.88 139.38 L502.75 148.38 L501.25 149.50 L495.38 149.38 L494.62 148.38 L496.50 142.50Z M473.50 132.12 L468.62 130.00 L454.38 129.88 L453.38 130.38 L452.88 132.00 L452.88 160.75 L453.50 161.62 L459.50 161.25 L459.75 152.50 L460.88 151.12 L470.12 150.62 L475.12 147.38 L476.62 144.38 L477.38 140.38 L476.50 136.25Z M459.62 136.25 L461.12 135.50 L468.25 136.12 L470.25 138.75 L470.12 142.75 L468.25 144.50 L466.00 145.38 L460.62 145.38 L459.62 143.38Z M335.50 130.12 L334.88 131.25 L335.12 161.25 L340.50 161.62 L341.25 161.12 L341.25 151.50 L342.12 150.38 L343.88 150.25 L346.12 151.38 L352.12 161.25 L359.00 161.62 L358.75 159.75 L352.62 150.00 L352.75 149.00 L357.00 145.25 L358.50 142.12 L358.62 137.75 L356.38 133.12 L351.25 130.12Z M341.25 136.12 L342.38 135.38 L349.50 136.00 L351.88 139.00 L351.38 141.75 L349.12 144.12 L342.00 144.12 L341.25 143.38Z M276.75 130.25 L275.25 129.75 L270.25 129.88 L269.38 130.50 L258.00 160.50 L258.25 161.50 L264.50 161.38 L266.88 155.62 L268.75 154.75 L279.00 154.88 L280.00 155.88 L282.12 161.38 L288.62 161.50 L288.75 160.25Z M273.25 137.88 L275.00 140.62 L277.38 148.62 L276.12 149.50 L270.12 149.50 L269.25 148.00 L271.12 143.62 L271.50 140.75Z M534.62 129.38 L529.75 130.50 L524.38 134.62 L521.38 140.25 L520.62 147.50 L521.62 152.25 L523.62 156.00 L526.00 158.62 L530.25 161.25 L537.62 162.50 L543.12 161.25 L545.50 160.00 L550.00 154.75 L550.25 153.00 L549.12 152.12 L545.38 151.25 L544.25 151.75 L541.62 154.88 L538.50 156.50 L533.88 156.25 L530.12 153.62 L527.88 150.12 L527.38 144.25 L528.00 140.88 L531.75 136.50 L535.00 135.38 L538.00 135.38 L540.38 136.25 L544.50 140.50 L549.50 139.88 L550.12 137.75 L546.25 132.62 L543.75 130.75 L538.50 129.38Z M385.62 129.38 L380.25 130.75 L376.50 133.38 L373.88 136.38 L371.50 142.38 L371.38 150.12 L374.25 156.12 L378.12 159.75 L381.25 161.38 L388.38 162.50 L393.38 161.50 L395.38 160.50 L400.00 156.50 L402.25 153.12 L403.75 148.75 L403.88 143.75 L402.12 138.25 L399.88 134.75 L397.25 132.25 L393.25 130.12Z M386.62 135.25 L390.25 135.50 L393.12 136.88 L395.25 139.38 L396.62 143.50 L396.38 149.50 L395.25 152.25 L393.00 154.62 L388.25 156.75 L384.75 156.50 L380.88 154.00 L377.62 148.25 L377.75 143.38 L379.50 139.50 L382.38 136.62Z M425.25 129.25 L420.25 130.62 L417.00 133.38 L415.25 136.50 L415.38 141.75 L416.88 144.38 L419.25 146.38 L422.75 147.88 L430.62 149.50 L433.00 151.88 L432.75 154.38 L429.50 156.62 L426.12 156.75 L422.38 155.12 L419.62 151.62 L414.62 152.00 L414.00 153.88 L415.50 157.50 L418.62 160.25 L421.62 161.50 L427.62 162.50 L433.38 161.38 L436.62 159.62 L438.62 157.00 L439.88 151.50 L438.38 147.75 L435.00 144.62 L430.62 142.88 L423.62 141.50 L421.62 139.62 L421.50 137.38 L424.00 135.50 L428.38 135.25 L431.25 136.50 L433.75 139.62 L438.62 139.38 L439.12 137.75 L437.25 133.38 L434.00 130.62 L431.00 129.62Z M453.12 40.38 L452.50 41.38 L452.75 107.88 L454.00 108.50 L482.75 108.25 L486.88 107.88 L491.25 106.62 L496.88 104.00 L501.62 100.38 L507.38 93.75 L510.12 88.38 L511.62 81.00 L512.50 79.25 L512.50 69.88 L510.12 60.25 L506.25 53.25 L502.25 48.50 L499.12 45.88 L493.88 43.00 L486.00 40.50Z M466.75 51.75 L479.12 51.62 L485.25 53.00 L489.62 55.25 L492.00 57.25 L496.12 62.75 L497.75 66.88 L498.38 72.12 L497.75 81.88 L493.62 90.00 L491.75 92.12 L487.25 95.25 L483.50 96.62 L475.50 97.38 L468.38 97.50 L466.25 96.38 L465.88 52.62Z M402.50 40.62 L400.50 44.00 L397.62 53.00 L377.88 104.38 L377.38 107.88 L378.62 108.50 L390.62 108.38 L392.38 105.00 L395.50 95.75 L397.12 94.50 L421.38 94.38 L423.75 95.00 L428.38 108.00 L430.38 108.50 L442.12 108.25 L442.38 106.88 L427.75 68.88 L419.25 46.12 L418.88 43.75 L417.25 40.62Z M409.38 56.00 L410.38 56.62 L412.62 62.25 L415.38 71.50 L418.88 80.12 L419.12 82.38 L418.38 82.88 L400.88 83.00 L400.25 82.50 L402.62 74.12 L406.38 65.25Z M580.62 40.38 L568.38 40.25 L567.88 40.75 L567.75 66.25 L567.12 67.25 L538.25 67.38 L537.50 66.12 L537.50 41.00 L535.88 40.25 L524.12 40.62 L524.00 107.62 L524.62 108.50 L536.38 108.50 L537.38 108.00 L537.62 79.88 L538.38 79.12 L567.12 79.25 L567.75 80.25 L567.75 107.62 L569.38 108.62 L579.75 108.50 L581.12 107.88 L581.25 41.12Z M384.62 40.25 L371.00 40.50 L354.62 67.12 L352.88 65.88 L337.25 40.38 L323.62 40.62 L323.62 41.75 L330.25 53.38 L347.00 80.75 L347.50 83.00 L347.38 107.62 L347.88 108.25 L359.38 108.62 L360.50 107.88 L360.75 82.38 L361.38 79.75 L385.00 42.00Z M254.75 40.38 L254.38 41.62 L278.12 107.62 L281.12 108.62 L293.50 108.38 L296.12 103.12 L299.00 93.50 L300.00 92.00 L309.12 64.88 L317.12 43.62 L317.38 40.50 L304.75 40.25 L304.12 40.75 L296.50 61.88 L293.75 71.25 L292.62 73.12 L291.38 78.12 L290.25 79.88 L290.00 82.25 L287.62 89.12 L286.50 90.12 L285.50 89.50 L268.62 41.12 L267.25 40.25Z"/></svg></a><nav><a href="./#programs">Programs</a><a href="engineering-calculators.html#labs">Labs</a><a href="gate.html">GATE</a><a href="aerospace-jobs.html">Jobs</a><a href="engineering-calculators.html">Calculators</a><a href="shop.html">Shop</a><a class="cta" href="./#contact">Contact</a></nav></div></header>
+<section class="pagehead"><div class="wrap">
+  <p class="kicker">Resume builder · free</p>
+  <h1>A one-page engineering resume, ready to send</h1>
+  <p>Fill in your details and watch the resume build itself. Add projects straight from the Vyadh labs, check it against what applicant-tracking systems look for, and download a clean PDF.</p>
+</div></section>
+<main class="wrap">
+ <div class="rb">
+  <div id="form">
+   <details class="card" open><summary>Your details</summary><div class="in"><div class="fg">
+     <label class="f w">Full name<input data-k="name" autocomplete="name"></label>
+     <label class="f w">Headline<input data-k="headline" placeholder="B.Tech Aerospace Engineering, graduating 2027"></label>
+     <label class="f">Email<input data-k="email" type="email" autocomplete="email"></label>
+     <label class="f">Phone<input data-k="phone" type="tel" autocomplete="tel"></label>
+     <label class="f">City<input data-k="city"></label>
+     <label class="f">LinkedIn<input data-k="linkedin" placeholder="linkedin.com/in/yourname"></label>
+     <label class="f w">Portfolio or GitHub (optional)<input data-k="web"></label>
+   </div></div></details>
+   <details class="card" open><summary>Summary</summary><div class="in">
+     <label class="f">Two or three lines about what you do and want <small id="wc"></small><textarea data-k="summary" placeholder="Aerospace engineering student with hands-on CFD and drone design projects, looking for a graduate engineer role in aircraft design or propulsion."></textarea></label>
+   </div></details>
+   <details class="card" open><summary>Education</summary><div class="in"><div id="L_edu"></div><button class="add" type="button" data-add="edu">+ Add education</button></div></details>
+   <details class="card" open><summary>Skills</summary><div class="in"><div class="fg">
+     <label class="f w">Engineering skills<input data-k="sk1" placeholder="CFD, aerodynamics, aircraft performance, propulsion, FEA"></label>
+     <label class="f w">Software<input data-k="sk2" placeholder="CATIA, SolidWorks, MATLAB, Python, CFD software"></label>
+     <label class="f w">Languages<input data-k="sk3" placeholder="English, Hindi"></label>
+   </div></div></details>
+   <details class="card" open><summary>Projects</summary><div class="in">
+     <div class="imp" id="labImp"></div>
+     <div id="L_proj"></div><button class="add" type="button" data-add="proj">+ Add project</button></div></details>
+   <details class="card"><summary>Internships and training</summary><div class="in"><div id="L_exp"></div><button class="add" type="button" data-add="exp">+ Add internship</button></div></details>
+   <details class="card"><summary>Certifications</summary><div class="in"><div class="imp" id="certImp"></div><div id="L_cert"></div><button class="add" type="button" data-add="cert">+ Add certification</button></div></details>
+   <details class="card"><summary>Achievements and activities</summary><div class="in"><label class="f">One per line<textarea data-k="ach" placeholder="Top 10 in SAE Aero Design 2026&#10;Head of the aero club, organised a drone workshop for 120 students"></textarea></label></div></details>
+   <details class="card"><summary>Publications (optional)</summary><div class="in"><label class="f">One per line<textarea data-k="pub"></textarea></label></div></details>
+   <div class="acts"><button class="btn btn-ghost" type="button" id="ex">Fill with an example</button><button class="btn btn-ghost" type="button" id="clr">Clear all</button></div>
+  </div>
+  <div class="side">
+   <div class="tpls" id="tpls"></div>
+   <div class="pv" id="pv"></div>
+   <div class="acts"><button class="btn btn-primary" type="button" id="dl">Download PDF</button><span id="pg" style="align-self:center;font-size:13.5px;color:var(--mute)"></span></div>
+   <div class="ats"><h3>ATS check <b id="atsS"></b></h3><div class="bar0"><i id="atsB" style="width:0"></i></div><ul id="ats"></ul></div>
+  </div>
+ </div>
+ <div class="box" style="margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px">
+  <h2 style="font-size:18px;font-weight:500;margin-bottom:8px">Make your resume stand out</h2>
+  <p style="color:var(--mute);line-height:1.6">Recruiters for aerospace roles look for real project work. Run a study in <a href="cfd-simulator.html">Flow Studio</a>, the <a href="drone-design.html">Drone Design Studio</a> or the <a href="rocket-lab.html">Rocket Lab</a>, then come back here: the "Add from Vyadh labs" buttons turn your results into resume lines. Then find openings on the <a href="aerospace-jobs.html">aerospace jobs board</a>.</p>
+ </div>
+</main>
+<dialog class="modal" id="pro"><button class="x" aria-label="Close" onclick="this.closest('dialog').close()" style="background:none">×</button>
+  <div class="mh"><span class="badge pro">Premium</span><h2 style="margin-top:10px">Premium resume templates</h2></div>
+  <div class="mb"><p class="price">₹99 <small style="font-size:15px;color:var(--mute)">one-time</small></p>
+  <ul><li>Modern and Compact templates, designed for engineering roles</li><li>No "Made with" line on any template</li><li>Unlimited downloads and edits in this browser</li></ul>
+  <a class="btn btn-primary" href="https://rzp.io/rzp/vyadh-resume-premium" style="width:100%">Unlock for ₹99</a>
+  <p style="font-size:13px;color:var(--mute);margin-top:10px">Your resume is saved in this browser, so you can pay and come back to download it.</p></div>
+</dialog>
+<footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a></div></div></footer>
+<script src="pro.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const PREM=()=>window.VyadhPro&&VyadhPro.has('resume');
+const LISTS={
+  edu:[['deg','Degree','B.Tech Aerospace Engineering'],['inst','College or school','Institute name, city'],['yrs','Years','2023 – 2027'],['score','Score','CGPA 8.4 / 10']],
+  proj:[['t','Project title',''],['link','Link (optional)',''],['d','What you did and found (one point per line)','',1]],
+  exp:[['role','Role','Summer intern'],['org','Organisation',''],['yrs','Dates','May – Jul 2026'],['d','What you did (one point per line)','',1]],
+  cert:[['t','Certificate',''],['org','Issued by',''],['yr','Year','']]};
+const BLANK={name:'',headline:'',email:'',phone:'',city:'',linkedin:'',web:'',summary:'',sk1:'',sk2:'',sk3:'',ach:'',pub:'',edu:[{}],proj:[{}],exp:[],cert:[],tpl:'classic'};
+let S;try{S=Object.assign({},BLANK,JSON.parse(localStorage.getItem('vyadh_resume')||'{}'))}catch(e){S=Object.assign({},BLANK)}
+const EX={name:'Ananya Sharma',headline:'B.Tech Aerospace Engineering, graduating 2027',email:'ananya.sharma@email.com',phone:'+91 98XXX XXXXX',city:'Pune, Maharashtra',linkedin:'linkedin.com/in/ananya-sharma',web:'',
+  summary:'Final-year aerospace engineering student with hands-on CFD, drone design and rocket flight-simulation projects. Looking for a graduate engineer role in aerodynamics or propulsion where I can turn analysis into flight-ready designs.',
+  edu:[{deg:'B.Tech Aerospace Engineering',inst:'Sunrise Institute of Technology, Pune',yrs:'2023 – 2027',score:'CGPA 8.4 / 10'},{deg:'Class XII (PCM)',inst:'City Public School, Pune',yrs:'2023',score:'91%'}],
+  sk1:'Aerodynamics, CFD (lattice-Boltzmann, finite volume), aircraft performance, propulsion, drone sizing, FEA basics',sk2:'CATIA V5, SolidWorks, MATLAB, Python (NumPy, Matplotlib), CFD software',sk3:'English, Hindi, Marathi',
+  proj:[{t:'2D CFD study of a NACA 2412 airfoil',link:'',d:'Simulated flow at Reynolds number 1,000 from 0° to 20° angle of attack with a lattice-Boltzmann solver\nFound stall onset near 14°, with lift falling 35% past stall\nCompared results with thin-airfoil theory and presented them at the department seminar'},
+        {t:'Camera quadcopter design and build',link:'',d:'Sized a 1.35 kg quadcopter with momentum theory: 13.5 min hover endurance on a 4S 3300 mAh battery\nSelected 2212 motors, 10 × 4.5 props and 12 A ESCs; built and flew the prototype\nCut hover power by 9% by moving to a larger, lower-pitch propeller'}],
+  exp:[{role:'Summer intern, structures group',org:'Aero Components Pvt. Ltd., Bengaluru',yrs:'May – Jul 2026',d:'Modelled a wing rib in CATIA and ran static FEA for three load cases\nReduced rib mass by 12% while keeping the safety factor above 1.5'}],
+  cert:[{t:'CFD Fundamentals certificate',org:'Vyadh Aerospace',yr:'2026'}],
+  ach:'Top 10 nationally in SAE Aero Design Challenge 2026\nLed the college aero club and ran a drone-building workshop for 120 students',pub:'',tpl:S.tpl};
+function save(){try{localStorage.setItem('vyadh_resume',JSON.stringify(S))}catch(e){}}
+/* ---------- form ---------- */
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fill(){document.querySelectorAll('[data-k]').forEach(e=>e.value=S[e.dataset.k]||'');Object.keys(LISTS).forEach(lst)}
+function lst(k){$('L_'+k).innerHTML=(S[k]||[]).map((it,i)=>`<div class="item"><button class="rm" type="button" data-rm="${k}:${i}" aria-label="Remove">×</button><div class="fg">${LISTS[k].map(([f,l,ph,ta])=>`<label class="f${ta||f==='t'||f==='deg'||f==='inst'||f==='role'||f==='org'?' w':''}">${l}${ta?`<textarea data-l="${k}:${i}:${f}" placeholder="${esc(ph)}">${esc(it[f])}</textarea>`:`<input data-l="${k}:${i}:${f}" value="${esc(it[f])}" placeholder="${esc(ph)}">`}</label>`).join('')}</div></div>`).join('')}
+let tmr;function changed(){clearTimeout(tmr);tmr=setTimeout(()=>{save();draw()},120);$('wc').textContent=(S.summary.trim()?S.summary.trim().split(/\s+/).length:0)+' words'}
+$('form').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){S[t.dataset.k]=t.value}else if(t.dataset.l){const [k,i,f]=t.dataset.l.split(':');S[k][+i][f]=t.value}changed()});
+$('form').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),r=e.target.closest('[data-rm]');
+  if(a){(S[a.dataset.add]=S[a.dataset.add]||[]).push({});lst(a.dataset.add);changed()}
+  if(r){const [k,i]=r.dataset.rm.split(':');S[k].splice(+i,1);lst(k);changed()}});
+$('ex').onclick=()=>{if(S.name&&!confirmReplace())return;S=JSON.parse(JSON.stringify(EX));fill();changed();window.VyadhFX&&VyadhFX.toast('Example loaded. Replace it with your details.')};
+function confirmReplace(){return window.confirm('Replace what you have typed with the example?')}
+$('clr').onclick=()=>{if(!window.confirm('Clear the whole resume?'))return;const t=S.tpl;S=JSON.parse(JSON.stringify(BLANK));S.tpl=t;fill();changed()};
+/* imports from labs and certificates */
+function imports(){const labs=[];for(const k of ['flow','drone','rocket']){try{const v=JSON.parse(localStorage.getItem('vyadh_lab_'+k)||'null');if(v)labs.push(v)}catch(e){}}
+  $('labImp').innerHTML=labs.length?labs.map((v,i)=>`<button type="button" data-imp="${i}">+ Add from Vyadh labs: ${esc(v.t)}</button>`).join(''):`<span style="font-size:13px;color:var(--mute)">Tip: run a study in <a href="cfd-simulator.html">Flow Studio</a>, <a href="drone-design.html">Drone Studio</a> or <a href="rocket-lab.html">Rocket Lab</a> and it appears here as a project.</span>`;
+  $('labImp').onclick=e=>{const b=e.target.closest('[data-imp]');if(!b)return;const v=labs[+b.dataset.imp];S.proj=(S.proj||[]).filter(p=>p.t||p.d);S.proj.push({t:v.t,link:'',d:v.d});lst('proj');changed();window.VyadhFX&&VyadhFX.toast('Project added. Edit the wording to make it yours.')};
+  let certs=[];try{certs=JSON.parse(localStorage.getItem('vyadh_certs')||'[]')}catch(e){}
+  $('certImp').innerHTML=certs.map((c,i)=>`<button type="button" data-ci="${i}">+ Add ${esc(c.t)} (${esc(c.score)}%)</button>`).join('');
+  $('certImp').onclick=e=>{const b=e.target.closest('[data-ci]');if(!b)return;const c=certs[+b.dataset.ci];S.cert=(S.cert||[]).filter(x=>x.t);S.cert.push({t:`${c.t} certificate (ID ${c.id})`,org:'Vyadh Aerospace',yr:c.date.slice(0,4)});lst('cert');changed()}}
+/* ---------- layout engine: one set of drawing operations for the preview and the PDF ---------- */
+const {jsPDF}=window.jspdf,MS=new jsPDF({unit:'mm',format:'a4'});
+const W=210,H=297,PT=0.3528;
+const clean=s=>String(s||'').replace(/₹/g,'Rs. ').replace(/[^\x00-\xFF–—‘’“”•…]/g,'').trim();
+const bl=s=>clean(s).split('\n').map(x=>x.replace(/^\s*[-•*·]\s*/,'').trim()).filter(Boolean);
+const TP={classic:{mx:17,top:15,bot:14,body:9.6,lh:1.36,c:[15,34,54],a:[15,34,54]},modern:{mx:16,top:14,bot:14,body:9.6,lh:1.36,c:[15,34,54],a:[31,94,153]},compact:{mx:14,top:13,bot:12,body:9.1,lh:1.3,c:[15,34,54],a:[31,94,153]}};
+function layout(d,tn,mark){
+  const T=TP[tn],ops=[],cw=W-2*T.mx;let pg=0,y=T.top;
+  const font=(sz,st)=>{MS.setFont('helvetica',st||'normal');MS.setFontSize(sz)};
+  const lh=sz=>sz*PT*T.lh;
+  const need=h=>{if(y+h>H-T.bot-(mark?5:0)){pg++;y=T.top}};
+  const tx=(s,x,yy,sz,st,col,al,cs)=>ops.push({k:'t',p:pg,s:clean(s),x,y:yy,sz,st:st||'normal',col:col||T.c,al:al||'left',cs:cs||0});
+  const ln=(x1,y1,x2,y2,w,col)=>ops.push({k:'l',p:pg,x1,y1,x2,y2,w,col});
+  const rc=(x,y0,w,h,col)=>ops.push({k:'r',p:pg,x,y:y0,w,h,col});
+  const wr=(s,w,sz,st)=>{font(sz,st);return MS.splitTextToSize(clean(s),w)};
+  const para=(s,x,w,sz,st,col)=>{wr(s,w,sz,st).forEach(L=>{need(lh(sz));tx(L,x,y+sz*PT*.82,sz,st,col);y+=lh(sz)})};
+  const bullets=(arr,x,w,sz)=>arr.forEach(b=>{const L=wr(b,w-3.6,sz);need(lh(sz));tx('•',x+.4,y+sz*PT*.82,sz,'normal',T.a);L.forEach((l,i)=>{if(i)need(lh(sz));tx(l,x+3.6,y+sz*PT*.82,sz);y+=lh(sz)})});
+  const grey=[90,104,120],sz=T.body;
+  const contact=[d.email,d.phone,d.city,d.linkedin,d.web].map(clean).filter(Boolean);
+  /* header */
+  if(tn==='modern'){const bh=30;rc(0,0,W,bh,[12,34,58]);tx(d.name||'Your Name',T.mx,13.5,21,'bold',[255,255,255]);if(d.headline)tx(d.headline,T.mx,19.8,10,'normal',[190,214,238]);
+    font(8.6);let cl=contact.join('   |   ');const L=MS.splitTextToSize(clean(cl),cw);L.slice(0,2).forEach((l,i)=>tx(l,T.mx,25.2+i*3.6,8.6,'normal',[220,232,244]));y=bh+6}
+  else if(tn==='compact'){tx(d.name||'Your Name',T.mx,y+6.5,19,'bold');if(d.headline)tx(d.headline,T.mx,y+12,9.6,'normal',T.a);
+    contact.slice(0,4).forEach((c,i)=>tx(c,W-T.mx,y+3.2+i*3.7,8.4,'normal',grey,'right'));y+=Math.max(15,contact.slice(0,4).length*3.7+3);ln(T.mx,y,W-T.mx,y,.5,T.a);y+=4}
+  else{tx(d.name||'Your Name',W/2,y+7,20,'bold',T.c,'center');y+=10.5;if(d.headline){tx(d.headline,W/2,y+3,10,'normal',grey,'center');y+=5.2}
+    if(contact.length){wr(contact.join('  |  '),cw,8.8).forEach(l=>{tx(l,W/2,y+3,8.8,'normal',grey,'center');y+=3.9})}y+=2.5}
+  const head=t=>{need(13);if(tn==='modern'){rc(T.mx,y+1.2,1.6,4.4,T.a);tx(t,T.mx+4,y+5,10.6,'bold',T.a);y+=8.2}
+    else if(tn==='compact'){font(9.6,'bold');const w=MS.getTextWidth(t.toUpperCase())+t.length*.45;tx(t.toUpperCase(),T.mx,y+4.2,9.6,'bold',T.c,'left',.45);ln(T.mx+w+2.5,y+3,W-T.mx,y+3,.25,[190,200,212]);y+=7}
+    else{tx(t.toUpperCase(),T.mx,y+4.4,10,'bold',T.c,'left',.6);y+=6;ln(T.mx,y,W-T.mx,y,.3,[170,182,196]);y+=2.6}};
+  const row=(l,r,st)=>{font(sz,st||'bold');const rw=r?MS.getTextWidth(clean(r))+4:0;const L=wr(l,cw-rw,sz,st||'bold');need(lh(sz));if(r)tx(r,W-T.mx,y+sz*PT*.82,sz-.4,'normal',grey,'right');L.forEach((x,i)=>{if(i)need(lh(sz));tx(x,T.mx,y+sz*PT*.82,sz,st||'bold');y+=lh(sz)})};
+  const gap=g=>{y+=g};
+  const sec={
+    summary:()=>{if(!clean(d.summary))return;head('Summary');para(d.summary,T.mx,cw,sz);gap(2.6)},
+    edu:()=>{const E=(d.edu||[]).filter(e=>e.deg||e.inst);if(!E.length)return;head('Education');E.forEach(e=>{row(e.deg||e.inst,e.yrs);const sub=[e.deg?e.inst:'',e.score].map(clean).filter(Boolean).join('  ·  ');if(sub)para(sub,T.mx,cw,sz-.2,'normal',grey);gap(1.6)});gap(1)},
+    skills:()=>{const R=[['Engineering',d.sk1],['Software',d.sk2],['Languages',d.sk3]].filter(r=>clean(r[1]));if(!R.length)return;head('Skills');R.forEach(([k,v])=>{const L=wr(v,cw-27,sz);need(lh(sz));tx(k,T.mx,y+sz*PT*.82,sz,'bold');L.forEach((l,i)=>{if(i)need(lh(sz));tx(l,T.mx+27,y+sz*PT*.82,sz);y+=lh(sz)});gap(.8)});gap(1.8)},
+    proj:()=>{const P=(d.proj||[]).filter(p=>p.t||p.d);if(!P.length)return;head('Projects');P.forEach(p=>{row(p.t||'Project',p.link);bullets(bl(p.d),T.mx,cw,sz);gap(1.8)});gap(.8)},
+    exp:()=>{const X=(d.exp||[]).filter(p=>p.role||p.org);if(!X.length)return;head('Internships and training');X.forEach(p=>{row([p.role,p.org].map(clean).filter(Boolean).join(', '),p.yrs);bullets(bl(p.d),T.mx,cw,sz);gap(1.8)});gap(.8)},
+    cert:()=>{const C=(d.cert||[]).filter(c=>c.t);if(!C.length)return;head('Certifications');bullets(C.map(c=>[c.t,c.org,c.yr].map(clean).filter(Boolean).join(', ')),T.mx,cw,sz);gap(2.2)},
+    ach:()=>{const A=bl(d.ach);if(!A.length)return;head('Achievements and activities');bullets(A,T.mx,cw,sz);gap(2.2)},
+    pub:()=>{const A=bl(d.pub);if(!A.length)return;head('Publications');bullets(A,T.mx,cw,sz);gap(2.2)}};
+  (tn==='compact'?['summary','skills','edu','proj','exp','cert','ach','pub']:['summary','edu','skills','proj','exp','cert','ach','pub']).forEach(k=>sec[k]());
+  const pages=pg+1;if(mark)for(let p=0;p<pages;p++)ops.push({k:'t',p,s:'Made with the free Vyadh Resume Builder · vyadhaerospace.online',x:W/2,y:H-6,sz:6.8,st:'normal',col:[150,160,172],al:'center',cs:0});
+  return {ops,pages};
+}
+/* ---------- preview ---------- */
+let LAST=null;
+function draw(){
+  const d=S,tn=S.tpl||'classic',mark=!PREM(),L=layout(d,tn,mark);LAST=L;
+  const pv=$('pv'),cw=pv.clientWidth-28,dpr=Math.min(2,devicePixelRatio||1),sc=cw/W;
+  while(pv.children.length<L.pages){pv.appendChild(document.createElement('canvas'))}while(pv.children.length>L.pages)pv.lastChild.remove();
+  [...pv.children].forEach((c,p)=>{c.width=Math.round(cw*dpr);c.height=Math.round(cw*H/W*dpr);const g=c.getContext('2d');g.setTransform(dpr*sc,0,0,dpr*sc,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+    L.ops.filter(o=>o.p===p).forEach(o=>{if(o.k==='r'){g.fillStyle=`rgb(${o.col})`;g.fillRect(o.x,o.y,o.w,o.h)}else if(o.k==='l'){g.strokeStyle=`rgb(${o.col})`;g.lineWidth=o.w*.3528;g.beginPath();g.moveTo(o.x1,o.y1);g.lineTo(o.x2,o.y2);g.stroke()}
+      else{g.font=`${o.st==='bold'?'bold ':''}${o.sz*PT}px Helvetica, Arial, sans-serif`;g.fillStyle=`rgb(${o.col})`;g.textAlign=o.al;g.textBaseline='alphabetic';if('letterSpacing' in g)g.letterSpacing=(o.cs||0)+'px';g.fillText(o.s,o.x,o.y)}})});
+  $('pg').textContent=L.pages>1?`${L.pages} pages: one page is best for freshers`:'One page';
+  ats(L);
+}
+/* ---------- ATS check ---------- */
+const VERBS=/^(analy[sz]ed|built|designed|developed|simulated|modelled|modeled|led|created|reduced|improved|tested|sized|selected|ran|wrote|presented|organi[sz]ed|optimi[sz]ed|implemented|fabricated|assembled|calculated|compared|validated|measured|programmed|automated|managed|found|cut|increased|delivered|won|achieved|conducted|performed|investigated|evaluated|coded|trained|planned|prototyped|flew|launched|published|studied)\b/i;
+function ats(L){
+  const all=[...(S.proj||[]),...(S.exp||[])].flatMap(p=>bl(p.d)),sw=(S.summary.trim().match(/\S+/g)||[]).length,
+    skills=[S.sk1,S.sk2].join(',').split(/[,;]/).map(x=>x.trim()).filter(Boolean).length,
+    nums=all.filter(b=>/\d/.test(b)).length,verbs=all.filter(b=>VERBS.test(b)).length,projs=(S.proj||[]).filter(p=>p.t&&bl(p.d).length).length;
+  const C=[[!!(S.email&&S.phone),'Email and phone included','Recruiters need both to contact you.'],
+    [!!S.linkedin,'LinkedIn profile linked','Most engineering recruiters check LinkedIn.'],
+    [sw>=20&&sw<=75,'Summary is 20 to 75 words',sw?`Yours is ${sw} words.`:'Add two or three lines.'],
+    [projs>=2,'At least two projects with details','Projects matter most for freshers.'],
+    [nums>=2,'Results include numbers',`${nums} of your points have numbers. Aim for two or more: percentages, sizes, speeds.`],
+    [all.length>0&&verbs/all.length>=.6,'Points start with action verbs',all.length?`${verbs} of ${all.length} start with a verb like Designed, Simulated or Built.`:'Add points to your projects.'],
+    [skills>=6,'At least six skills listed',`You have ${skills}.`],
+    [L.pages===1,'Fits on one page',L.pages===1?'':'Shorten the longest points or remove older items.']];
+  const ok=C.filter(c=>c[0]).length,sc=Math.round(ok/C.length*100);
+  $('atsS').textContent=sc+' / 100';$('atsB').style.width=sc+'%';
+  $('ats').innerHTML=C.map(c=>`<li class="${c[0]?'':'no'}">${c[1]}${c[0]?'':`<small>${esc(c[2])}</small>`}</li>`).join('');
+}
+/* ---------- templates and download ---------- */
+const TN=[['classic','Classic','Free'],['modern','Modern','Premium'],['compact','Compact','Premium']];
+function tpls(){$('tpls').innerHTML=TN.map(([k,n,p])=>`<button type="button" data-t="${k}" class="${S.tpl===k?'on':''}"><b>${n}${p==='Premium'&&!PREM()?'<span class="lockb">₹99</span>':''}</b><span>${p==='Premium'&&PREM()?'Unlocked':p}</span></button>`).join('')}
+$('tpls').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tpl=b.dataset.t;tpls();save();draw()});
+$('dl').onclick=()=>{
+  if(S.tpl!=='classic'&&!PREM()){$('pro').showModal();return}
+  const L=layout(S,S.tpl,!PREM()),doc=new jsPDF({unit:'mm',format:'a4'});
+  for(let p=0;p<L.pages;p++){if(p)doc.addPage();L.ops.filter(o=>o.p===p).forEach(o=>{
+    if(o.k==='r'){doc.setFillColor(...o.col);doc.rect(o.x,o.y,o.w,o.h,'F')}
+    else if(o.k==='l'){doc.setDrawColor(...o.col);doc.setLineWidth(o.w*.3528);doc.line(o.x1,o.y1,o.x2,o.y2)}
+    else{doc.setFont('helvetica',o.st);doc.setFontSize(o.sz);doc.setTextColor(...o.col);doc.text(o.s,o.x,o.y,{align:o.al,charSpace:o.cs?o.cs*.3528:0})}})}
+  doc.setProperties({title:(S.name||'Resume')+' - Resume',creator:'Vyadh Resume Builder'});
+  doc.save(((S.name||'resume').trim().replace(/\s+/g,'_'))+'_Resume.pdf');window.VyadhFX&&VyadhFX.toast('Resume downloaded. All the best!')};
+fill();imports();tpls();changed();draw();
+new ResizeObserver(()=>draw()).observe($('pv'));
+})();
+</script>
+<script src="anim.js" defer></script>
+<script src="fx.js" defer></script>
+</body>
+</html>
