@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supersonic Inlet Design Lab: Ramp and Cone Intakes with Live CFD | Vyadh Aerospace</title>
+<meta name="description" content="Design a supersonic engine inlet with exact oblique-shock and Taylor-Maccoll theory, then watch it run in a live compressible CFD simulation. Pressure recovery, shock-on-lip geometry, critical, subcritical and supercritical operation, Kantrowitz limit.">
+<link rel="canonical" href="https://vyadhaerospace.online/supersonic-inlet.html">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css">
+<meta property="og:title" content="Supersonic inlet design lab with live CFD | Vyadh Aerospace"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Vyadh Supersonic Inlet Lab","applicationCategory":"EducationalApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
+<style>
+main.wrap{margin-top:-30px;position:relative;z-index:2}
+.lab{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px}
+.panel h2{font-size:14px;font-weight:600;color:var(--mute);margin:4px 0 8px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin-bottom:10px}
+.seg button{font:inherit;font-size:13.5px;border:0;background:none;border-radius:8px;padding:7px 6px;cursor:pointer;color:var(--mute);transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(12,42,74,.16)}
+.sl{padding:9px 0 7px;border-top:1px solid var(--line)}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;gap:10px}.sl label b{font-variant-numeric:tabular-nums;font-weight:500}
+.sl small{display:block;color:var(--dim);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--accent);margin-top:6px}
+.lnk{font:inherit;font-size:13.5px;color:var(--accent);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#06101E;border:1px solid #0E2238;box-shadow:0 30px 70px -40px rgba(46,143,224,.55)}
+.cv{position:relative}
+.cv canvas{display:block;width:100%;height:auto}
+#ov{position:absolute;inset:0;width:100%;height:100%}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:#0A1B30;border-bottom:1px solid #12304D}
+.tb .seg{margin:0;background:#06101E;border-color:#173A5C}.tb .seg button{color:#9FB6CC;font-size:13px;padding:6px 10px}.tb .seg button[aria-pressed=true]{background:#1D4A74;color:#fff;box-shadow:none}
+.tb label{color:#C9D7E5;font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.tb .b2{font:inherit;font-size:13px;color:#fff;background:#173A5C;border:0;border-radius:8px;padding:7px 12px;cursor:pointer}.tb .b2:hover{background:#21517E}
+.status{position:absolute;left:12px;bottom:10px;right:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.status span{font-size:12.5px;color:#DCE8F3;background:rgba(6,16,30,.78);padding:5px 10px;border-radius:8px}
+.status span.k{background:rgba(31,111,184,.85);color:#fff}
+.legend{position:absolute;right:12px;top:10px;width:180px;pointer-events:none;color:#C9D7E5;font-size:11px}
+.legend i{display:block;height:8px;border-radius:4px;margin-bottom:3px}
+.legend div{display:flex;justify-content:space-between}
+.tip{position:absolute;pointer-events:none;background:rgba(6,16,30,.92);color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(12px,-50%);display:none;font-variant-numeric:tabular-nums}
+.bp{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 14px;background:#0A1B30;border-top:1px solid #12304D;color:#C9D7E5;font-size:13.5px}
+.bp input{flex:1 1 220px;margin:0}.bp b{color:#fff;font-weight:500;font-variant-numeric:tabular-nums;min-width:110px}
+.bp .seg{margin:0;background:#06101E;border-color:#173A5C}.bp .seg button{color:#9FB6CC;font-size:12.5px;padding:6px 9px}.bp .seg button[aria-pressed=true]{background:#1D4A74;color:#fff;box-shadow:none}
+.warn{display:none;margin:10px 0 0;font-size:13.5px;padding:9px 12px;border-radius:10px;background:#FFF1DE;color:#7A4E10}
+.out{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}
+.out div{background:#fff;padding:12px 14px}.out span{font-size:12.5px;color:var(--mute)}.out b{display:block;font-weight:400;font-stretch:108%;font-size:22px;font-variant-numeric:tabular-nums;margin-top:2px}
+.out small{color:var(--dim);font-size:12px;display:block;line-height:1.4}
+.out .live b{color:#1F6FB8}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{font-size:16px;font-weight:500;margin-bottom:8px}
+.card canvas{width:100%;height:auto;display:block}
+.card p.c{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.5}
+table.st{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.st th,.st td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}.st th{font-weight:500;color:var(--mute);font-size:12.5px}.st th:first-child,.st td:first-child{text-align:left}
+.st tr.tot td{font-weight:600;border-bottom:0}
+.more{margin-top:26px}.more h2{font-size:22px;font-weight:500;margin-bottom:12px}
+.more .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.more .g div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.more h3{font-size:16px;font-weight:500;margin-bottom:6px}.more p,.more li{color:var(--mute);font-size:15px;line-height:1.6}.more ul{padding-left:18px}
+.val{margin-top:14px;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media (max-width:1040px){.lab{grid-template-columns:1fr}.out{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.more .g{grid-template-columns:1fr}}
+@media (max-width:700px){.status{position:static;padding:8px 10px 0;background:#06101E}.status span{font-size:12px}}
+@media (max-width:560px){.legend{display:none}.tb{padding:8px}.tb .seg button{padding:6px 7px;font-size:12px}.out b{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="./" aria-label="Vyadh Aerospace home"><svg class="logo" viewBox="43.2 38.1 540.4 126.5" role="img" aria-label="Vyadh Aerospace"><path fill-rule="evenodd" d="M220.62 62.88 L133.25 125.38 L161.62 154.38 L171.25 155.25 L177.00 150.00Z M218.38 55.62 L124.88 84.12 L81.25 76.12 L111.75 104.88 L136.88 109.12Z M45.25 40.75 L64.75 59.00 L124.12 73.00 L216.75 47.88 L231.12 41.75 L227.62 40.25Z M561.75 130.00 L560.88 131.12 L560.75 135.38 L560.88 161.00 L561.75 161.62 L581.12 161.38 L581.50 157.50 L580.50 156.12 L568.50 156.12 L567.25 154.88 L567.25 149.88 L567.88 148.25 L578.25 148.12 L579.00 147.50 L579.00 143.38 L578.25 142.62 L568.00 142.50 L567.25 141.38 L567.38 136.38 L568.50 135.50 L580.62 135.62 L581.50 134.50 L581.12 130.50 L580.38 129.88Z M301.88 130.12 L301.12 131.25 L301.38 161.25 L321.12 161.50 L321.50 157.25 L320.38 156.00 L308.50 156.12 L307.75 155.38 L307.88 148.50 L308.50 148.00 L318.62 147.88 L319.38 147.25 L319.62 143.38 L318.62 142.75 L308.50 142.75 L307.62 141.62 L307.62 136.50 L308.75 135.50 L320.88 135.50 L321.62 134.62 L321.25 130.50 L319.88 129.88Z M501.88 130.25 L500.62 129.75 L495.88 129.88 L494.38 131.00 L493.88 133.88 L485.12 157.12 L484.12 158.50 L484.12 161.38 L489.75 161.50 L492.00 156.12 L493.75 154.75 L504.38 154.88 L506.38 157.88 L507.50 161.38 L514.00 161.38 L512.62 155.88 L506.62 142.00 L503.75 133.38Z M498.62 138.38 L499.88 139.38 L502.75 148.38 L501.25 149.50 L495.38 149.38 L494.62 148.38 L496.50 142.50Z M473.50 132.12 L468.62 130.00 L454.38 129.88 L453.38 130.38 L452.88 132.00 L452.88 160.75 L453.50 161.62 L459.50 161.25 L459.75 152.50 L460.88 151.12 L470.12 150.62 L475.12 147.38 L476.62 144.38 L477.38 140.38 L476.50 136.25Z M459.62 136.25 L461.12 135.50 L468.25 136.12 L470.25 138.75 L470.12 142.75 L468.25 144.50 L466.00 145.38 L460.62 145.38 L459.62 143.38Z M335.50 130.12 L334.88 131.25 L335.12 161.25 L340.50 161.62 L341.25 161.12 L341.25 151.50 L342.12 150.38 L343.88 150.25 L346.12 151.38 L352.12 161.25 L359.00 161.62 L358.75 159.75 L352.62 150.00 L352.75 149.00 L357.00 145.25 L358.50 142.12 L358.62 137.75 L356.38 133.12 L351.25 130.12Z M341.25 136.12 L342.38 135.38 L349.50 136.00 L351.88 139.00 L351.38 141.75 L349.12 144.12 L342.00 144.12 L341.25 143.38Z M276.75 130.25 L275.25 129.75 L270.25 129.88 L269.38 130.50 L258.00 160.50 L258.25 161.50 L264.50 161.38 L266.88 155.62 L268.75 154.75 L279.00 154.88 L280.00 155.88 L282.12 161.38 L288.62 161.50 L288.75 160.25Z M273.25 137.88 L275.00 140.62 L277.38 148.62 L276.12 149.50 L270.12 149.50 L269.25 148.00 L271.12 143.62 L271.50 140.75Z M534.62 129.38 L529.75 130.50 L524.38 134.62 L521.38 140.25 L520.62 147.50 L521.62 152.25 L523.62 156.00 L526.00 158.62 L530.25 161.25 L537.62 162.50 L543.12 161.25 L545.50 160.00 L550.00 154.75 L550.25 153.00 L549.12 152.12 L545.38 151.25 L544.25 151.75 L541.62 154.88 L538.50 156.50 L533.88 156.25 L530.12 153.62 L527.88 150.12 L527.38 144.25 L528.00 140.88 L531.75 136.50 L535.00 135.38 L538.00 135.38 L540.38 136.25 L544.50 140.50 L549.50 139.88 L550.12 137.75 L546.25 132.62 L543.75 130.75 L538.50 129.38Z M385.62 129.38 L380.25 130.75 L376.50 133.38 L373.88 136.38 L371.50 142.38 L371.38 150.12 L374.25 156.12 L378.12 159.75 L381.25 161.38 L388.38 162.50 L393.38 161.50 L395.38 160.50 L400.00 156.50 L402.25 153.12 L403.75 148.75 L403.88 143.75 L402.12 138.25 L399.88 134.75 L397.25 132.25 L393.25 130.12Z M386.62 135.25 L390.25 135.50 L393.12 136.88 L395.25 139.38 L396.62 143.50 L396.38 149.50 L395.25 152.25 L393.00 154.62 L388.25 156.75 L384.75 156.50 L380.88 154.00 L377.62 148.25 L377.75 143.38 L379.50 139.50 L382.38 136.62Z M425.25 129.25 L420.25 130.62 L417.00 133.38 L415.25 136.50 L415.38 141.75 L416.88 144.38 L419.25 146.38 L422.75 147.88 L430.62 149.50 L433.00 151.88 L432.75 154.38 L429.50 156.62 L426.12 156.75 L422.38 155.12 L419.62 151.62 L414.62 152.00 L414.00 153.88 L415.50 157.50 L418.62 160.25 L421.62 161.50 L427.62 162.50 L433.38 161.38 L436.62 159.62 L438.62 157.00 L439.88 151.50 L438.38 147.75 L435.00 144.62 L430.62 142.88 L423.62 141.50 L421.62 139.62 L421.50 137.38 L424.00 135.50 L428.38 135.25 L431.25 136.50 L433.75 139.62 L438.62 139.38 L439.12 137.75 L437.25 133.38 L434.00 130.62 L431.00 129.62Z M453.12 40.38 L452.50 41.38 L452.75 107.88 L454.00 108.50 L482.75 108.25 L486.88 107.88 L491.25 106.62 L496.88 104.00 L501.62 100.38 L507.38 93.75 L510.12 88.38 L511.62 81.00 L512.50 79.25 L512.50 69.88 L510.12 60.25 L506.25 53.25 L502.25 48.50 L499.12 45.88 L493.88 43.00 L486.00 40.50Z M466.75 51.75 L479.12 51.62 L485.25 53.00 L489.62 55.25 L492.00 57.25 L496.12 62.75 L497.75 66.88 L498.38 72.12 L497.75 81.88 L493.62 90.00 L491.75 92.12 L487.25 95.25 L483.50 96.62 L475.50 97.38 L468.38 97.50 L466.25 96.38 L465.88 52.62Z M402.50 40.62 L400.50 44.00 L397.62 53.00 L377.88 104.38 L377.38 107.88 L378.62 108.50 L390.62 108.38 L392.38 105.00 L395.50 95.75 L397.12 94.50 L421.38 94.38 L423.75 95.00 L428.38 108.00 L430.38 108.50 L442.12 108.25 L442.38 106.88 L427.75 68.88 L419.25 46.12 L418.88 43.75 L417.25 40.62Z M409.38 56.00 L410.38 56.62 L412.62 62.25 L415.38 71.50 L418.88 80.12 L419.12 82.38 L418.38 82.88 L400.88 83.00 L400.25 82.50 L402.62 74.12 L406.38 65.25Z M580.62 40.38 L568.38 40.25 L567.88 40.75 L567.75 66.25 L567.12 67.25 L538.25 67.38 L537.50 66.12 L537.50 41.00 L535.88 40.25 L524.12 40.62 L524.00 107.62 L524.62 108.50 L536.38 108.50 L537.38 108.00 L537.62 79.88 L538.38 79.12 L567.12 79.25 L567.75 80.25 L567.75 107.62 L569.38 108.62 L579.75 108.50 L581.12 107.88 L581.25 41.12Z M384.62 40.25 L371.00 40.50 L354.62 67.12 L352.88 65.88 L337.25 40.38 L323.62 40.62 L323.62 41.75 L330.25 53.38 L347.00 80.75 L347.50 83.00 L347.38 107.62 L347.88 108.25 L359.38 108.62 L360.50 107.88 L360.75 82.38 L361.38 79.75 L385.00 42.00Z M254.75 40.38 L254.38 41.62 L278.12 107.62 L281.12 108.62 L293.50 108.38 L296.12 103.12 L299.00 93.50 L300.00 92.00 L309.12 64.88 L317.12 43.62 L317.38 40.50 L304.75 40.25 L304.12 40.75 L296.50 61.88 L293.75 71.25 L292.62 73.12 L291.38 78.12 L290.25 79.88 L290.00 82.25 L287.62 89.12 L286.50 90.12 L285.50 89.50 L268.62 41.12 L267.25 40.25Z"/></svg></a><nav aria-label="Main"><div class="dd on"><button class="ddb" type="button" aria-expanded="false">Labs<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="ddm w2"><a class="mi" href="supersonic-inlet.html"><b>Supersonic inlet lab<em>New</em></b><span>Ramps, cones and live shock CFD</span></a><a class="mi" href="cfd-simulator.html"><b>Flow Studio</b><span>Draw any shape and run CFD</span></a><a class="mi" href="wind-tunnel.html"><b>Wind tunnel</b><span>NACA airfoils, pressure and lift</span></a><a class="mi" href="jet-engine-simulator.html"><b>Jet engine simulator</b><span>Turbojet and turbofan cycles</span></a><a class="mi" href="rocket-lab.html"><b>Model rocket lab</b><span>Stability, apogee and launch</span></a><a class="mi" href="drone-design.html"><b>Drone design studio</b><span>Motors, props, batteries and parts</span></a><a class="mi" href="paper-plane.html"><b>Paper plane lab</b><span>Why planes glide, stall or dive</span></a><a class="mi" href="space-station.html"><b>Space station tracker</b><span>See the ISS from your city</span></a><a class="all" href="labs.html">All labs and what each one teaches</a></div></div><a class="nl" href="engineering-calculators.html">Calculators</a><div class="dd"><button class="ddb" type="button" aria-expanded="false">Learn<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="ddm"><a class="mi" href="./#programs"><b>Programs and training</b><span>Live courses and projects</span></a><a class="mi" href="course.html"><b>CFD Foundations course</b><span>Self-paced, with certificate</span></a><a class="mi" href="gate.html"><b>GATE AE and ME practice</b><span>Daily tests and full mocks</span></a><a class="mi" href="gate-predictor.html"><b>GATE score predictor</b><span>Marks to score and rank</span></a><a class="mi" href="viva.html"><b>Viva and interview coach</b><span>Practise technical questions</span></a><a class="mi" href="airfoils.html"><b>Airfoil database</b><span>30 NACA airfoils with data</span></a><a class="mi" href="aerodle.html"><b>Aerodle</b><span>The daily aerospace word game</span></a></div></div><div class="dd"><button class="ddb" type="button" aria-expanded="false">Careers<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="ddm"><a class="mi" href="aerospace-jobs.html"><b>Jobs and internships</b><span>ISRO, HAL, DRDO and startups, daily</span></a><a class="mi" href="resume-builder.html"><b>Resume builder</b><span>One-page PDF with an ATS check</span></a><a class="mi" href="skill-certificates.html"><b>Skill certificates</b><span>Timed exams, verifiable certificate</span></a><a class="mi" href="report-maker.html"><b>Project report maker</b><span>Format your final-year report</span></a></div></div><a class="nl" href="shop.html">Shop</a><button class="srch" type="button" aria-label="Search the site"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>Ctrl K</kbd></button><a class="cta" href="./#contact">Contact</a></nav></div></header>
+<section class="pagehead"><div class="wrap">
+  <p class="kicker">Supersonic inlet lab · free</p>
+  <h1>Design a supersonic inlet, then watch its shocks in live CFD</h1>
+  <p>Choose the flight Mach number and the compression ramps or cone. Exact shock theory gives the pressure recovery and the shock-on-lip geometry, and a compressible flow solver running on your device shows the shocks, spillage and terminal shock as you change the engine back pressure.</p>
+</div></section>
+<main class="wrap">
+ <div class="lab">
+  <aside class="panel" aria-label="Inlet design">
+   <h2>Inlet type</h2>
+   <div class="seg" id="type"><button type="button" data-v="2d" aria-pressed="true">2D ramps</button><button type="button" data-v="axi" aria-pressed="false">Axisymmetric cone</button></div>
+   <div class="sl"><label for="M">Flight Mach number <b id="Mv"></b></label><input id="M" type="range" min="1.3" max="3.5" step="0.05" value="2.5"></div>
+   <div id="rampBox">
+    <h2 style="margin-top:8px">Compression ramps</h2>
+    <div class="seg" id="nr"><button type="button" data-v="0" aria-pressed="false">0</button><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="true">2</button><button type="button" data-v="3" aria-pressed="false">3</button></div>
+    <div id="rampS"></div>
+   </div>
+   <div id="coneBox" hidden>
+    <div class="sl"><label for="dc">Cone half-angle <b id="dcv"></b></label><input id="dc" type="range" min="5" max="35" step="0.1" value="22"><small id="dcm"></small></div>
+   </div>
+   <button class="lnk" type="button" id="opt">Use the angles that give the highest recovery</button>
+   <div class="sl"><label for="alt">Altitude <b id="altv"></b></label><input id="alt" type="range" min="0" max="20000" step="500" value="11000"></div>
+   <div class="sl"><label for="ac">Capture area <b id="acv"></b></label><input id="ac" type="range" min="0.05" max="2" step="0.05" value="0.5"><small>Sets the mass flow the inlet swallows</small></div>
+   <p class="warn" id="warn"></p>
+   <div class="acts"><button class="btn btn-ghost" type="button" id="share" style="padding:8px 14px;font-size:14px">Copy link to this design</button></div>
+  </aside>
+  <div>
+   <div class="stage">
+    <div class="tb">
+     <div class="seg" id="view"><button type="button" data-v="design" aria-pressed="false">Design</button><button type="button" data-v="0" aria-pressed="true">Mach</button><button type="button" data-v="1" aria-pressed="false">Pressure</button><button type="button" data-v="3" aria-pressed="false">Total pressure</button><button type="button" data-v="2" aria-pressed="false">Schlieren</button></div>
+     <div style="display:flex;gap:10px;align-items:center"><label><input type="checkbox" id="theo" checked> Theory lines</label><button class="b2" type="button" id="pause">Pause</button><button class="b2" type="button" id="restart">Restart</button></div>
+    </div>
+    <div class="cv"><canvas id="gl" width="960" height="440" aria-label="Live compressible flow simulation of the inlet"></canvas><canvas id="ov" width="960" height="440" aria-hidden="true"></canvas>
+     <div class="legend" id="legend"><i id="lgb"></i><div><span id="lg0"></span><span id="lgt"></span><span id="lg1"></span></div></div>
+     <div class="status" id="status"></div><div class="tip" id="tip"></div></div>
+    <div class="bp"><span>Engine airflow</span><input id="pb" type="range" min="0.7" max="1.3" step="0.01" value="1.04" aria-label="Engine airflow, as exit plug area relative to the theoretical critical area"><b id="pbv"></b>
+     <div class="seg" id="pre"><button type="button" data-v="super">Supercritical</button><button type="button" data-v="crit" aria-pressed="true">Critical (auto)</button><button type="button" data-v="sub">Subcritical</button></div></div>
+   </div>
+   <div class="out">
+    <div><span>Pressure recovery, theory</span><b id="oRec"></b><small id="oRecS"></small></div>
+    <div><span>Military standard MIL-E-5007D</span><b id="oMil"></b><small id="oMilS"></small></div>
+    <div class="live"><span>Pressure recovery, CFD</span><b id="oCfd">…</b><small id="oCfdS">at the duct exit, mass averaged</small></div>
+    <div class="live"><span>Mass flow ratio, CFD</span><b id="oMfr">…</b><small id="oMfrS">1.00 means no spillage</small></div>
+    <div><span>Mach before terminal shock</span><b id="oMt"></b><small id="oMtS"></small></div>
+    <div><span>Air mass flow</span><b id="oMd"></b><small id="oMdS"></small></div>
+    <div><span>Total flow turning</span><b id="oTh"></b><small id="oThS"></small></div>
+    <div><span>Self-starting limit</span><b id="oK"></b><small id="oKS"></small></div>
+   </div>
+  </div>
+ </div>
+ <div class="two">
+  <div class="card"><h2>Shock by shock</h2><table class="st" id="tab"></table><p class="c">Pressures and total pressures are ratios across each shock. Total pressure recovery is the product of the total-pressure ratios.</p></div>
+  <div class="card"><h2>Recovery against flight Mach number</h2><canvas id="ch1" width="640" height="360"></canvas><p class="c" id="ch1c"></p></div>
+ </div>
+ <div class="two">
+  <div class="card"><h2>Operating map from your CFD runs</h2><canvas id="ch2" width="640" height="360"></canvas><p class="c">Each settled CFD run adds a point. The grey line is the one-dimensional theory for a choked engine plug: opening it beyond critical drops recovery at full mass flow (supercritical), closing it spills air at nearly constant recovery (subcritical).</p></div>
+  <div class="card"><h2>What the CFD is showing</h2><div id="explain" style="font-size:15px;color:var(--mute);line-height:1.6"></div></div>
+ </div>
+ <section class="more">
+  <h2>How a supersonic inlet works</h2>
+  <div class="g">
+   <div><h3>Slow the air down with as little loss as possible</h3><p>A jet engine's compressor needs air at about Mach 0.4 to 0.6. At Mach 2.5 a single normal shock would do that but keep only half of the total pressure, and every lost bar of total pressure costs thrust and fuel. Several weaker oblique shocks from ramps or a cone, finished by one weak normal shock, keep much more. Oswatitsch showed that the best result comes when the shocks have roughly equal strength.</p></div>
+   <div><h3>Shock on lip</h3><p>At the design Mach number every ramp shock meets the cowl lip. The inlet then captures the full stream tube ahead of it, with no spillage. Below the design Mach the shocks stand further out and some air spills around the cowl, which adds drag. Above it the shocks enter the cowl and reflect inside the duct.</p></div>
+   <div><h3>Critical, supercritical and subcritical</h3><p>The engine sets the back pressure. At critical operation the terminal normal shock sits at the cowl lip, recovery is best and no air spills. Lower back pressure pulls the shock into the widening duct, where the Mach number is higher, so recovery falls (supercritical). Higher back pressure pushes the shock out ahead of the lip and air spills over the cowl (subcritical). Far into subcritical, real inlets can buzz: the shock oscillates violently.</p></div>
+   <div><h3>Starting a mixed-compression inlet</h3><p>Inlets that compress partly inside the duct must swallow a normal shock to start. Kantrowitz and Donaldson showed that a duct can only self-start if its throat is not too small compared with its entrance. The limit shown above is for the Mach number entering the cowl of this design.</p></div>
+  </div>
+  <div class="g" style="margin-top:14px">
+   <div><h3>What the solver does</h3><p>The CFD solves the two-dimensional (or axisymmetric) compressible Euler equations with a finite-volume method: MUSCL reconstruction with the van Leer limiter, the HLLC Riemann solver, and two-stage Runge–Kutta time stepping, on your device's graphics processor. Walls are slip walls placed with their true normals. Being inviscid, it has no boundary layers, so it does not show shock–boundary-layer interaction or the bleed systems real inlets need; real recoveries are a few per cent lower.</p>
+    <p class="val"><b>Checked against exact theory:</b> a 10° wedge at Mach 2 gives a pressure ratio of 1.7066 behind the shock in the CFD and 1.7066 from the oblique-shock relations, with the flow turned by 10.0°. For the default inlet (Mach 2.5, ramps of 8° and 10°), the automatic inlet control settles at critical operation with no spillage and a CFD recovery of about 0.81, against 0.79 from shock theory: the terminal shock stands just inside the cowl, where the flow has been compressed a little more.</p></div>
+   <div><h3>References</h3><ul>
+    <li>Ames Research Staff, Equations, Tables, and Charts for Compressible Flow, NACA Report 1135, 1953</li>
+    <li>K. Oswatitsch, Pressure Recovery for Missiles with Reaction Propulsion at High Supersonic Speeds, NACA TM 1140, 1947</li>
+    <li>A. Kantrowitz and C. duP. Donaldson, Preliminary Investigation of Supersonic Diffusers, NACA ACR L5D20, 1945</li>
+    <li>J. Seddon and E. L. Goldsmith, Intake Aerodynamics, 2nd edition, Blackwell, 1999</li>
+    <li>MIL-E-5007D, Engines, Aircraft, Turbojet and Turbofan, General Specification, 1973</li></ul></div>
+  </div>
+ </section>
+</main>
+<!--related--><section class="wrap related" aria-label="More labs"><h2>Keep exploring</h2><div><a href="cfd-simulator.html"><b>Flow Studio</b><span>Draw any shape and run CFD</span></a><a href="wind-tunnel.html"><b>Wind tunnel</b><span>NACA airfoils, pressure and lift</span></a><a href="jet-engine-simulator.html"><b>Jet engine simulator</b><span>Turbojet and turbofan cycles</span></a><a class="more" href="labs.html"><b>All labs</b><span>See every lab and what it teaches</span></a></div></section><!--/related-->
+<footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a></div></div></footer>
+<script src="inlet-core.js"></script>
+<script src="euler-core.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),V=VInlet,G=1.4,D=Math.PI/180,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const f=(v,d)=>(v==null||!isFinite(v))?'–':v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+/* ---------- state (shareable through the URL) ---------- */
+const S={t:'2d',M:2.5,n:2,d:[8,10,12],dc:22,alt:11000,ac:0.5,plug:1.06,auto:true,crit:null,view:'0',theo:true};
+try{const q=new URLSearchParams(location.search);if(q.get('t')==='axi')S.t='axi';if(q.get('M'))S.M=Math.min(3.5,Math.max(1.3,+q.get('M')));
+  if(q.get('n')!=null)S.n=Math.min(3,Math.max(0,+q.get('n')|0));if(q.get('d'))q.get('d').split(',').forEach((x,i)=>{if(i<3&&isFinite(+x))S.d[i]=+x});if(q.get('dc'))S.dc=+q.get('dc')}catch(e){}
+let R=null,GEO=null,LOC=[];
+const deltas=()=>S.t==='axi'?[S.dc]:S.d.slice(0,S.n);
+function coneMax(M){let lo=1,hi=45;for(let k=0;k<22;k++){const m=(lo+hi)/2;if(V.cone(M,m))lo=m;else hi=m}return lo}
+let coneMaxCache={};
+/* ---------- controls ---------- */
+function segSet(id,v){document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v))))}
+function rampSliders(){let M=S.M,h='';LOC=[];
+  for(let i=0;i<S.n;i++){const mx=Math.max(0.5,V.thetaMax(M)-0.4);if(S.d[i]>mx)S.d[i]=Math.round(mx*10)/10;const o=V.oblique(M,S.d[i]);LOC.push({M,mx});
+    h+=`<div class="sl"><label for="d${i}">Ramp ${i+1} angle <b>${f(S.d[i],1)}°</b></label><input id="d${i}" data-i="${i}" type="range" min="0.5" max="${mx.toFixed(1)}" step="0.1" value="${S.d[i]}"><small>Flow arrives at Mach ${f(M,2)}; shock detaches above ${f(mx+0.4,1)}°</small></div>`;
+    if(!o||o.M2<=1.02)break;M=o.M2}
+  $('rampS').innerHTML=h}
+$('rampS').addEventListener('input',e=>{const t=e.target;if(!t.dataset.i)return;S.d[+t.dataset.i]=+t.value;t.previousElementSibling.querySelector('b').textContent=f(+t.value,1)+'°';schedule(true)});
+$('rampS').addEventListener('change',()=>{rampSliders();schedule()});
+document.querySelectorAll('#type button').forEach(b=>b.onclick=()=>{S.t=b.dataset.v;segSet('type',S.t);$('rampBox').hidden=S.t==='axi';$('coneBox').hidden=S.t!=='axi';syncCone();schedule()});
+document.querySelectorAll('#nr button').forEach(b=>b.onclick=()=>{S.n=+b.dataset.v;segSet('nr',S.n);rampSliders();schedule()});
+$('M').addEventListener('input',()=>{S.M=+$('M').value;$('Mv').textContent=f(S.M,2);schedule(true)});
+$('M').addEventListener('change',()=>{rampSliders();syncCone();schedule()});
+function syncCone(){if(S.t!=='axi')return;const k=S.M.toFixed(2),mx=coneMaxCache[k]||(coneMaxCache[k]=coneMax(S.M));const lim=Math.floor((mx-0.3)*10)/10;$('dc').max=lim;if(S.dc>lim)S.dc=lim;$('dc').value=S.dc;$('dcv').textContent=f(S.dc,1)+'°';$('dcm').textContent=`The cone shock detaches above about ${f(mx,1)}° at Mach ${f(S.M,2)}`}
+$('dc').addEventListener('input',()=>{S.dc=+$('dc').value;$('dcv').textContent=f(S.dc,1)+'°';schedule(true)});$('dc').addEventListener('change',()=>schedule());
+$('alt').addEventListener('input',()=>{S.alt=+$('alt').value;outputs()});$('ac').addEventListener('input',()=>{S.ac=+$('ac').value;outputs()});
+$('opt').onclick=()=>{const d=V.optimum(S.M,S.t==='axi'?1:S.n,S.t==='axi');if(S.t==='axi'){S.dc=d[0];syncCone()}else{d.forEach((x,i)=>S.d[i]=x);rampSliders()}schedule();window.VyadhFX&&VyadhFX.toast('Angles set for the highest total pressure recovery at this Mach number.')};
+$('share').onclick=()=>{const u=new URL(location.href.split('?')[0]);u.searchParams.set('t',S.t);u.searchParams.set('M',S.M);if(S.t==='axi')u.searchParams.set('dc',S.dc);else{u.searchParams.set('n',S.n);u.searchParams.set('d',S.d.slice(0,S.n).join(','))}
+  navigator.clipboard&&navigator.clipboard.writeText(u.toString()).then(()=>window.VyadhFX&&VyadhFX.toast('Link copied. Anyone who opens it sees this design.'),()=>prompt('Copy this link',u.toString()))};
+let tmr=0;function schedule(quick){clearTimeout(tmr);calc(quick);drawDesign();tmr=setTimeout(()=>{if(quick)chart1();rebuild()},quick?380:60)}
+/* ---------- theory ---------- */
+function calc(quick){const d=deltas(),axi=S.t==='axi';R=V.design(S.M,d,axi);GEO=R.detached?null:V.geometry(S.M,d,axi);
+  const w=$('warn');if(R.detached){w.style.display='block';w.textContent='The shock detaches from '+(axi?'the cone':'ramp '+(R.at+1))+' at this angle: the flow cannot turn that much with an attached shock. Reduce the angle.'}
+  else if(R.Mt<1.15&&d.length){w.style.display='block';w.textContent='The flow is almost sonic before the terminal shock. Small changes in flight Mach number would make this inlet unstable; most designs keep it above about Mach 1.3.'}
+  else w.style.display='none';
+  outputs();table();chart1(quick)}
+function outputs(){if(!R||R.detached){['oRec','oMil','oMt','oMd','oTh','oK'].forEach(id=>$(id).textContent='–');return}
+  const mil=V.mil(S.M),a=V.isa(S.alt),md=a.rho*S.M*a.a*S.ac,axi=S.t==='axi';
+  $('oRec').textContent=f(R.rec,3);$('oRecS').textContent=(axi?'Cone':R.shocks.length?R.shocks.length+' oblique shock'+(R.shocks.length>1?'s':''):'Normal shock only')+' + normal shock';
+  $('oMil').textContent=f(mil,3);const diff=(R.rec/mil-1)*100;$('oMilS').textContent=Math.abs(diff)<0.5?'Your design matches the standard':`Your design is ${f(Math.abs(diff),1)}% ${diff>0?'above':'below'} it`;
+  $('oMt').textContent=f(R.Mt,2);$('oMtS').textContent=`Mach ${f(R.Msub,2)} after it, into the diffuser`;
+  $('oMd').textContent=f(md,1)+' kg/s';$('oMdS').textContent=`${f(S.ac,2)} m² at ${f(S.alt/1000,1)} km, ${f(S.M*a.a,0)} m/s`;
+  $('oTh').textContent=f(R.theta,1)+'°';$('oThS').textContent=R.theta>25?'A large cowl angle: expect high cowl drag':'Sets the cowl angle and its drag';
+  const Ai=1/V.kantrowitz(R.Mt);$('oK').textContent='Aᵢ/Aₜ ≤ '+f(Ai,3);$('oKS').textContent=`Kantrowitz limit at the cowl Mach ${f(R.Mt,2)}`}
+function table(){if(!R||R.detached){$('tab').innerHTML='';return}
+  let h='<tr><th>Shock</th><th>Angle</th><th>Mach</th><th>p₂/p₁</th><th>p₀₂/p₀₁</th></tr>';
+  R.shocks.forEach((s,i)=>h+=`<tr><td>${S.t==='axi'?'Cone shock':'Ramp '+(i+1)} (${f(s.turn-(i?R.shocks[i-1].turn:0),1)}°)</td><td>${f(s.beta,2)}°</td><td>${f(s.M1,2)} → ${f(s.M2,2)}</td><td>${f(s.p/(i?1:1),3)}</td><td>${f(s.pt,4)}</td></tr>`);
+  const n=V.normal(R.Mt);h+=`<tr><td>Terminal normal shock</td><td>90°</td><td>${f(R.Mt,2)} → ${f(n.M2,2)}</td><td>${f(n.p,3)}</td><td>${f(n.pt,4)}</td></tr>`;
+  h+=`<tr class="tot"><td>Whole inlet</td><td></td><td>${f(S.M,2)} → ${f(R.Msub,2)}</td><td>${f(R.pSub,2)}</td><td>${f(R.rec,4)}</td></tr>`;$('tab').innerHTML=h;
+  $('tab').nextElementSibling.textContent=S.t==='axi'?'For the cone, the pressure ratio is the value on the cone surface: behind a conical shock the flow keeps compressing isentropically. Total pressure recovery is the product of the total-pressure ratios.':'Pressures and total pressures are ratios across each shock. Total pressure recovery is the product of the total-pressure ratios.'}
+/* ---------- charts ---------- */
+function axes(c,x0,x1,y0,y1,xl,yl){const g=c.getContext('2d'),W=c.width,H=c.height,L=52,B=40,T=14,Rr=14;g.clearRect(0,0,W,H);g.font='12px Archivo,system-ui,sans-serif';g.fillStyle='#4E6277';g.strokeStyle='rgba(24,52,77,.12)';g.lineWidth=1;
+  const X=x=>L+(x-x0)/(x1-x0)*(W-L-Rr),Y=y=>H-B-(y-y0)/(y1-y0)*(H-B-T);
+  for(let k=0;k<=5;k++){const y=y0+(y1-y0)*k/5;g.beginPath();g.moveTo(L,Y(y));g.lineTo(W-Rr,Y(y));g.stroke();g.textAlign='right';g.fillText(f(y,1),L-6,Y(y)+4)}
+  const xs=(x1-x0)/5;for(let k=0;k<=5;k++){const x=x0+xs*k;g.textAlign='center';g.fillText(f(x,x1-x0<1?2:1),X(x),H-B+16)}
+  g.fillText(xl,(L+W-Rr)/2,H-6);g.save();g.translate(14,(T+H-B)/2);g.rotate(-Math.PI/2);g.fillText(yl,0,0);g.restore();return {g,X,Y}}
+let curves=null,curveKey='';
+function chart1(quick){const c=$('ch1');const {g,X,Y}=axes(c,1,3.5,0,1,'Flight Mach number','Total pressure recovery');
+  if(!curves){curves={"Ms":[1.05,1.1,1.15,1.2,1.25,1.3,1.35,1.4,1.45,1.5,1.55,1.6,1.65,1.7,1.75,1.8,1.85,1.9,1.95,2,2.05,2.1,2.15,2.2,2.25,2.3,2.35,2.4,2.45,2.5,2.55,2.6,2.65,2.7,2.75,2.8,2.85,2.9,2.95,3,3.05,3.1,3.15,3.2,3.25,3.3,3.35,3.4,3.45,3.5],"opt":[[0.9999,0.9989,0.9967,0.9928,0.9871,0.9794,0.9697,0.9582,0.9448,0.9298,0.9132,0.8952,0.876,0.8557,0.8346,0.8127,0.7902,0.7674,0.7442,0.7209,0.6975,0.6742,0.6511,0.6281,0.6055,0.5833,0.5615,0.5401,0.5193,0.499,0.4793,0.4601,0.4416,0.4236,0.4062,0.3895,0.3733,0.3577,0.3428,0.3283,0.3145,0.3012,0.2885,0.2762,0.2645,0.2533,0.2425,0.2322,0.2224,0.2129],[1,0.9999,0.9997,0.9992,0.9984,0.9972,0.9955,0.9932,0.9902,0.9865,0.982,0.9767,0.9705,0.9635,0.9555,0.9467,0.937,0.9265,0.9151,0.9029,0.8901,0.8765,0.8624,0.8476,0.8324,0.8167,0.8006,0.7842,0.7676,0.7507,0.7337,0.7166,0.6994,0.6822,0.6651,0.648,0.6311,0.6143,0.5976,0.5812,0.565,0.549,0.5333,0.5179,0.5028,0.488,0.4735,0.4593,0.4454,0.4319],[1,1,0.9999,0.9997,0.9994,0.999,0.9984,0.9975,0.9964,0.995,0.9932,0.9911,0.9885,0.9855,0.982,0.978,0.9736,0.9686,0.963,0.957,0.9503,0.9432,0.9355,0.9273,0.9186,0.9094,0.8998,0.8897,0.8791,0.8682,0.8569,0.8453,0.8334,0.8212,0.8087,0.796,0.7831,0.7701,0.7569,0.7437,0.7303,0.7169,0.7034,0.69,0.6765,0.6631,0.6497,0.6365,0.6232,0.6101],[1,1,0.9999,0.9999,0.9997,0.9995,0.9992,0.9988,0.9982,0.9974,0.9965,0.9954,0.9941,0.9925,0.9906,0.9884,0.986,0.9832,0.9801,0.9767,0.9729,0.9687,0.9642,0.9594,0.9541,0.9485,0.9425,0.9362,0.9295,0.9225,0.9152,0.9075,0.8995,0.8912,0.8827,0.8738,0.8647,0.8554,0.8459,0.8361,0.8262,0.8161,0.8058,0.7955,0.7849,0.7743,0.7636,0.7528,0.742,0.7311]]};curves.mil=curves.Ms.map(V.mil)}
+  const key=S.t+deltas().join(',');if(key!==curveKey&&!quick){curveKey=key;const d=deltas(),axi=S.t==='axi';curves.mine=curves.Ms.map((m,i)=>{if(axi&&i%2)return undefined;const r=V.design(m,d,axi);return r.detached||r.Mt<1?null:r.rec});if(axi)curves.mine=curves.mine.map((y,i)=>y!==undefined?y:(curves.mine[i-1]!=null&&curves.mine[i+1]!=null?(curves.mine[i-1]+curves.mine[i+1])/2:null))}
+  if(!curves.mine)curves.mine=[]
+  const line=(ys,col,w,dash)=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();let on=false;curves.Ms.forEach((m,i)=>{const y=ys[i];if(y==null){on=false;return}on?g.lineTo(X(m),Y(y)):g.moveTo(X(m),Y(y));on=true});g.stroke();g.setLineDash([])};
+  const cols=['#C0392B','#B7791F','#1E8E5A','#1F6FB8'];
+  curves.opt.forEach((ys,n)=>line(ys,cols[n],1.4));line(curves.mil,'#0F2236',2,[6,4]);line(curves.mine,'#7B3FB8',2.6);
+  if(R&&!R.detached){g.fillStyle='#7B3FB8';g.beginPath();g.arc(X(S.M),Y(R.rec),5.5,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+  const lab=['Normal shock only','1 ramp, optimum','2 ramps, optimum','3 ramps, optimum'];g.font='12px Archivo,system-ui,sans-serif';g.textAlign='left';
+  lab.forEach((t,i)=>{g.fillStyle=cols[i];g.fillRect(X(2.55),Y(0.97-i*0.07)-5,14,3);g.fillStyle='#4E6277';g.fillText(t,X(2.55)+20,Y(0.97-i*0.07))});
+  g.setLineDash([6,4]);g.strokeStyle='#0F2236';g.beginPath();g.moveTo(X(2.55),Y(0.69));g.lineTo(X(2.55)+14,Y(0.69));g.stroke();g.setLineDash([]);g.fillText('MIL-E-5007D',X(2.55)+20,Y(0.69)+4);
+  g.fillStyle='#7B3FB8';g.fillRect(X(2.55),Y(0.62)-5,14,3);g.fillStyle='#4E6277';g.fillText('Your geometry, off design',X(2.55)+20,Y(0.62));
+  $('ch1c').textContent='The purple line keeps your ramp angles fixed and changes only the flight Mach number, assuming the terminal shock stays at the cowl. The other lines re-optimise the angles at every Mach number.'}
+const RUNS=[];
+function chart2(){const c=$('ch2');const {g,X,Y}=axes(c,0.5,1.05,0,1,'Mass flow ratio (captured / ideal)','Total pressure recovery');
+  if(R&&!R.detached){g.fillStyle='rgba(31,111,184,.15)';g.beginPath();g.arc(X(1),Y(R.rec),9,0,7);g.fill();g.fillStyle='#1F6FB8';g.font='12px Archivo,system-ui,sans-serif';g.textAlign='right';g.fillText('theory, critical',X(1)-12,Y(R.rec)-10)}
+  if(R&&!R.detached){g.strokeStyle='#8796A8';g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();for(let a=0.6;a<=1.45;a+=0.01){const mf=Math.min(1,a),rc=a>1?R.rec/a:R.rec;a>0.6?g.lineTo(X(mf),Y(rc)):g.moveTo(X(mf),Y(rc))}g.stroke();g.setLineDash([])}
+  const mine=RUNS.filter(r=>r.key===curveKey).sort((a,b)=>a.plug-b.plug);
+  if(mine.length>1){g.strokeStyle='rgba(15,34,54,.35)';g.lineWidth=1.5;g.beginPath();mine.forEach((r,i)=>i?g.lineTo(X(r.mfr),Y(r.rec)):g.moveTo(X(r.mfr),Y(r.rec)));g.stroke()}
+  mine.forEach(r=>{g.fillStyle=r.mode==='sub'?'#B7791F':r.mode==='super'?'#C0392B':'#1E8E5A';g.beginPath();g.arc(X(Math.min(1.05,r.mfr)),Y(r.rec),5,0,7);g.fill()});
+  if(!mine.length){g.fillStyle='#8796A8';g.textAlign='center';g.font='13px Archivo,system-ui,sans-serif';g.fillText('Points appear here as CFD runs settle',c.width/2,c.height/2)}}
+/* ---------- CFD geometry (capture height = 1) ---------- */
+function ductGeometry(plug){if(!GEO)return null;const {C,L,S:Sp,ht}=GEO,th=GEO.th*D,axi=S.t==='axi';
+  const Rf=0.45+0.4*ht,cc=[Sp[0]+Rf*Math.sin(th),Sp[1]-Rf*Math.cos(th)];
+  const arc=(r,from,to,n)=>{const o=[];for(let k=0;k<=n;k++){const p=from+(to-from)*k/n;o.push([cc[0]-r*Math.sin(p),cc[1]+r*Math.cos(p)])}return o};
+  const nArc=th>0.01?Math.max(4,Math.round(GEO.th/3)):0;
+  /* the duct widens from the lip onwards, so a terminal shock has a stable place to stand */
+  const floorArc=nArc?arc(Rf,th,0,nArc):[Sp.slice()],cowlArc=nArc?floorArc.map((p,k)=>{const ph=th*(1-k/nArc),g=ht*(1+0.3*k/nArc);return [p[0]-g*Math.sin(ph),p[1]+g*Math.cos(ph)]}):[L.slice()];
+  const fe=floorArc[floorArc.length-1],ce=cowlArc[cowlArc.length-1],hd=ce[1]-fe[1],he=1.7*ht,dl=1.9+0.6*ht;
+  const xEnd=Math.max(fe[0],ce[0])+dl,yFe=GEO.th<0.01&&C.length===1?0:Math.max(0.06,ce[1]-he),drop=fe[1]-yFe,xs=fe[0]+0.03,xr=xs+drop/Math.tan(6*D);
+  const yCe=yFe+he;const floor=[...C.map(p=>p.slice()),...(nArc?floorArc:[Sp.slice()])];
+  if(drop>0.005){floor.push([xs,fe[1]]);floor.push([Math.min(xr,xEnd-1.0),yFe])}
+  /* engine stand-in: a choked exit plug, as used in wind-tunnel inlet tests. Its throat area sets the airflow the "engine" accepts. */
+  const Aexit=axi?Math.PI*(yCe*yCe-yFe*yFe):he,Acap=axi?Math.PI:1,Acrit=Acap/(V.areaRatio(S.M)*R.rec),Ap=Math.min(0.9*Aexit,(plug||1)*Acrit);
+  const yP=axi?Math.sqrt(Math.max(0,yCe*yCe-Ap/Math.PI)):yCe-Ap,xb0=xEnd-0.85,xt=xEnd-0.4,xFace=xb0-0.1;
+  floor.push([xb0,yFe]);for(let k=1;k<=10;k++){const s=k/10;floor.push([xb0+(xt-xb0)*s,yFe+(yP-yFe)*(1-Math.cos(Math.PI*s))/2])}
+  const yXf=Math.max(yFe,yP-0.45*Math.tan(12*D));floor.push([xEnd+0.2,yXf]);
+  const inner=[...cowlArc];if(yCe>ce[1]+0.005){const x1=ce[0]+0.03,x2=x1+(yCe-ce[1])/Math.tan(6*D);inner.push([x1,ce[1]]);inner.push([Math.min(x2,xEnd-1.0),yCe])}inner.push([xEnd+0.2,yCe]);
+  /* cowl outer surface: offset of the inner line, thickening smoothly from the sharp lip */
+  const dense=[];for(let i=0;i+1<inner.length;i++){const a=inner[i],b=inner[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/0.02));for(let k=0;k<n;k++)dense.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}dense.push(inner[inner.length-1]);
+  const tmax=0.1,s1=1.0;let s=0;const outer=dense.map((p,i)=>{if(i)s+=Math.hypot(p[0]-dense[i-1][0],p[1]-dense[i-1][1]);const q=dense[Math.min(i+1,dense.length-1)],r=dense[Math.max(i-1,0)],tx=q[0]-r[0],ty=q[1]-r[1],l=Math.hypot(tx,ty)||1,u=Math.min(1,s/s1),t=tmax*(1-(1-u)*(1-u));return [p[0]-ty/l*t,p[1]+tx/l*t]});
+  const yTop=Math.max(...outer.map(p=>p[1]))+0.75;
+  const body=[...floor,[xEnd+0.2,-0.2],[GEO.th>0.01?C[0][0]:xb0,-0.2]];if(GEO.th<=0.01)body.splice(0,floor.findIndex(p=>p[0]>=xb0-1e-9));
+  const cowl=[...outer.slice().reverse(),...inner];
+  return {body,cowl,floor,inner,outer,xMin:-0.45,xMax:xEnd,yTop,yFe,yCe,hd,he,L,Sp,C,Acrit,Ap,Aexit,xFace,xt,yP,yXf}}
+/* ---------- CFD ---------- */
+let plugNow=0.75,plugStep=0,lastReadStep=0,sim=null,run=true,spf=6,lastT=0,lastRead=0,DATA=null,grid=null,hist=[],mode='settling',crossSteps=1,cfdOK=true,curRun=null;
+const glc=$('gl'),ov=$('ov'),og=ov.getContext('2d'),QS=new URLSearchParams(location.search);
+function polysFor(dg,hh){const toC=p=>[(p[0]-dg.xMin)/hh,p[1]/hh];return [dg.body.map(toC),dg.cowl.map(toC)]}
+function rebuild(){if(!cfdOK)return;S.crit=null;if(S.auto)S.plug=1.06;plugNow=Math.min(S.plug,0.75);const dg=ductGeometry(plugNow);grid=null;if(!dg){if(sim)sim.reset();draw();return}
+  const mob=matchMedia('(max-width:700px)').matches,qc=+QS.get('cells'),cells=qc>5000&&qc<400000?qc:mob?52000:118000,Lx=dg.xMax-dg.xMin,Ly=dg.yTop,h=Math.sqrt(Lx*Ly/cells);
+  let nx=Math.min(960,Math.round(Lx/h)),ny=Math.round(Ly/h);const hh=Lx/nx;ny=Math.round(Ly/hh);
+  const geo=VEuler.geometry(nx,ny,polysFor(dg,hh));
+  try{if(!sim)sim=VEuler.create(glc,{nx,ny,cfl:0.8,schlieren:9,damp:QS.get('damp')!=null?+QS.get('damp'):0.5});sim.setGeometry(geo,[nx,ny])}catch(e){cfdOK=false;failCFD(e);return}
+  sizeOverlay(nx,ny);sim.setMach(S.M);sim.setAxi(S.t==='axi');sim.setEdges(0,0);
+  grid={nx,ny,h:hh,dg,capC:1/hh};exitBand();
+  crossSteps=Math.ceil(nx/(S.M*0.8/(2*Math.sqrt(G*(1/(G-1)+0.5*S.M*S.M)))));
+  sim.reset();plugStep=0;hist=[];mode='settling';DATA=null;curRun={key:curveKey,plug:S.plug};
+  try{localStorage.setItem('vyadh_lab_inlet',JSON.stringify({t:'Supersonic inlet design and CFD',d:`Designed a Mach ${f(S.M,2)} ${S.t==='axi'?`axisymmetric spike inlet with a ${f(S.dc,1)}° cone`:`2D external-compression inlet with ${S.n} ramp${S.n===1?'':'s'}${S.n?` (${S.d.slice(0,S.n).map(x=>f(x,1)+'°').join(', ')})`:''}`} and shock-on-lip geometry\nPredicted ${f(R.rec*100,1)}% total pressure recovery with oblique-shock theory, against ${f(V.mil(S.M)*100,1)}% for MIL-E-5007D\nRan compressible Euler CFD (HLLC, MUSCL) to map critical, subcritical and supercritical operation`,at:new Date().toISOString().slice(0,10)}))}catch(e){}
+  plugText();explain();draw()}
+/* change the exit plug without restarting the flow, like throttling an engine */
+/* behind the plug the duct discharges to ambient pressure, like the exhaust of a test rig */
+function exitBand(){const g=grid;sim.setBack(1/G,Math.ceil(g.dg.yXf/g.h),Math.floor(g.dg.yCe/g.h)-1)}
+function applyPlug(v){plugNow=v;plugStep=sim.steps;const dg=ductGeometry(v);if(!dg)return;grid.dg=dg;sim.setGeometry(VEuler.geometry(grid.nx,grid.ny,polysFor(dg,grid.h)));exitBand()}
+function updatePlug(){if(!sim||!grid)return;if(S.plug<plugNow)applyPlug(S.plug);
+  hist=[];mode='settling';curRun={key:curveKey,plug:S.plug,from:sim.steps};plugText();explain()}
+function failCFD(e){$('status').innerHTML='<span>Live CFD needs WebGL 2 with float textures, which this browser does not offer. The design view and all theory results still work.</span>';S.view='design';segSet('view','design');drawDesign()}
+function plugText(){const a=S.plug;$('pbv').textContent=`plug ${f(a*100,0)}%`;$('pb').value=a}
+let ptm=0;$('pb').addEventListener('input',()=>{segSet('pre','');S.auto=false;S.plug=+$('pb').value;plugText();clearTimeout(ptm);ptm=setTimeout(updatePlug,120)});
+document.querySelectorAll('#pre button').forEach(b=>b.onclick=()=>{const c=S.crit||1.06,v=b.dataset.v;S.auto=v==='crit';S.plug=v==='sub'?c*0.88:v==='super'?c*1.1:c;segSet('pre',v);plugText();updatePlug()});
+document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;segSet('view',S.view);legend();draw()});
+$('theo').onchange=()=>{S.theo=$('theo').checked;draw()};
+$('pause').onclick=()=>{run=!run;$('pause').textContent=run?'Pause':'Resume'};
+$('restart').onclick=()=>{if(sim){sim.reset();applyPlug(Math.min(S.plug,0.75));plugStep=0;hist=[];mode='settling';curRun={key:curveKey,plug:S.plug};explain()}};
+function sizeOverlay(nx,ny){const r=glc.parentElement.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.min(1800,Math.round(r.width*dpr)),h=Math.round(w*ny/nx);if(ov.width!==w||ov.height!==h){ov.width=w;ov.height=h}if(glc.width!==w||glc.height!==h){glc.width=w;glc.height=h}}
+new ResizeObserver(()=>{if(grid)sizeOverlay(grid.nx,grid.ny);draw()}).observe(glc.parentElement);
+/* Mach number just inside the entrance: above 1 means the terminal shock has been swallowed */
+function entranceMach(){const {nx,h,dg}=grid,sol=sim.solid(),{L,S:Sp}=GEO,th=GEO.th*D,ht=GEO.ht,pin=[(L[0]+Sp[0])/2+0.5*ht*Math.cos(th),(L[1]+Sp[1])/2+0.5*ht*Math.sin(th)],ii=Math.round((pin[0]-dg.xMin)/h),jj=Math.round(pin[1]/h);
+  let Mi=0,k=0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const q=(jj+b)*nx+ii+a;if(sol[q])continue;const w=sim.prim(DATA,q*4);Mi+=Math.hypot(w[1],w[2])/Math.sqrt(G*w[3]/w[0]);k++}return Mi/Math.max(k,1)}
+/* measure recovery and mass flow at the engine face, just ahead of the plug */
+function measure(){if(!sim||!grid)return;DATA=sim.read();const {nx,ny,h,dg}=grid,i=Math.round((dg.xFace-dg.xMin)/h),axi=S.t==='axi',ptinf=V.ptp(S.M)/G,sol=sim.solid();let m=0,mp=0;
+  for(let j=0;j<ny;j++){const y=(j+0.5)*h;if(y<dg.yFe||y>dg.yCe||sol[j*nx+i])continue;const [r,u,v,p]=sim.prim(DATA,(j*nx+i)*4),c=Math.sqrt(G*p/r),M=Math.hypot(u,v)/c,w=axi?2*Math.PI*(j+0.5):1,dm=r*u*w;
+    m+=dm;mp+=dm*p*V.ptp(M)/ptinf}
+  const cap=(axi?Math.PI*grid.capC*grid.capC:grid.capC)*S.M,mfr=m/cap,rec=m>0?mp/m:0;if(!isFinite(mfr)||!isFinite(rec))return;hist.push([mfr,rec]);if(hist.length>60)hist.shift();
+  const since=sim.steps-(curRun.from||0),n=hist.length;let settled=false;if(plugNow!==S.plug||since<crossSteps){status(false);$('oCfdS').textContent=plugNow!==S.plug?'opening the engine plug…':S.auto?'finding the critical point…':'settling…';$('oCfd').textContent='…';$('oMfr').textContent='…';return}
+  let mfrA=mfr,recA=rec;
+  if(since>(curRun.from!=null?2:3)*crossSteps&&n>=24){const mean=(a,k)=>a.reduce((s,x)=>s+x[k],0)/a.length,a=hist.slice(-12),b=hist.slice(-24,-12);mfrA=mean(a,0);recA=mean(a,1);settled=Math.abs(mfrA-mean(b,0))<0.015&&Math.abs(recA-mean(b,1))<0.015;
+    /* inlet control: in auto mode, move the plug until the shock sits on the lip with no spillage */
+    if(S.auto&&n>=12&&since>2*crossSteps){const a=hist.slice(-12),mf=a.reduce((s,x)=>s+x[0],0)/12,Mi=entranceMach();
+      if(mf<0.975&&S.plug<1.45){S.plug=Math.min(1.45,S.plug+(mf<0.9?0.04:0.02));applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…';return}
+      if(Mi>1.05&&S.plug>0.8){S.plug=Math.max(0.8,S.plug-0.015);applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…';return}
+      S.auto=false;S.crit=S.plug}
+    if(settled){const Mi=entranceMach();
+      const nm=mfrA<0.97?'sub':Mi>1.05?'super':'crit';if(nm!==mode||!curRun.done){mode=nm;if(!curRun.done){curRun.done=true;RUNS.push({key:curveKey,plug:S.plug,mfr:mfrA,rec:recA,mode});chart2()}explain()}}
+    else if(since>12*crossSteps){const a=hist.slice(-24),mean=k=>a.reduce((s,x)=>s+x[k],0)/a.length;mfrA=mean(0);recA=mean(1);const nm=mfrA<0.97?'unsteady':'super';if(nm!==mode){mode=nm;explain()}}}
+  $('oCfd').textContent=f(recA,3);$('oCfdS').textContent=settled?`${f(recA/R.rec*100,1)}% of the theory value`:'settling…';
+  $('oMfr').textContent=f(mfrA>1&&mfrA<1.03?1:Math.min(mfrA,1.2),2);$('oMfrS').textContent=mfrA<0.97?`${f((1-mfrA)*100,1)}% of the air spills`:'1.00 means no spillage';
+  status(settled)}
+function status(settled){const lab={settling:S.auto?'Inlet control: finding the critical point…':'Flow settling…',crit:'Critical: terminal shock at the lip',super:'Supercritical: shock swallowed into the duct',sub:'Subcritical: shock ahead of the lip, air spilling',unsteady:'Subcritical and unsteady: the shock oscillates (buzz)'};
+  $('status').innerHTML=`<span class="k">${lab[mode]}</span><span>Mach ${f(S.M,2)} · ${grid?grid.nx+' × '+grid.ny+' cells':''} · ${sim?f(sim.steps,0):0} steps</span>`}
+function explain(){const t={settling:'The solver starts from uniform supersonic flow everywhere and marches in time. Watch the ramp shocks form, then the terminal shock travel up the duct from the engine plug and find its place.',
+  crit:'The terminal normal shock stands at the cowl lip. Almost all the captured air enters and the recovery is close to its best. This is the point an engine control system tries to hold.',
+  super:'The engine accepts more air than the inlet can supply at critical conditions, so the terminal shock has been swallowed into the duct. The flow behind the lip stays supersonic and reflects off the walls in a train of oblique shocks before a strong shock slows it down, so more total pressure is lost. Close the plug a little to bring the shock back to the lip.',
+  sub:'The engine accepts less air than the inlet captures, so the back pressure has pushed the terminal shock out ahead of the cowl lip. It bends into a bow shock and part of the stream tube spills around the cowl, adding drag. Recovery stays near its best until the spillage becomes large.',
+  unsteady:'The terminal shock is standing ahead of the lip and not settling. Strongly subcritical inlets can oscillate like this; in aircraft it is called buzz, and it can stall the engine. Open the plug a little.'};
+  $('explain').innerHTML=`<p>${t[mode]}</p><p style="margin-top:10px">The engine is represented by a choked plug at the end of the duct, as in wind-tunnel inlet tests. Its throat area sets how much air the engine swallows: closing it raises the back pressure. Switch to Schlieren to see every shock and slip line.</p>`}
+function legend(){const v=S.view,lg=$('legend');if(v==='design'||v==='2'){lg.style.display='none';return}lg.style.display='';
+  const rng=range();$('lgb').style.background='linear-gradient(90deg,#09172F,#1A54AD,#33ADDB,#9EE6BD,#FCD65C,#F78038,#CC2E29)';$('lg0').textContent=f(rng[0],v==='3'?2:1);$('lg1').textContent=f(rng[1],v==='3'?2:1);
+  $('lgt').textContent=v==='0'?'Mach':v==='1'?'p / p∞':'p₀ / p₀∞'}
+function range(){const v=S.view;if(v==='0')return [0,Math.max(1.2,S.M*1.05)];if(v==='1')return [0.5,R&&!R.detached?R.pSub*1.08:4];if(v==='3')return [Math.max(0,(R&&!R.detached?R.rec:0.5)-0.25),1.0];return [0,1]}
+/* ---------- drawing ---------- */
+function W2O(p){const g=grid;const x=(p[0]-g.dg.xMin)/g.h/g.nx*ov.width,y=ov.height-p[1]/g.h/g.ny*ov.height;return [x,y]}
+function draw(){if(S.view==='design'||!grid||!sim){drawDesign();return}
+  sim.render(+S.view,...range());og.clearRect(0,0,ov.width,ov.height);const dpr=ov.width/glc.getBoundingClientRect().width||1;
+  /* crisp geometry outline */
+  og.lineWidth=1.4*dpr;og.strokeStyle='rgba(220,232,243,.75)';og.fillStyle='#1B2633';
+  [grid.dg.body,grid.dg.cowl].forEach(P=>{if(!P)return;og.beginPath();P.forEach((p,i)=>{const q=W2O(p);i?og.lineTo(q[0],q[1]):og.moveTo(q[0],q[1])});og.closePath();og.fill();og.stroke()});
+  if(S.t==='axi'){og.setLineDash([8*dpr,6*dpr]);og.strokeStyle='rgba(201,215,229,.45)';og.beginPath();og.moveTo(0,ov.height-1);og.lineTo(ov.width,ov.height-1);og.stroke();og.setLineDash([]);og.fillStyle='rgba(201,215,229,.7)';og.font=`${11*dpr}px Archivo,system-ui,sans-serif`;og.fillText('axis of symmetry',8*dpr,ov.height-6*dpr)}
+  if(S.theo&&GEO)theory(og,W2O,dpr)}
+function theory(g,T,dpr){const {C,L,S:Sp}=GEO;g.setLineDash([7*dpr,5*dpr]);g.lineWidth=1.6*dpr;g.strokeStyle='rgba(255,255,255,.85)';
+  C.forEach(c=>{const a=T(c),b=T(L);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()});
+  const a=T(L),b=T(Sp);g.strokeStyle='rgba(255,214,102,.95)';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([])}
+function drawDesign(){if(S.view!=='design'&&sim&&grid&&cfdOK)return;
+  const g=og,W=ov.width,H=ov.height;g.clearRect(0,0,W,H);g.fillStyle='#071426';g.fillRect(0,0,W,H);const dg=GEO&&ductGeometry();
+  if(!GEO||!dg){g.fillStyle='#C9D7E5';g.font=`${15*(W/(ov.getBoundingClientRect().width||W))}px Archivo,system-ui,sans-serif`;g.fillText('The shock is detached: reduce the angle.',20,40);return}
+  const Lx=dg.xMax-dg.xMin,sc=Math.min(W/Lx,H/dg.yTop),ox=(W-Lx*sc)/2,T=p=>[ox+(p[0]-dg.xMin)*sc,H-p[1]*sc],dpr=W/(ov.getBoundingClientRect().width||W),{C,L,S:Sp}=GEO,ramp=t=>`hsl(${210-Math.min(1,t)*170},70%,${30+20*Math.min(1,t)}%)`;
+  /* flow regions coloured by Mach number */
+  const reg=(pts,M)=>{g.fillStyle=ramp(M/Math.max(S.M,1.2));g.beginPath();pts.forEach((p,i)=>{const q=T(p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.fill()};
+  g.fillStyle=ramp(1);g.fillRect(0,0,W,H);
+  R.shocks.forEach((s,i)=>{const nxt=C[i+1]||Sp;reg([C[i],nxt,L],s.M2)});
+  reg([L,Sp,...(dg.floor.slice(C.length+0)),[dg.xMax+0.2,dg.yFe],[dg.xMax+0.2,dg.yCe],...dg.inner.slice().reverse()],R.Msub);
+  g.lineWidth=1.4*dpr;g.strokeStyle='rgba(220,232,243,.8)';g.fillStyle='#1B2633';
+  [dg.body,dg.cowl].forEach(P=>{if(!P)return;g.beginPath();P.forEach((p,i)=>{const q=T(p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.fill();g.stroke()});
+  g.setLineDash([]);g.lineWidth=2.2*dpr;g.strokeStyle='#fff';C.forEach(c=>{const a=T(c),b=T(L);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()});
+  g.strokeStyle='#FFD666';const a=T(L),b=T(Sp);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
+  /* labels */
+  g.font=`${12.5*dpr}px Archivo,system-ui,sans-serif`;g.fillStyle='#fff';g.textAlign='center';
+  const lab=(p,t)=>{const q=T(p);g.fillStyle='rgba(6,16,30,.72)';const w=g.measureText(t).width+12*dpr;g.fillRect(q[0]-w/2,q[1]-11*dpr,w,18*dpr);g.fillStyle='#fff';g.fillText(t,q[0],q[1]+3*dpr)};
+  lab([C[0][0]-0.25,0.55],'M '+f(S.M,2));
+  R.shocks.forEach((s,i)=>{const nxt=C[i+1]||Sp,cx=(C[i][0]+nxt[0]+L[0])/3,cy=(C[i][1]+nxt[1]+L[1])/3;lab([cx,cy],'M '+f(s.M2,2))});
+  lab([dg.xMax-0.5,(dg.yFe+dg.yCe)/2],'M '+f(R.Msub,2)+' subsonic');
+  g.textAlign='left';g.fillStyle='rgba(201,215,229,.85)';g.font=`${11.5*dpr}px Archivo,system-ui,sans-serif`;const lq=T(L);g.fillText('cowl lip',lq[0]+8*dpr,lq[1]-8*dpr);
+  if(S.t==='axi'){g.fillText('axis of symmetry',8*dpr,H-6*dpr)}}
+/* hover probe */
+ov.addEventListener('pointermove',e=>{const tp=$('tip');if(!DATA||!grid||S.view==='design'){tp.style.display='none';return}const r=ov.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/r.width*grid.nx),j=Math.floor((1-(e.clientY-r.top)/r.height)*grid.ny);
+  if(i<0||j<0||i>=grid.nx||j>=grid.ny||sim.solid()[j*grid.nx+i]){tp.style.display='none';return}const [rr,u,v,p]=sim.prim(DATA,(j*grid.nx+i)*4),M=Math.hypot(u,v)/Math.sqrt(G*p/rr);
+  tp.style.display='block';tp.style.left=(e.clientX-r.left)+'px';tp.style.top=(e.clientY-r.top)+'px';tp.textContent=`M ${f(M,2)} · p/p∞ ${f(p*G,2)} · p₀/p₀∞ ${f(p*V.ptp(M)/(V.ptp(S.M)/G),3)}`});
+ov.addEventListener('pointerleave',()=>$('tip').style.display='none');
+/* main loop: adapt the number of solver steps per frame to keep the page smooth */
+let vis=true;new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(glc);
+function loop(t){requestAnimationFrame(loop);if(!sim||!grid||!cfdOK||!vis||document.hidden)return;
+  const dt=lastT?t-lastT:16;lastT=t;
+  if(run&&grid&&plugNow<S.plug&&sim.steps-plugStep>0.35*crossSteps){applyPlug(Math.min(S.plug,plugNow+0.05));curRun.from=sim.steps;hist=[]}
+  const due=()=>sim.steps-lastReadStep>=Math.max(20,crossSteps/6)&&t-lastRead>150;
+  if(run&&S.view!=='design'){if(dt>26&&spf>2)spf--;else if(dt<19&&spf<40)spf++;sim.run(spf);draw();if(due()){lastRead=t;lastReadStep=sim.steps;measure()}}
+  else if(run&&S.view==='design'){sim.run(spf);if(due()){lastRead=t;lastReadStep=sim.steps;measure()}}}
+/* ---------- start ---------- */
+$('M').value=S.M;$('Mv').textContent=f(S.M,2);segSet('type',S.t);segSet('nr',S.n);$('rampBox').hidden=S.t==='axi';$('coneBox').hidden=S.t!=='axi';
+$('altv').textContent='';const altTxt=()=>$('altv').textContent=f(S.alt/1000,1)+' km';altTxt();$('alt').addEventListener('input',altTxt);
+const acTxt=()=>$('acv').textContent=f(S.ac,2)+' m²';acTxt();$('ac').addEventListener('input',acTxt);
+rampSliders();syncCone();calc();legend();chart2();explain();rebuild();requestAnimationFrame(loop);
+window.VInletLab={get sim(){return sim},get grid(){return grid}};
+})();
+</script>
+<script src="anim.js" defer></script>
+<script src="fx.js" defer></script>
+</body>
+</html>

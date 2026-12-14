@@ -71,7 +71,7 @@
     const d = mg.getImageData(0, 0, NX, NY).data; let n = 0, x0 = NX, x1 = -1, y0 = NY, y1 = -1;
     for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) if (d[(y * NX + x) * 4] > 127) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     stats = { cells: n, h: n ? y1 - y0 + 1 : 0, w: n ? x1 - x0 + 1 : 0, x0, x1, y0, y1 };
-    if (solver) solver.setMask(mk); applyRe();
+    if (solver) solver.setMask(mk); if (SUP && eu) eu.setGeometry(euGeo()); applyRe();
   }
   function lref() {
     const one = shapes.length === 1 && !strokes.length ? shapes[0] : null, chord = one && (one.type === 'airfoil' || one.type === 'plate');
@@ -83,8 +83,38 @@
   /* ---------- solver ---------- */
   let solver = null;
   try { solver = new VCFD.Solver(glc, NX, NY); } catch (e) { console.warn(e); $('nogl').style.display = 'flex'; $('hud').style.opacity = .4; }
-  function sizeGL() { const r = glc.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), w = Math.min(2000, Math.round(r.width * dpr)), h = Math.round(w * NY / NX);
-    if (glc.width !== w) { glc.width = w; glc.height = h; } ov.width = Math.round(r.width * dpr); ov.height = Math.round(r.height * dpr); }
+  /* ---------- supersonic mode: compressible Euler solver on its own canvas ---------- */
+  const gl2 = $('gl2'); let SUP = false, eu = null, euM = 2, EU = null, euRead = 0, euSpf = 4, euMax = 1, euFace = null, euT = [];
+  const SUPMODE = [2, 0, 4, 1], LOWLAB = ['Smoke', 'Speed', 'Swirl', 'Pressure'], SUPLAB = ['Schlieren', 'Mach', 'Density', 'Pressure'];
+  const pitot = M => Math.pow(1.2 * M * M, 3.5) * Math.pow(2.4 / (2.8 * M * M - 0.4), 2.5);
+  function euGeo() {
+    if (!strokes.length && shapes.length && shapes.every(sh => sh.type !== 'bitmap')) { const P = []; shapes.forEach(sh => world(sh).forEach(q => P.push(q.map(v => [v[0], NY - v[1]])))); return VEuler.geometry(NX, NY, P); }
+    const d = mg.getImageData(0, 0, NX, NY).data, m = new Uint8Array(NX * NY);
+    for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) m[(NY - 1 - y) * NX + x] = d[(y * NX + x) * 4] > 127 ? 1 : 0;
+    return VEuler.maskGeometry(NX, NY, m);
+  }
+  function euStart() { if (!eu) { try { eu = VEuler.create(gl2, { nx: NX, ny: NY, cfl: 0.8, schlieren: 7 }); } catch (e) { console.warn(e); return false; } }
+    eu.setMach(euM); eu.setEdges(0, 2); eu.setAxi(false); eu.setBack(0, 0, -1); eu.setGeometry(euGeo()); eu.reset(); H = []; EU = null; return true; }
+  const euCross = () => NX / (euM * 0.8 / (2 * Math.sqrt(1.4 * (2.5 + 0.5 * euM * euM))));
+  function euForces() { EU = eu.read(); const sol = eu.solid(), pinf = 1 / 1.4; let fx = 0, fy = 0, pm = 0, fs = 0, fn = 0;
+    const one = shapes.length === 1 && !strokes.length ? shapes[0] : null, xa = stats.x0 + 0.15 * stats.w, xb = stats.x1 - 0.15 * stats.w;
+    for (let j = 1; j < NY - 1; j++) for (let i = 1; i < NX - 1; i++) { const k = j * NX + i; if (sol[k]) continue; const a = sol[k + 1], b = sol[k - 1], c = sol[k + NX], d = sol[k - NX]; if (!(a || b || c || d)) continue;
+      const p = eu.prim(EU, k * 4)[3]; if (a) fx += p - pinf; if (b) fx -= p - pinf; if (c) fy += p - pinf; if (d) fy -= p - pinf; if (p > pm) pm = p;
+      if (one && one.type === 'wedge' && i > xa && i < xb && (c || d)) { fs += p; fn++; } }
+    const q = 0.5 * euM * euM, L = lref().L; euMax = pm * 1.4; euFace = fn ? fs / fn * 1.4 : null; return [fx / q / L, fy / q / L]; }
+  function euRange() { const m = SUPMODE[mode]; if (m === 0) return [0, euM * 1.1]; if (m === 1) return [0.4, pitot(euM) * 0.95]; if (m === 4) { const r = 2.4 * euM * euM / (0.4 * euM * euM + 2); return [0.4, r * 1.15]; } return [0, 1]; }
+  function setRegime(r, M) { if (M) euM = M; $('mach').value = euM; $('vMach').textContent = f(euM, 2);
+    if (r && !euStart()) { $('status').textContent = 'Supersonic mode needs WebGL 2 with float textures, which this browser does not offer.'; r = 0; }
+    SUP = !!r; gl2.hidden = !SUP; glc.hidden = SUP; $('reBox').hidden = SUP; $('machBox').hidden = !SUP;
+    $('regime').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.r === (SUP ? 1 : 0))));
+    $('views').querySelectorAll('button').forEach((b, i) => b.textContent = (SUP ? SUPLAB : LOWLAB)[i]);
+    $('hRe').previousSibling.textContent = SUP ? 'Mach' : 'Reynolds'; $('hSt').previousSibling.textContent = SUP ? 'Max p/p∞' : 'Strouhal';
+    H = []; settleAt = SUP ? 0 : (solver ? solver.steps : 0); legend(); panel(); kick(); }
+  $('regime').querySelectorAll('button').forEach(b => b.onclick = () => setRegime(+b.dataset.r));
+  $('mach').addEventListener('input', () => { euM = +$('mach').value; $('vMach').textContent = f(euM, 2); });
+  $('mach').addEventListener('change', () => { if (eu && SUP) { eu.setMach(euM); eu.reset(); H = []; legend(); } });
+  function sizeGL() { const r = glc.getBoundingClientRect().width ? glc.getBoundingClientRect() : gl2.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), w = Math.min(2000, Math.round(r.width * dpr)), h = Math.round(w * NY / NX);
+    if (glc.width !== w) { glc.width = w; glc.height = h; } if (gl2.width !== w) { gl2.width = w; gl2.height = h; } ov.width = Math.round(r.width * dpr); ov.height = Math.round(r.height * dpr); }
   new ResizeObserver(sizeGL).observe($('cvw')); sizeGL();
 
   /* ---------- history of coefficients ---------- */
@@ -106,7 +136,11 @@
   function loop(ts) {
     if (!vis || document.hidden) { looping = false; return; }
     if (dirty) { dirty = false; raster(); }
-    if (solver) {
+    if (SUP && eu) {
+      if (running) { eu.run(RM ? Math.min(euSpf, 2) : euSpf); if (ts - euRead > 350) { euRead = ts; const c = euForces(); H.push([eu.steps, c[0], c[1]]); if (H.length > 1500) H.shift(); }
+        if (lastT) { euT.push(ts - lastT); if (euT.length > 20) { const m = euT.reduce((a, b) => a + b) / euT.length; euT = []; if (m < 18 && euSpf < 40) euSpf += 2; else if (m > 24 && euSpf > 1) euSpf = Math.max(1, euSpf - 2); } } }
+      lastT = ts; eu.render(SUPMODE[mode], ...euRange());
+    } else if (solver) {
       if (running) { const n = RM ? Math.min(spf, 2) : spf; solver.step(n); solver.advect(n);
         if (++frame % 3 === 0) { const F = solver.forces(), qd = .5 * solver.U0 * solver.U0 * lref().L, ramp = Math.min(1, solver.steps / 600); if (ramp >= 1) { H.push([solver.steps, F.fx / qd, F.fy / qd]); if (H.length > 1500) H.shift(); } }
         /* adapt the work per frame to the device */
@@ -169,7 +203,11 @@
     let ext = 1; poly.forEach(v => ext = Math.max(ext, Math.abs(v[0] - cx), Math.abs(v[1] - cy))); const S = ext * 2;
     const sh = { id: uid++, type: 'poly', x: cx / NX, y: cy / NY, s: S / NY, a: 0, pts: poly.map(v => [+((v[0] - cx) / S).toFixed(4), +(-(v[1] - cy) / S).toFixed(4)]) };
     shapes.push(sh); poly = null; setTool('select'); sel = sh; changed(); editor(); save(); }
-  function probe(e, p, show) { const t = $('tip'); if (!solver || !show) { t.style.display = 'none'; return; } const x = Math.floor(p[0]), y = Math.floor(p[1]); if (x < 0 || y < 0 || x >= NX || y >= NY) return;
+  function probe(e, p, show) { const t = $('tip');
+    if (SUP) { if (!EU || !show) { t.style.display = 'none'; return; } const x = Math.floor(p[0]), y = NY - 1 - Math.floor(p[1]); if (x < 0 || y < 0 || x >= NX || y >= NY || eu.solid()[y * NX + x]) { t.style.display = 'none'; return; }
+      const w = eu.prim(EU, (y * NX + x) * 4), M = Math.hypot(w[1], w[2]) / Math.sqrt(1.4 * w[3] / w[0]), r = ov.getBoundingClientRect();
+      t.style.left = (e.clientX - r.left) + 'px'; t.style.top = (e.clientY - r.top) + 'px'; t.textContent = `Mach ${f(M, 2)} · p/p∞ ${f(w[3] * 1.4, 2)} · ρ/ρ∞ ${f(w[0], 2)}`; t.style.display = 'block'; return; }
+    if (!solver || !show) { t.style.display = 'none'; return; } const x = Math.floor(p[0]), y = Math.floor(p[1]); if (x < 0 || y < 0 || x >= NX || y >= NY) return;
     if (mg.getImageData(x, y, 1, 1).data[0] > 127) { t.style.display = 'none'; return; } const v = solver.probe(x, y), U = solver.U0, sp = Math.hypot(v.ux, v.uy) / U, cp = (v.rho - 1) / 3 / (.5 * U * U);
     const r = ov.getBoundingClientRect(); t.style.left = (e.clientX - r.left) + 'px'; t.style.top = (e.clientY - r.top) + 'px'; t.textContent = `speed ${f(sp, 2)} × free stream · Cp ${f(cp, 2)}`; t.style.display = 'block'; }
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
@@ -187,7 +225,10 @@
   $('play').onclick = () => { running = !running; $('play').textContent = running ? 'Pause' : 'Play'; $('play').classList.toggle('on', !running); };
   $('restart').onclick = () => { if (solver) { solver.reset(); changed(); } };
   $('views').querySelectorAll('button').forEach(b => b.onclick = () => { mode = +b.dataset.m; $('views').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); legend(); });
-  function legend() { const L = $('legend'); if (!mode) { L.style.display = 'none'; return; } L.style.display = 'block';
+  function legend() { const L = $('legend');
+    if (SUP) { const m = SUPMODE[mode]; if (m === 2) { L.style.display = 'none'; return; } L.style.display = 'block'; const r = euRange();
+      $('lgT').textContent = m === 0 ? 'Mach number' : m === 1 ? 'Pressure p/p∞' : 'Density ρ/ρ∞'; $('lgBar').style.background = 'linear-gradient(90deg,#09172F,#1A54AD,#33ADDB,#9EE6BD,#FCD65C,#F78038,#CC2E29)'; $('lg0').textContent = f(r[0], 1); $('lg1').textContent = f(r[1], 1); return; }
+    if (!mode) { L.style.display = 'none'; return; } L.style.display = 'block';
     const g = [['Speed', 'linear-gradient(90deg,#0A1F3B,#1F5E99,#2E8FE0,#7DE3C3,#FFC56E,#E0452E)', 'still', 'free stream → 1.6×'], ['Swirl (vorticity)', 'linear-gradient(90deg,#2E8FE0,#08142A,#F07A3D)', 'clockwise', 'anticlockwise'], ['Pressure Cp', 'linear-gradient(90deg,#2E8FE0,#08142A,#F07A3D)', 'suction', 'high pressure']][mode - 1];
     $('lgT').textContent = g[0]; $('lgBar').style.background = g[1]; $('lg0').textContent = g[2]; $('lg1').textContent = g[3]; }
 
@@ -228,7 +269,22 @@
   $('useRe').onclick = () => { const Rr = (+$('Vm').value) * (+$('Lm').value) / (+$('fluid').value); if (!isFinite(Rr) || Rr <= 0) return; Re = Math.min(5000, Math.max(10, Math.round(Rr))); syncRe(); H = []; settleAt = solver ? solver.steps : 0; real(); save(); toast(Rr > 5000 ? 'Set to Re 5,000, the highest the studio runs' : 'Reynolds number set'); };
 
   /* ---------- results panel and chart ---------- */
+  function supPanel() { const st = $('status'), n = eu ? eu.steps : 0, cr = euCross(), settled = n > 2.5 * cr; $('hRe').textContent = f(euM, 2);
+    st.textContent = !running ? 'Paused' : !settled ? 'Shock waves forming…' : `Running · ${f(n, 0)} steps`;
+    if (!stats.cells) { $('hCd').textContent = $('hCl').textContent = $('hSt').textContent = '–'; $('out').innerHTML = cell('Add a shape', '–', 'pick one from the library or draw'); $('why').textContent = 'Nothing in the stream yet. Add a wedge, a cylinder or a rocket to see shock waves.'; chart(); return; }
+    const D = H.slice(-10); if (!D.length) { chart(); return; }
+    const cd = D.reduce((a, h) => a + h[1], 0) / D.length, cl = D.reduce((a, h) => a + h[2], 0) / D.length, ld = Math.abs(cd) > 1e-6 ? cl / cd : null;
+    $('hud').style.opacity = settled ? 1 : .55; $('hCd').textContent = f(cd, 3); $('hCl').textContent = f(cl, 3); $('hSt').textContent = f(euMax, 2);
+    $('out').innerHTML = cell('Wave drag C<sub>D</sub>', f(cd, 3), 'pressure drag, no friction') + cell('Lift coefficient C<sub>L</sub>', f(cl, 3), settled ? 'time average' : 'settling') + cell('Lift-to-drag L/D', ld != null ? f(ld, 2) : '–', '') +
+      cell('Mach number', f(euM, 2), 'free stream') + cell('Highest surface pressure', f(euMax, 2) + ' p∞', 'usually at the nose') + cell('Behind a normal shock', f(pitot(euM), 2) + ' p∞', 'pitot pressure, the upper limit');
+    const one = shapes.length === 1 && !strokes.length ? shapes[0] : null; let w;
+    if (one && one.type === 'wedge' && Math.abs(one.a || 0) < 0.5 && window.VInlet) { const th = Math.atan(0.5 / (one.ar || 2)) * 180 / Math.PI, o = VInlet.oblique(euM, th);
+      w = o ? `This wedge turns the flow by ${f(th, 1)}°, so an <b>attached oblique shock</b> forms at its tip. Exact theory: shock angle ${f(o.beta, 1)}°, pressure on the faces ${f(o.p, 3)} p∞, Mach ${f(o.M2, 2)} behind the shock. The CFD gives ${euFace ? f(euFace, 3) + ' p∞' : '…'} on the faces${euFace && settled ? ` (${f(Math.abs(euFace / o.p - 1) * 100, 1)}% from theory)` : ''}.`
+        : `At Mach ${f(euM, 2)} the flow cannot turn ${f(th, 1)}° through an attached shock (the limit is ${f(VInlet.thetaMax(euM), 1)}°), so the shock <b>detaches</b> and stands ahead of the tip as a curved bow shock. Raise the Mach number to attach it.`; }
+    else w = `Supersonic flow cannot feel the body before it arrives, so it turns through <b>shock waves</b>. Sharp noses keep the shock attached and thin; blunt noses push a strong, detached <b>bow shock</b> ahead with subsonic flow behind it, which costs much more wave drag. Expansion fans appear where the surface turns away from the flow. For engine intakes, try the <a href="supersonic-inlet.html">supersonic inlet lab</a>.`;
+    $('why').innerHTML = w + ' <span style="color:var(--dim)">Compressible Euler solver: inviscid, so there is no boundary layer or friction drag.</span>'; chart(); }
   function panel() {
+    if (SUP) { supPanel(); return; }
     const r = results(); $('hRe').textContent = fRe(Re);
     if (!solver) return;
     const st = $('status'); const ramp = solver.steps < 600, settling = r && !r.settled;
@@ -282,9 +338,12 @@
     ['Two cylinders', () => { shapes = [{ id: uid++, type: 'cylinder', x: .18, y: .5, s: .1, a: 0 }, { id: uid++, type: 'cylinder', x: .3, y: .5, s: .1, a: 0 }]; Re = 200; mode = 2; }],
     ['City block', () => { shapes = [{ id: uid++, type: 'building', x: .25, y: .775, s: .45, a: 0, ar: 2.5 }, { id: uid++, type: 'building', x: .42, y: .85, s: .3, a: 0, ar: 1.6 }]; Re = 1500; mode = 1; }],
     ['Plate at 90°', () => { shapes = [{ id: uid++, type: 'plate', x: .25, y: .5, s: .2, a: 90 }]; Re = 500; mode = 2; }],
-    ['Rocket nose', () => { shapes = [{ id: uid++, type: 'rocket', x: .35, y: .5, s: .55, a: 0 }]; Re = 2000; mode = 3; }]];
+    ['Rocket nose', () => { shapes = [{ id: uid++, type: 'rocket', x: .35, y: .5, s: .55, a: 0 }]; Re = 2000; mode = 3; }],
+    ['Supersonic wedge', () => { shapes = [{ id: uid++, type: 'wedge', x: .32, y: .5, s: .3, a: 0, ar: 2 }]; mode = 1; }, 2],
+    ['Bow shock', () => { shapes = [{ id: uid++, type: 'cylinder', x: .38, y: .5, s: .16, a: 0 }]; mode = 0; }, 2.5],
+    ['Rocket at Mach 2', () => { shapes = [{ id: uid++, type: 'rocket', x: .4, y: .5, s: .5, a: 0 }]; mode = 3; }, 2]];
   $('try').innerHTML = '<span style="font-size:13px;color:var(--mute);align-self:center">Try:</span>' + EXP.map((e, i) => `<button type="button" data-i="${i}">${e[0]}</button>`).join('');
-  $('try').querySelectorAll('button').forEach(b => b.onclick = () => { push(); strokes = []; sel = null; EXP[b.dataset.i][1](); syncRe(); setTool('select'); $('views').querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.m === mode)); legend(); if (solver) solver.reset(); changed(); editor(); save(); real(); });
+  $('try').querySelectorAll('button').forEach(b => b.onclick = () => { push(); strokes = []; sel = null; const ex = EXP[b.dataset.i]; ex[1](); dirty = true; raster(); setRegime(ex[2] ? 1 : 0, ex[2]); if (SUP && eu) eu.reset(); syncRe(); setTool('select'); $('views').querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.m === mode)); legend(); if (solver) solver.reset(); changed(); editor(); save(); real(); });
 
   /* ---------- save, share, load ---------- */
   function save() { try { const o = { shapes, strokes, Re }; let js = JSON.stringify(o); if (js.length > 2e6) js = JSON.stringify({ shapes: shapes.filter(s => s.type !== 'bitmap'), strokes, Re }); localStorage.setItem('vyadh_flow', js); } catch (e) { } }
