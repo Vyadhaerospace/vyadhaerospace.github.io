@@ -308,6 +308,58 @@
     pill(`Otto ${F(r.eo, 1)}%`, x1 - 4, 22, { a: 'right', c: C.line, bd: C.line }); pill(`Diesel ${F(r.ed, 1)}%`, x1 - 4, 50, { a: 'right', c: C.or, bd: C.or });
   };
 
+  /* ---------- compressible-flow scenes shared helpers ---------- */
+  function polyAt(P, L, d) { let i = 1; while (i < P.length - 1 && L[i] < d) i++; const a = P[i - 1], b = P[i], u = clamp((d - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]), 0, 1); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
+  function cum(P) { const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return L; }
+  function flowDots(key, lines, speedAt, colAt, n) {
+    if (!S[key]) { S[key] = []; for (let i = 0; i < n; i++) S[key].push([i % lines.length, Math.random()]); }
+    const Ls = lines.map(cum);
+    S[key].forEach(q => { const li = q[0] % lines.length, P = lines[li], L = Ls[li], tot = L[L.length - 1]; let d = q[1] * tot; const v = speedAt(li, d);
+      d += v * S.dt; if (d > tot) d -= tot; q[1] = d / tot; const pt = polyAt(P, L, d); g.fillStyle = colAt(li, d); g.globalAlpha = .9; g.fillRect(pt[0] - 1.5, pt[1] - 1, 3 + v * .02, 2); });
+    g.globalAlpha = 1;
+  }
+  SC['oblique-shock-calculator'] = (o, r, t, dt) => {
+    S.dt = dt; const M = clamp(o.M, 1.01, 8), th = clamp(o.th, 0.1, 60) * Math.PI / 180, b = (r.b || 45) * Math.PI / 180, M2 = r.M2 || 1;
+    const y0 = H * .82, xt = W * .3, V1 = 70, V2 = V1 * (M2 / M) * Math.sqrt(r.Tr || 1);
+    g.fillStyle = 'rgba(201,215,229,.16)'; g.beginPath(); g.moveTo(0, y0); g.lineTo(xt, y0); g.lineTo(W, y0 - (W - xt) * Math.tan(th)); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    line([[0, y0], [xt, y0], [W, y0 - (W - xt) * Math.tan(th)]], '#C9D7E5', 3);
+    const lines = []; for (let k = 1; k <= 7; k++) { const h = k * (y0 - 18) / 7.5, xs = xt + h / Math.tan(b), ys = y0 - h; lines.push([[-10, ys], [xs, ys], [xs + 900 * Math.cos(th), ys - 900 * Math.sin(th)]]); }
+    lines.forEach(P => line(P, 'rgba(165,212,255,.12)', 1));
+    flowDots('ob', lines, (li, d) => d < lines[li][1][0] + 10 ? V1 : V2, (li, d) => d < lines[li][1][0] + 10 ? machCol(M) : machCol(M2), 170);
+    const L = (y0 - 6) / Math.sin(b); g.shadowColor = 'rgba(255,197,110,.7)'; g.shadowBlur = 12; line([[xt, y0], [xt + L * Math.cos(b), y0 - L * Math.sin(b)]], C.gold, 2.6); g.shadowBlur = 0;
+    g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1; g.beginPath(); g.arc(xt, y0, 46, -b, 0); g.stroke(); g.beginPath(); g.arc(xt, y0, 70, -th, 0); g.stroke();
+    txt('β', xt + 50 * Math.cos(b / 2) + 4, y0 - 50 * Math.sin(b / 2) + 4, { c: C.gold, s: 14, w: 600 }); txt('θ', xt + 76, y0 - 4, { c: '#fff', s: 13, w: 600 });
+    pill(`M₁ = ${F(M, 2)}`, 12, 22, { c: '#fff' }); pill(`β = ${F(r.b, 2)}°`, W / 2, 22, { a: 'center', c: C.gold, bd: C.gold }); pill(`M₂ = ${F(M2, 3)}`, W - 12, 22, { a: 'right', c: '#fff' });
+    pill(`p₂/p₁ ${F(r.pr, 3)}   p₀₂/p₀₁ ${F(r.p0, 3)}`, W - 12, H - 12, { a: 'right', c: C.mute });
+  };
+  SC['normal-shock-calculator'] = (o, r, t, dt) => {
+    S.dt = dt; const M = clamp(o.M, 1, 8), M2 = r.M2 || 1, xs = W * .5, yt = H * .2, yb = H * .8, V1 = 90, V2 = V1 / (r.rr || 1);
+    line([[0, yt], [W, yt]], '#C9D7E5', 3); line([[0, yb], [W, yb]], '#C9D7E5', 3);
+    const lines = []; for (let k = 0; k < 9; k++) { const y = yt + (yb - yt) * (k + .5) / 9; lines.push([[-10, y], [xs, y], [W + 10, y]]); }
+    flowDots('ns', lines, (li, d) => d < xs + 10 ? V1 : V2, (li, d) => d < xs + 10 ? machCol(M) : machCol(M2), Math.round(110 * Math.min(3, (1 + (r.rr || 1)) / 2)));
+    const j = RM ? 0 : Math.sin(t * 9) * 1.2; g.shadowColor = 'rgba(255,197,110,.75)'; g.shadowBlur = 14; line([[xs + j, yt + 2], [xs + j, yb - 2]], C.gold, 3); g.shadowBlur = 0;
+    pill(`M₁ = ${F(M, 2)}`, xs - 14, yt - 16, { a: 'right', c: '#fff' }); pill(`M₂ = ${F(M2, 3)}`, xs + 14, yt - 16, { c: '#fff' });
+    pill(`p₂/p₁ ${F(r.pr, 3)}`, xs - 14, yb + 18, { a: 'right', c: C.mute }); pill(`p₀₂/p₀₁ ${F(r.p0, 3)}`, xs + 14, yb + 18, { c: C.gold, bd: C.gold });
+  };
+  SC['prandtl-meyer-calculator'] = (o, r, t, dt) => {
+    S.dt = dt; const M = clamp(o.M, 1.0001, 8), th = clamp(o.th, 0, 60) * Math.PI / 180, M2 = r.M2 || M, mu1 = (r.mu1 || 30) * Math.PI / 180, mu2 = (r.mu2 || 25) * Math.PI / 180;
+    const y0 = H * .58, xc = W * .34, V1 = 60, V2 = V1 * (M2 / M) * Math.sqrt(r.Tr || 1);
+    const AR = m => { const gm = clamp(o.g, 1.01, 2); return (1 / m) * Math.pow((2 / (gm + 1)) * (1 + (gm - 1) / 2 * m * m), (gm + 1) / (2 * (gm - 1))); }, grow = AR(M2) / AR(M);
+    const wall = [[0, y0], [xc, y0], [xc + 600 * Math.cos(th), y0 + 600 * Math.sin(th)]];
+    g.fillStyle = 'rgba(201,215,229,.16)'; g.beginPath(); wall.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.lineTo(W, H); g.lineTo(0, H); g.fill(); line(wall, '#C9D7E5', 3);
+    const a1 = mu1, a2 = mu2 - th, NF = 9;
+    for (let k = 0; k <= NF; k++) { const a = a1 + (a2 - a1) * k / NF; g.globalAlpha = k === 0 || k === NF ? .8 : .35; line([[xc, y0], [xc + 400 * Math.cos(a), y0 - 400 * Math.sin(a)]], C.grn, k === 0 || k === NF ? 1.8 : 1); }
+    g.globalAlpha = 1;
+    const lines = []; for (let k = 1; k <= 6; k++) { const h = k * (y0 - 14) / 6.4, rin = h / Math.sin(mu1), rout = h * grow / Math.sin(mu2), P = [[-10, y0 - h]];
+      for (let q = 0; q <= 12; q++) { const u = q / 12, a = a1 + (a2 - a1) * u, rr_ = rin + (rout - rin) * u; P.push([xc + rr_ * Math.cos(a), y0 - rr_ * Math.sin(a)]); }
+      const e = P[P.length - 1]; P.push([e[0] + 700 * Math.cos(th), e[1] + 700 * Math.sin(th)]); lines.push(P); }
+    lines.forEach(P => line(P, 'rgba(165,212,255,.12)', 1));
+    const Ls = lines.map(cum), split = lines.map((P, i) => [Ls[i][1], Ls[i][Ls[i].length - 2]]);
+    flowDots('pm', lines, (li, d) => { const s = split[li]; return d < s[0] ? V1 : d > s[1] ? V2 : V1 + (V2 - V1) * (d - s[0]) / (s[1] - s[0]); }, (li, d) => { const s = split[li]; const m = d < s[0] ? M : d > s[1] ? M2 : M + (M2 - M) * (d - s[0]) / (s[1] - s[0]); return machCol(m); }, 150);
+    pill(`M₁ = ${F(M, 2)}`, 12, 22, { c: '#fff' }); pill(`θ = ${F(o.th, 1)}°`, xc, H - 14, { a: 'center', c: '#fff' }); pill(`M₂ = ${F(M2, 3)}`, W - 12, 22, { a: 'right', c: C.grn, bd: C.grn });
+    pill(`p₂/p₁ ${F(r.pr, 3)}`, W - 12, H - 14, { a: 'right', c: C.mute });
+  };
+
   function frame(ts) {
     if (!vis || document.hidden) { run = false; return; }
     const now = ts / 1000, dt = Math.min(.05, now - (last || now)); last = now;
