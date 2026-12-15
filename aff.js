@@ -1,2 +1,2 @@
-/* Shop link settings. Put the Amazon Associates tracking ID (e.g. vyadh-21) in amazon to earn commission on purchases. */
+/* Shop link settings. The Amazon Associates tracking ID comes from ads.json at build time. */
 window.VYADH_AFF = { amazon: '' };

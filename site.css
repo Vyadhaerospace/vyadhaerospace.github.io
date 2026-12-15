@@ -181,3 +181,20 @@ header.top.hasm.open nav a.nl{display:block}
 .related a.more{background:var(--navy);border-color:var(--navy);color:#fff}.related a.more span{color:#9FB6CC}
 @media (max-width:900px){.related>div{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.vs.open,.vs .bx{animation:none}header.top .ddm{transition:none}}
+
+/* lab record dialog */
+dialog.lrd .mh h2{margin:0}
+dialog.lrd .lrs{margin-top:8px;font-size:15px;line-height:1.5;color:rgba(255,255,255,.78)}
+dialog.lrd .lrf{display:grid;gap:12px;margin-bottom:18px}
+dialog.lrd label{display:grid;gap:5px;font-size:13px;color:var(--mute)}
+dialog.lrd input{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line2);border-radius:2px;color:var(--ink);background:#fff;min-width:0;width:100%}
+dialog.lrd input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+dialog.lrd .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+dialog.lrd .btn{width:100%;margin-top:8px}
+dialog.lrd .lrerr{color:var(--bad);font-size:14px;margin-top:10px}
+dialog.lrd .lrerr:empty{display:none}
+@media (max-width:480px){dialog.lrd .two{grid-template-columns:1fr}dialog.modal .mh{padding:22px 20px}dialog.modal .mb{padding:20px}}
+dialog.lrd{max-height:94vh;overflow:auto}
+.lrp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;padding:14px 16px;background:#EEF5FC;border-left:3px solid var(--accent);border-radius:3px}
+.lrp p{flex:1 1 240px;font-size:14px;color:var(--mute);margin:0;line-height:1.5}
+.lrp b{color:var(--ink);font-weight:600}
