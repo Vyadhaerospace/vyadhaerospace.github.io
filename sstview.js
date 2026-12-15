@@ -88,9 +88,9 @@ function resize() {
   if (!W || !H) return;
   renderer.setSize(W, H, false);
   camera.aspect = W / H;
-  const wide = W > 900;
-  if (wide) camera.setViewOffset(W, H, -W * 0.17, H * 0.02, W, H); else camera.clearViewOffset();
-  camera.fov = wide ? 30 : (W / H < 0.9 ? 48 : 38);
+  const wide = W > 900, asp = W / H;
+  if (wide) camera.setViewOffset(W, H, -W * (asp > 1.8 ? 0.23 : 0.18), H * 0.02, W, H); else camera.clearViewOffset();
+  camera.fov = wide ? (asp > 1.8 ? 35 : 30) : (asp < 0.9 ? 48 : 38);
   camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(canvas); resize();
