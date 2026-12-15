@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "jobs": [
     {
       "id": "bel-gad-te-2026-12",
@@ -8,7 +8,12 @@
       "cat": "psu",
       "posts": 155,
       "who": "B.E./B.Tech in the notified disciplines (engineers), plus Trainee Officer posts for Finance, HR and others. No experience needed.",
-      "branches": ["Mechanical", "Electronics", "Electrical", "Computer Science"],
+      "branches": [
+        "Mechanical",
+        "Electronics",
+        "Electrical",
+        "Computer Science"
+      ],
       "location": "Ghaziabad, Uttar Pradesh",
       "opens": "2026-12-10",
       "closes": "2026-12-20",
@@ -26,7 +31,9 @@
       "cat": "psu",
       "posts": 33,
       "who": "Engineering qualification as notified; upper age limit 28 years (UR).",
-      "branches": ["See notice"],
+      "branches": [
+        "See notice"
+      ],
       "location": "Various BEL units",
       "opens": "2026-12-09",
       "closes": "2026-12-29",
@@ -44,7 +51,10 @@
       "cat": "internship",
       "posts": 4,
       "who": "Engineering degree or diploma holders registered on the NATS 2.0 portal; maximum age 26.",
-      "branches": ["Engineering", "Diploma"],
+      "branches": [
+        "Engineering",
+        "Diploma"
+      ],
       "location": "Lucknow, Uttar Pradesh",
       "opens": "2026-12-01",
       "closes": "2026-12-15",
@@ -54,7 +64,7 @@
       "apply": "https://forms.gle/2W3J98brPyqYL8oW9",
       "notice": "https://hal-india.co.in/career",
       "added": "2026-12-13",
-      "verified": "2026-12-14"
+      "verified": "2026-12-15"
     },
     {
       "id": "drdo-cabs-jrf-2027-01",
@@ -63,7 +73,13 @@
       "cat": "research",
       "posts": 18,
       "who": "B.E./B.Tech with valid GATE score, or M.E./M.Tech; age up to 28. Aeronautical 1, Mechanical 1, CSE 6, ECE 6, Electrical 4.",
-      "branches": ["Aeronautical", "Mechanical", "Electronics", "Electrical", "Computer Science"],
+      "branches": [
+        "Aeronautical",
+        "Mechanical",
+        "Electronics",
+        "Electrical",
+        "Computer Science"
+      ],
       "location": "Bengaluru, Karnataka",
       "opens": "2026-11-27",
       "closes": "2027-01-24",
@@ -81,7 +97,12 @@
       "cat": "defence",
       "posts": 284,
       "who": "Graduates can apply; engineering graduates can join the Ground Duty (Technical) branch. See the notice for branches, marks and age limits.",
-      "branches": ["Aeronautical", "Mechanical", "Electronics", "Engineering"],
+      "branches": [
+        "Aeronautical",
+        "Mechanical",
+        "Electronics",
+        "Engineering"
+      ],
       "location": "All India",
       "opens": "2026-11-12",
       "closes": "2026-12-18",
@@ -90,7 +111,7 @@
       "freshers": true,
       "apply": "https://afcat.edcil.co.in/",
       "added": "2026-12-14",
-      "verified": "2026-12-14"
+      "verified": "2026-12-15"
     },
     {
       "id": "icg-ac-2028",
@@ -99,7 +120,12 @@
       "cat": "defence",
       "posts": 170,
       "who": "Engineering graduates for the Technical branch (see notice for branches and age limits).",
-      "branches": ["Mechanical", "Electrical", "Electronics", "Engineering"],
+      "branches": [
+        "Mechanical",
+        "Electrical",
+        "Electronics",
+        "Engineering"
+      ],
       "location": "All India",
       "opens": "2026-12-14",
       "closes": "2026-12-27",
@@ -108,7 +134,7 @@
       "freshers": true,
       "apply": "https://joinindiancoastguard.cdac.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-13"
+      "verified": "2026-12-15"
     },
     {
       "id": "iitkgp-ae-jrf-blr-2026",
@@ -117,7 +143,11 @@
       "cat": "research",
       "posts": 1,
       "who": "Engineering graduate or postgraduate with GATE, NET or a similar national test; age up to 28. Experience in combustion, fluid mechanics or thermal sciences preferred.",
-      "branches": ["Aerospace", "Mechanical", "Engineering"],
+      "branches": [
+        "Aerospace",
+        "Mechanical",
+        "Engineering"
+      ],
       "location": "Kharagpur, West Bengal",
       "opens": "",
       "closes": "2026-12-22",
@@ -136,7 +166,10 @@
       "cat": "internship",
       "posts": 0,
       "who": "Final-year UG and PG students of physical sciences and technology; individuals aged 17 or more.",
-      "branches": ["All engineering", "Physics"],
+      "branches": [
+        "All engineering",
+        "Physics"
+      ],
       "location": "Online",
       "opens": "2027-01-16",
       "closes": "2027-02-14",
@@ -148,13 +181,112 @@
       "verified": "2026-12-13"
     },
     {
+      "id": "drdo-arde-appr-2027",
+      "org": "DRDO Armament Research and Development Establishment (ARDE), Pune",
+      "title": "Graduate and Diploma Apprentices (incl. Mechanical)",
+      "cat": "internship",
+      "posts": 38,
+      "who": "B.E./B.Tech or engineering diploma passed in the last five years in regular mode; apply only through the NATS portal.",
+      "branches": [
+        "Mechanical",
+        "Electronics",
+        "Computer Science",
+        "Electrical",
+        "Instrumentation",
+        "Metallurgy"
+      ],
+      "location": "Pune, Maharashtra",
+      "opens": "2026-12-09",
+      "closes": "2027-01-01",
+      "event": "One-year apprenticeship. On NATS, search for ARDE (code WMHPUC000042). Advt. ARDE/HRD/NATS/2027/01",
+      "pay": "₹15,000 (graduate) / ₹14,000 (diploma) per month",
+      "freshers": true,
+      "apply": "https://nats.education.gov.in/",
+      "notice": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/arde-pune-invites-online-applications-eligible-graduate-diploma-holders",
+      "added": "2026-12-15",
+      "verified": "2026-12-15"
+    },
+    {
+      "id": "drdo-chess-appr-2026-12",
+      "org": "DRDO Centre for High Energy Systems and Sciences (CHESS), Hyderabad",
+      "title": "Graduate and Diploma (Technician) Apprentices (incl. Mechanical)",
+      "cat": "internship",
+      "posts": 25,
+      "who": "B.E./B.Tech or engineering diploma passed 2022 to 2026 as a regular student, registered on NATS 2.0; postgraduates not eligible.",
+      "branches": [
+        "Mechanical",
+        "Electronics",
+        "Electrical",
+        "Computer Science"
+      ],
+      "location": "Hyderabad, Telangana",
+      "opens": "2026-12-10",
+      "closes": "2026-12-31",
+      "event": "Offline application by Speed Post; must reach CHESS by 31 Dec 2026. Selection on marks.",
+      "pay": "₹12,300 (graduate) / ₹10,900 (diploma) per month",
+      "freshers": true,
+      "apply": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/chess-hyderabad-invite-applications-engagement-diploma-and-graduate-engineers",
+      "notice": "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/advtCHESS10122026.pdf",
+      "added": "2026-12-15",
+      "verified": "2026-12-15"
+    },
+    {
+      "id": "iitk-me-pe-vibro-2026-12",
+      "org": "IIT Kanpur, Department of Mechanical Engineering",
+      "title": "Project Engineer (Engine Vibration and Vibro-Acoustics)",
+      "cat": "research",
+      "posts": 1,
+      "who": "M.Tech in Mechanical or Aerospace Engineering with work or research in vibration, acoustics or NVH.",
+      "branches": [
+        "Mechanical",
+        "Aerospace"
+      ],
+      "location": "Kanpur, Uttar Pradesh",
+      "opens": "2026-12-04",
+      "closes": "2026-12-30",
+      "event": "Apply by email as given in the advert; online interview for shortlisted candidates. Adv. P.Rect./R&D/2026/233",
+      "pay": "₹31,600–78,400 pay scale",
+      "freshers": true,
+      "apply": "https://www.iitk.ac.in/dord/project/me-pe-v-04-12-26.html",
+      "added": "2026-12-15",
+      "verified": "2026-12-15"
+    },
+    {
+      "id": "iitk-me-pe-robotics-2026-12",
+      "org": "IIT Kanpur, Department of Mechanical Engineering",
+      "title": "Project Engineer (Robotics): ground robots with deployable drones",
+      "cat": "research",
+      "posts": 2,
+      "who": "M.Tech/M.S. in Robotics, Mechanical, Electrical or Computer Science; ROS2 and drone or mobile-robot experience preferred.",
+      "branches": [
+        "Mechanical",
+        "Robotics",
+        "Electrical",
+        "Computer Science"
+      ],
+      "location": "Kanpur, Uttar Pradesh",
+      "opens": "2026-12-04",
+      "closes": "2026-12-30",
+      "event": "Apply by email as given in the advert; online interview for shortlisted candidates. Adv. P.Rect./R&D/2026/233",
+      "pay": "₹31,600–78,400 pay scale",
+      "freshers": false,
+      "apply": "https://www.iitk.ac.in/dord/project/me-pe-r-04-12-26.html",
+      "added": "2026-12-15",
+      "verified": "2026-12-15"
+    },
+    {
       "id": "skyroot-get",
       "org": "Skyroot Aerospace, Hyderabad",
       "title": "Kalpana Fellowship and open applications for freshers (rolling)",
       "cat": "startup",
       "posts": 0,
       "who": "Final-year students and B.Tech/M.Tech graduates within 2 years of finishing; Indian nationals. Other roles need experience.",
-      "branches": ["Aerospace", "Mechanical", "Electronics", "Computer Science"],
+      "branches": [
+        "Aerospace",
+        "Mechanical",
+        "Electronics",
+        "Computer Science"
+      ],
       "location": "Hyderabad, Telangana",
       "opens": "",
       "closes": "",
@@ -167,22 +299,90 @@
     }
   ],
   "watch": [
-    { "org": "ISRO careers (all centres)", "url": "https://www.isro.gov.in/Careers.html", "note": "Scientist/Engineer SC, technical posts, apprentices" },
-    { "org": "HAL careers", "url": "https://hal-india.co.in/career", "note": "Management and design trainees, apprentices in every division" },
-    { "org": "DRDO careers", "url": "https://www.drdo.gov.in/drdo/careers", "note": "JRF, RA, paid internships and apprentices in each lab" },
-    { "org": "CSIR-NAL", "url": "https://www.nal.res.in/", "note": "Project associates (walk-in) and apprentices" },
-    { "org": "Aeronautical Development Agency (ADA)", "url": "https://www.ada.gov.in/", "note": "Project scientists and engineers for LCA and AMCA" },
-    { "org": "BEL", "url": "https://bel-india.in/", "note": "Trainee and project engineers" },
-    { "org": "Bharat Dynamics (BDL)", "url": "https://bdl-india.in/", "note": "Missile systems: management trainees, apprentices" },
-    { "org": "IIST Thiruvananthapuram", "url": "https://www.iist.ac.in/", "note": "Project positions and research fellowships" },
-    { "org": "IN-SPACe", "url": "https://www.inspace.gov.in/", "note": "Space sector programmes and internships" },
-    { "org": "NATS apprenticeship portal", "url": "https://nats.education.gov.in/", "note": "Register here first: most PSU apprenticeships require it" },
-    { "org": "Skyroot Aerospace", "url": "https://skyroot.in/careers", "note": "Launch vehicles, Hyderabad" },
-    { "org": "Agnikul Cosmos", "url": "https://agnikul.in/", "note": "Launch vehicles and 3D-printed engines, Chennai" },
-    { "org": "Pixxel", "url": "https://www.pixxel.space/", "note": "Hyperspectral satellites, Bengaluru" },
-    { "org": "Digantara", "url": "https://www.digantara.co.in/", "note": "Space surveillance, Bengaluru" },
-    { "org": "Dhruva Space", "url": "https://www.dhruvaspace.com/", "note": "Satellite platforms, Hyderabad" },
-    { "org": "Bellatrix Aerospace", "url": "https://www.bellatrix.aero/", "note": "In-space propulsion, Bengaluru" },
-    { "org": "Employment News", "url": "https://employmentnews.gov.in/", "note": "Weekly official government job notices" }
+    {
+      "org": "ISRO careers (all centres)",
+      "url": "https://www.isro.gov.in/Careers.html",
+      "note": "Scientist/Engineer SC, technical posts, apprentices"
+    },
+    {
+      "org": "HAL careers",
+      "url": "https://hal-india.co.in/career",
+      "note": "Management and design trainees, apprentices in every division"
+    },
+    {
+      "org": "DRDO careers",
+      "url": "https://www.drdo.gov.in/drdo/careers",
+      "note": "JRF, RA, paid internships and apprentices in each lab"
+    },
+    {
+      "org": "CSIR-NAL",
+      "url": "https://www.nal.res.in/",
+      "note": "Project associates (walk-in) and apprentices"
+    },
+    {
+      "org": "Aeronautical Development Agency (ADA)",
+      "url": "https://www.ada.gov.in/",
+      "note": "Project scientists and engineers for LCA and AMCA"
+    },
+    {
+      "org": "BEL",
+      "url": "https://bel-india.in/",
+      "note": "Trainee and project engineers"
+    },
+    {
+      "org": "Bharat Dynamics (BDL)",
+      "url": "https://bdl-india.in/",
+      "note": "Missile systems: management trainees, apprentices"
+    },
+    {
+      "org": "IIST Thiruvananthapuram",
+      "url": "https://www.iist.ac.in/",
+      "note": "Project positions and research fellowships"
+    },
+    {
+      "org": "IN-SPACe",
+      "url": "https://www.inspace.gov.in/",
+      "note": "Space sector programmes and internships"
+    },
+    {
+      "org": "NATS apprenticeship portal",
+      "url": "https://nats.education.gov.in/",
+      "note": "Register here first: most PSU apprenticeships require it"
+    },
+    {
+      "org": "Skyroot Aerospace",
+      "url": "https://skyroot.in/careers",
+      "note": "Launch vehicles, Hyderabad"
+    },
+    {
+      "org": "Agnikul Cosmos",
+      "url": "https://agnikul.in/",
+      "note": "Launch vehicles and 3D-printed engines, Chennai"
+    },
+    {
+      "org": "Pixxel",
+      "url": "https://www.pixxel.space/",
+      "note": "Hyperspectral satellites, Bengaluru"
+    },
+    {
+      "org": "Digantara",
+      "url": "https://www.digantara.co.in/",
+      "note": "Space surveillance, Bengaluru"
+    },
+    {
+      "org": "Dhruva Space",
+      "url": "https://www.dhruvaspace.com/",
+      "note": "Satellite platforms, Hyderabad"
+    },
+    {
+      "org": "Bellatrix Aerospace",
+      "url": "https://www.bellatrix.aero/",
+      "note": "In-space propulsion, Bengaluru"
+    },
+    {
+      "org": "Employment News",
+      "url": "https://employmentnews.gov.in/",
+      "note": "Weekly official government job notices"
+    }
   ]
 }
