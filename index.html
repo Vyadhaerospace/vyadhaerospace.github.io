@@ -445,19 +445,24 @@ dialog.player::backdrop{background:rgba(4,10,20,.86);backdrop-filter:blur(6px)}
 @media (prefers-reduced-motion:reduce){.hero::before{animation:none}.btn-primary::after{display:none}}
 .newpill{display:inline-flex;width:fit-content;max-width:100%;align-self:flex-start;align-items:center;gap:10px;margin-bottom:22px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid rgba(165,212,255,.28);background:rgba(165,212,255,.08);color:#D6E6F5;font-size:14px;text-decoration:none;opacity:0;animation:pillIn .8s .9s cubic-bezier(.2,.7,.1,1) forwards;transition:background .3s,border-color .3s}.newpill:hover{background:rgba(165,212,255,.16);border-color:rgba(125,227,195,.6)}.newpill span{background:linear-gradient(90deg,#A5D4FF,#7DE3C3);color:#071426;font-weight:600;font-size:12px;padding:3px 10px;border-radius:999px}@keyframes pillIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.newpill{animation:none;opacity:1}}
 .mission{padding-bottom:40px}
-.mrace{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,4fr) auto;gap:28px;align-items:center;padding:26px 30px;border-radius:18px;border:1px solid rgba(160,205,255,.16);background:linear-gradient(100deg,rgba(125,227,195,.07),rgba(255,255,255,.02));color:#E8F0F8;text-decoration:none;transition:border-color .3s,background .3s,transform .5s var(--ease)}
+.mrace{display:block;padding:24px 28px 20px;border-radius:18px;border:1px solid rgba(160,205,255,.16);background:linear-gradient(100deg,rgba(125,227,195,.06),rgba(255,255,255,.02));color:#E8F0F8;text-decoration:none;transition:border-color .3s}
 .mrace:hover{border-color:rgba(125,227,195,.5)}
-.mr-route b{display:block;font-size:20px;font-weight:500}.mr-route span{font-size:14px;color:#9FB3C8}
-.mr-lane{display:grid;grid-template-columns:1fr auto;gap:8px 14px;font-size:14px;color:#C9DAEB}
-.mr-lane .bar{grid-column:1/-1;grid-row:2;height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
-.mr-lane .bar i{display:block;height:100%;width:0;border-radius:6px;background:#8EA3B9;transition:width 2.4s cubic-bezier(.3,.6,.2,1) .4s}
+.mr-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:12px}
+.mr-head b{font-size:17px;font-weight:500}.mr-head span{font-size:13.5px;color:#9FB3C8}
+.mr-row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,6fr) minmax(0,1.6fr);gap:26px;align-items:center;padding:14px 0;border-top:1px solid rgba(160,205,255,.1)}
+.mr-route b{display:block;font-size:17px;font-weight:500}.mr-route b span{color:#9FB3C8;font-weight:400}.mr-route>span{font-size:13.5px;color:#9FB3C8}
+.mr-bars{display:grid;gap:7px}
+.mr-lane{display:grid;grid-template-columns:52px 1fr 92px;gap:12px;align-items:center;font-size:13.5px;color:#C9DAEB}
+.mr-lane .bar{height:5px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+.mr-lane .bar i{display:block;height:100%;width:0;border-radius:5px;background:#8EA3B9;transition:width 2.4s cubic-bezier(.3,.6,.2,1) .4s}
 .mr-lane.v .bar i{background:linear-gradient(90deg,#3FC59E,#7DE3C3);transition-duration:1.4s}
 .mrace.in .bar i{width:var(--w)}
-.mr-lane b{font-weight:500;color:#fff;font-variant-numeric:tabular-nums}.mr-lane.v b,.mr-lane.v span{color:#7DE3C3}
-.mlinks{display:flex;gap:26px;margin-top:22px;font-size:15px}.mlinks a{color:#BFE3FF}
-.mr-go{display:flex;align-items:center;gap:8px;font-size:15px;color:#fff;white-space:nowrap}.mr-go svg{width:18px;height:18px;transition:transform .3s var(--ease)}
+.mr-row:nth-child(3) .bar i{transition-delay:.55s}.mr-row:nth-child(4) .bar i{transition-delay:.7s}.mr-row:nth-child(5) .bar i{transition-delay:.85s}
+.mr-lane b{font-weight:500;color:#fff;font-variant-numeric:tabular-nums;text-align:right}.mr-lane.v b,.mr-lane.v span{color:#7DE3C3}
+.mr-save{text-align:right}.mr-save b{display:block;font-size:18px;font-weight:600;color:#7DE3C3;font-variant-numeric:tabular-nums}.mr-save span{font-size:12.5px;color:#9FB3C8}
+.mr-go{display:flex;align-items:center;gap:8px;font-size:15px;color:#fff;padding-top:14px;border-top:1px solid rgba(160,205,255,.1)}.mr-go svg{width:18px;height:18px;transition:transform .3s var(--ease)}
 .mrace:hover .mr-go svg{transform:translateX(4px)}
-@media (max-width:900px){.mrace{grid-template-columns:1fr;gap:18px;padding:22px}.mr-go{margin-top:4px}}
+@media (max-width:900px){.mrace{padding:18px 18px 16px}.mr-row{grid-template-columns:1fr auto;gap:10px 14px}.mr-bars{grid-column:1/-1;grid-row:2}.mr-save{grid-row:1;grid-column:2}.mr-lane{grid-template-columns:46px 1fr 84px}}
 </style>
 <style>@view-transition{navigation:auto}::view-transition-old(root){animation:vt-out .28s ease-in both}::view-transition-new(root){animation:vt-in .42s cubic-bezier(.2,.7,.1,1) both}@keyframes vt-out{to{opacity:0;transform:translateY(-8px)}}@keyframes vt-in{from{opacity:0;transform:translateY(10px)}}@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}</style>
 </head>
@@ -519,11 +524,10 @@ dialog.player::backdrop{background:rgba(4,10,20,.86);backdrop-filter:blur(6px)}
       <div class="rv"><p class="kicker">Our mission</p><h2 class="display">Faster than sound, built for India's routes.</h2></div>
       <p class="lede rv d1">VSA-1 is our concept airliner for India's long sea routes. What we learn designing it goes straight into the free labs and tools on this site.</p>
     </div>
-    <a class="mrace rv d1" href="supersonic.html">
-      <div class="mr-route"><b>Chennai to Perth</b><span>6,284 km, almost all over the sea</span></div>
-      <div class="mr-lane"><span>Today's airliner</span><div class="bar"><i style="--w:100%"></i></div><b>7 h 28 min</b></div>
-      <div class="mr-lane v"><span>VSA-1 concept</span><div class="bar"><i style="--w:55.8%"></i></div><b>4 h 10 min</b></div>
-      <div class="mr-go">Race it on other routes<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    <a class="mrace rv d1" href="supersonic.html#routes">
+      <div class="mr-head"><b>Flight time today and on VSA-1</b><span>4 of 44 routes from 7 Indian cities</span></div>
+      <div class="mr-row"><div class="mr-route"><b>Mumbai <span aria-hidden="true">to</span> Johannesburg</b><span>6,964 km</span></div><div class="mr-bars"><div class="mr-lane"><span>Today</span><div class="bar"><i style="--w:100.0%"></i></div><b>8 h 13 min</b></div><div class="mr-lane v"><span>VSA-1</span><div class="bar"><i style="--w:61.9%"></i></div><b>5 h 05 min</b></div></div><div class="mr-save"><b>3 h 08 min</b><span>sooner</span></div></div><div class="mr-row"><div class="mr-route"><b>Chennai <span aria-hidden="true">to</span> Perth</b><span>6,284 km</span></div><div class="mr-bars"><div class="mr-lane"><span>Today</span><div class="bar"><i style="--w:90.8%"></i></div><b>7 h 28 min</b></div><div class="mr-lane v"><span>VSA-1</span><div class="bar"><i style="--w:50.8%"></i></div><b>4 h 10 min</b></div></div><div class="mr-save"><b>3 h 17 min</b><span>sooner</span></div></div><div class="mr-row"><div class="mr-route"><b>Kochi <span aria-hidden="true">to</span> Mauritius</b><span>3,969 km</span></div><div class="mr-bars"><div class="mr-lane"><span>Today</span><div class="bar"><i style="--w:59.6%"></i></div><b>4 h 54 min</b></div><div class="mr-lane v"><span>VSA-1</span><div class="bar"><i style="--w:35.2%"></i></div><b>2 h 54 min</b></div></div><div class="mr-save"><b>2 h 00 min</b><span>sooner</span></div></div><div class="mr-row"><div class="mr-route"><b>Ahmedabad <span aria-hidden="true">to</span> Nairobi</b><span>4,721 km</span></div><div class="mr-bars"><div class="mr-lane"><span>Today</span><div class="bar"><i style="--w:69.8%"></i></div><b>5 h 44 min</b></div><div class="mr-lane v"><span>VSA-1</span><div class="bar"><i style="--w:51.9%"></i></div><b>4 h 16 min</b></div></div><div class="mr-save"><b>1 h 28 min</b><span>sooner</span></div></div>
+      <div class="mr-go">Race all 44 routes<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
     </a>
     <p class="mlinks rv d2"><a href="support.html">Back the mission</a><a href="news.html">Read the Vyadh Daily</a></p>
   </div>
@@ -933,7 +937,7 @@ let vr;addEventListener('resize',()=>{clearTimeout(vr);vr=setTimeout(()=>setMode
 setMode('aero');
 })();
 </script>
-<script>(function(){var n=navigator,save=n.connection&&n.connection.saveData;if(save)return;var go=function(){var s=document.createElement("script");s.type="module";s.src="hero3d.js?v=2185f351";document.body.appendChild(s)};var start=function(){(window.requestIdleCallback||function(f){setTimeout(f,400)})(go,{timeout:1200})};if(document.readyState==="complete")start();else addEventListener("load",start)})();</script>
+<script>(function(){var n=navigator,save=n.connection&&n.connection.saveData;if(save)return;var go=function(){var s=document.createElement("script");s.type="module";s.src="hero3d.js?v=32d438bc";document.body.appendChild(s)};var start=function(){(window.requestIdleCallback||function(f){setTimeout(f,400)})(go,{timeout:1200})};if(document.readyState==="complete")start();else addEventListener("load",start)})();</script>
 <script src="fx.js?v=6ecdfa2e" defer></script>
 </body>
 </html>
