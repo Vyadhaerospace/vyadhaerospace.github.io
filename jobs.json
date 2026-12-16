@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "jobs": [
     {
       "id": "bel-gad-te-2026-12",
@@ -22,7 +22,7 @@
       "freshers": true,
       "apply": "https://bel-india.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-13"
+      "verified": "2026-12-16"
     },
     {
       "id": "bel-sae-2026-12",
@@ -111,7 +111,7 @@
       "freshers": true,
       "apply": "https://afcat.edcil.co.in/",
       "added": "2026-12-14",
-      "verified": "2026-12-15"
+      "verified": "2026-12-16"
     },
     {
       "id": "icg-ac-2028",
@@ -134,7 +134,7 @@
       "freshers": true,
       "apply": "https://joinindiancoastguard.cdac.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-15"
+      "verified": "2026-12-16"
     },
     {
       "id": "iitkgp-ae-jrf-blr-2026",
@@ -296,6 +296,52 @@
       "apply": "https://skyroot.in/careers",
       "added": "2026-12-13",
       "verified": "2026-12-14"
+    },
+    {
+      "id": "iitm-ae-pe-config-255-2026",
+      "org": "IIT Madras, Department of Aerospace Engineering",
+      "title": "Project Engineer (aerial vehicle configuration design)",
+      "cat": "research",
+      "posts": 1,
+      "who": "B.E./B.Tech, M.E./M.Tech/M.S. or Ph.D. in Aerospace or Mechanical Engineering, with experience in aerial vehicle configuration design and modelling. MATLAB or Python needed.",
+      "branches": [
+        "Aerospace",
+        "Aeronautical",
+        "Mechanical"
+      ],
+      "location": "Chennai, Tamil Nadu",
+      "opens": "2026-12-15",
+      "closes": "2026-12-29",
+      "event": "Apply online only. 2-year contract, can be extended by 1 year. Advt. ICSR/PR/Advt.255/2026",
+      "pay": "Rs 35,000 to 75,000 per month",
+      "freshers": false,
+      "apply": "https://icandsr.iitm.ac.in/careers/current_openings.php",
+      "notice": "https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1NDEucGRm",
+      "added": "2026-12-16",
+      "verified": "2026-12-16"
+    },
+    {
+      "id": "midhani-srd-2026-12",
+      "org": "Mishra Dhatu Nigam Limited (MIDHANI), Hyderabad",
+      "title": "Assistant, Deputy, Manager and Senior Manager (Production/Maintenance): special drive",
+      "cat": "psu",
+      "posts": 5,
+      "who": "Only for SC, ST and OBC candidates. B.E./B.Tech in Mechanical, Production, Metallurgy or Material Science with 2 to 10 years of process-industry experience, depending on the post.",
+      "branches": [
+        "Mechanical",
+        "Production",
+        "Metallurgy"
+      ],
+      "location": "Hyderabad, Telangana",
+      "opens": "2026-12-09",
+      "closes": "2027-01-08",
+      "event": "Offline only: application must reach MIDHANI, Hyderabad by post or courier by 8 Jan 2027. Advt. MDN/HR/E/NE/2/26",
+      "pay": "Rs 40,000 to 2,00,000 basic pay (IDA pay scale), depending on the post",
+      "freshers": false,
+      "apply": "https://midhani-india.in/",
+      "notice": "https://midhani-india.in/WordPress-content/uploads/2018/11/Detailed-Advertisement_SRD_Final_English.pdf",
+      "added": "2026-12-16",
+      "verified": "2026-12-16"
     }
   ],
   "watch": [
