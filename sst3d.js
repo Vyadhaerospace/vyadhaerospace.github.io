@@ -2,7 +2,7 @@
    Model axis: +x is the nose (x = +5), tail at x = -5, +y up, z is the span. One unit is about 6 m at full scale.
    Lofted fuselage with an upswept tail, an ogee wing and fin with real airfoil thickness, four nacelles with spike inlets,
    clear-coated paint with a printed livery, a Mach cone and soft contrails. */
-import * as THREE from "./three.module.min.js";
+import * as THREE from "./three.module.min.js?v=4d8e72af";
 
 export const SPEC = { L: 10, M: 1.7 };
 const R0 = 0.3;

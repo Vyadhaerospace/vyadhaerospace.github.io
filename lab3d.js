@@ -1,7 +1,7 @@
 /* Shared 3D stage for Vyadh virtual labs: studio lighting, reflections, soft shadows, orbit controls, pause off-screen. */
-import * as THREE from './three.module.min.js';
-import { OrbitControls } from './OrbitControls.js';
-import { RoomEnvironment } from './RoomEnvironment.js';
+import * as THREE from './three.module.min.js?v=4d8e72af';
+import { OrbitControls } from './OrbitControls.js?v=d3108a6a';
+import { RoomEnvironment } from './RoomEnvironment.js?v=b5259152';
 
 export { THREE };
 export function makeStage(canvas, o = {}) {

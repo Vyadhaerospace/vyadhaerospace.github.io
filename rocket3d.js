@@ -1,5 +1,5 @@
 /* Vyadh Rocket Lab: 3D launch scene. The rocket is built from the design inputs; the flight follows the page's simulation (stateAt). */
-import { makeStage, glowTexture, disposeGroup } from './lab3d.js';
+import { makeStage, glowTexture, disposeGroup } from './lab3d.js?v=8f6210c3';
 const cv = document.getElementById('f3');
 try {
   const S = makeStage(cv, { cam: [1.3, 0.75, 1.6], fov: 40, ground: false, autoRotateSpeed: 0.5, maxPolar: Math.PI * 0.53, exposure: 1.0, shadowSize: 3 });

@@ -1,6 +1,6 @@
 /* Vyadh Drone Design Studio: real-time 3D drone (Three.js). Rebuilds from the sizing results; drag to rotate, scroll to zoom. */
-import { makeStage, glowTexture, disposeGroup } from './lab3d.js';
-import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+import { makeStage, glowTexture, disposeGroup } from './lab3d.js?v=8f6210c3';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js?v=e8211bd7';
 const cv = document.getElementById('d3');
 try {
   const S = makeStage(cv, { cam: [1.6, 1.05, 2.1], fov: 32, groundY: 0, shadowSize: 2, autoRotateSpeed: 0.7, exposure: 1.1 });
