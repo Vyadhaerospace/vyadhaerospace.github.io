@@ -33,6 +33,7 @@
     return { V: cumV, S: cumS, tV: cumV[N], tS: cumS[N] };
   }
   function fmt(h) { var m = Math.round(h * 60); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'; }
+  function sav(T) { return (Math.round(T.tS * 60) - Math.round(T.tV * 60)) / 60; }
   function fmtLong(h) { var m = Math.round(h * 60), H = Math.floor(m / 60), M = m % 60; return ((H ? H + (H === 1 ? ' hour ' : ' hours ') : '') + (M || !H ? M + ' min' : '')).trim(); }
   function short(h) { var m = Math.round(h * 60); return Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0'); }
 
@@ -97,7 +98,7 @@
     place(sub, r, posAt(r, T.S, hs)); place(vsa, r, posAt(r, T.V, hv));
     el('cS').textContent = fmt(hs); el('cV').textContent = fmt(hv);
     el('bS').style.width = (hs / T.tS * 100) + '%'; el('bV').style.width = (hv / T.tS * 100) + '%';
-    var save = T.tS - T.tV, v = el('verdict');
+    var save = sav(T), v = el('verdict');
     if (h >= T.tS) v.innerHTML = 'VSA-1 arrives <b>' + fmtLong(save) + ' sooner</b>' + (save < 0.75 ? '. Over land, or on a short hop, the gain is small.' : '.');
     else if (h >= T.tV) v.innerHTML = 'VSA-1 has landed in ' + nm(r.b) + '. Today’s airliner still has <b>' + fmtLong(T.tS - h) + '</b> to go.';
     else v.textContent = '';
@@ -110,6 +111,7 @@
     (function step(now) { var h = (now - t0) / 1000 / dur * r.T.tS; render(h); if (h < r.T.tS) play.raf = requestAnimationFrame(step); else play = null; })(t0);
   }
   function select(r, go) {
+    var bp = el('bpLink'); if (bp) bp.href = 'boarding-pass.html?f=' + r.a + '&t=' + r.b;
     stop(); mode = 'one'; cur = r; cur.T = timesFor(cur); el('panel').classList.remove('allmode');
     gPl.textContent = ''; gPl.appendChild(sub); gPl.appendChild(vsa);
     Array.prototype.forEach.call(chips.children, function (b) { b.setAttribute('aria-pressed', b.dataset.b === r.b ? 'true' : 'false'); });
@@ -141,7 +143,7 @@
     if (reduce) { renderAll(fleet.max); return; }
     play = {};
     (function step(now) { var h = (now - t0) / 1000 / dur * fleet.max; renderAll(h);
-      if (h < fleet.max) play.raf = requestAnimationFrame(step); else { play = null; el('verdict').innerHTML = 'Biggest saving from ' + nm(origin) + ': <b>' + nm(best.b) + ', ' + fmtLong(best.T.tS - best.T.tV) + '</b>.'; } })(t0);
+      if (h < fleet.max) play.raf = requestAnimationFrame(step); else { play = null; el('verdict').innerHTML = 'Biggest saving from ' + nm(origin) + ': <b>' + nm(best.b) + ', ' + fmtLong(sav(best.T)) + '</b>.'; } })(t0);
   }
 
   /* ----- city, destination chips and the table ----- */
@@ -158,7 +160,7 @@
     list.slice().sort(function (a, b) { return (b.T.tS - b.T.tV) - (a.T.tS - a.T.tV); }).forEach(function (r) {
       var d = document.createElement('div'); d.className = 'brow'; d.setAttribute('role', 'row'); d.dataset.b = r.b; d.tabIndex = 0;
       d.innerHTML = '<span role="cell"><b>' + nm(r.b) + '</b></span><span role="cell" class="bkm">' + r.km.toLocaleString('en-IN') + ' km</span><span role="cell">' + short(r.T.tS) + '</span><span role="cell" class="v">' + short(r.T.tV) + '</span>' +
-        '<span role="cell" class="sv"><i class="sb"><u style="width:' + (r.T.tS / max * 100) + '%"></u></i><i class="vb"><u style="width:' + (r.T.tV / max * 100) + '%"></u></i><em>' + fmtLong(r.T.tS - r.T.tV) + '</em></span>';
+        '<span role="cell" class="sv"><i class="sb"><u style="width:' + (r.T.tS / max * 100) + '%"></u></i><i class="vb"><u style="width:' + (r.T.tV / max * 100) + '%"></u></i><em>' + fmtLong(sav(r.T)) + '</em></span>';
       d.addEventListener('click', function () { select(r, true); el('routes').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
       d.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(r, true); } });
       rows.appendChild(d);
