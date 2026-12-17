@@ -113,6 +113,7 @@
   }
   function select(r, go) {
     var bp = el('bpLink'); if (bp) bp.href = 'boarding-pass.html?f=' + r.a + '&t=' + r.b;
+    window.vyRoute = [r.a, r.b];
     stop(); mode = 'one'; cur = r; cur.T = timesFor(cur); el('panel').classList.remove('allmode');
     gPl.textContent = ''; gPl.appendChild(sub); gPl.appendChild(vsa);
     Array.prototype.forEach.call(chips.children, function (b) { b.setAttribute('aria-pressed', b.dataset.b === r.b ? 'true' : 'false'); });
