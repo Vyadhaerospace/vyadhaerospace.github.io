@@ -359,6 +359,39 @@
     pill(`M₁ = ${F(M, 2)}`, 12, 22, { c: '#fff' }); pill(`θ = ${F(o.th, 1)}°`, xc, H - 14, { a: 'center', c: '#fff' }); pill(`M₂ = ${F(M2, 3)}`, W - 12, 22, { a: 'right', c: C.grn, bd: C.grn });
     pill(`p₂/p₁ ${F(r.pr, 3)}`, W - 12, H - 14, { a: 'right', c: C.mute });
   };
+  SC['fanno-flow-calculator'] = (o, r, t, dt) => {
+    /* Full width = choking length L*. Solid duct = the real length L; the dashed part shows how much more duct would choke the flow. */
+    const gm = clamp(o.g, 1.01, 2), M1 = clamp(o.M, 0.02, 6), sub = M1 < 1, Ls = Math.max(1e-9, r.Ls || 1), fr = clamp(o.L / Ls, 0, 1), M2 = r.M2 || M1;
+    const Fn = m => (1 - m * m) / (gm * m * m) + (gm + 1) / (2 * gm) * Math.log((gm + 1) * m * m / (2 + (gm - 1) * m * m)), F1 = Fn(M1), N = 48, TB = [];
+    for (let k = 0; k <= N; k++) { const tg = F1 * (1 - k / N); let lo = sub ? M1 : 1, hi = sub ? 1 : M1; for (let i = 0; i < 46; i++) { const m = (lo + hi) / 2; if ((Fn(m) > tg) === sub) lo = m; else hi = m; } TB.push((lo + hi) / 2); }
+    const Mat = u => { const s = clamp(u, 0, 1) * N, i = Math.min(N - 1, Math.floor(s)); return TB[i] + (TB[i + 1] - TB[i]) * (s - i); };
+    const x0 = 28, x1 = W - 28, X = u => x0 + (x1 - x0) * u, xe = X(Math.max(fr, .03));
+    /* Mach number along the duct */
+    const pt = 42, pb = H * .44, lo = Math.min(M1, 1), hi = Math.max(M1, 1), spn = (hi - lo) || 1, Y = m => pb - (m - lo) / spn * (pb - pt);
+    txt('Mach number along the duct', x0, 18, { c: C.mute, s: 11.5 });
+    line([[x0, Y(1)], [x1, Y(1)]], 'rgba(255,197,110,.5)', 1, [5, 4]); txt('M = 1', x1, Y(1) + (sub ? -6 : 14), { a: 'right', c: C.gold, s: 11 });
+    const cp = [], gp = []; for (let k = 0; k <= 80; k++) { const u = k / 80, p = [X(u), Y(Mat(u))]; if (u <= fr + 1e-9) cp.push(p); if (u >= fr - 1 / 80) gp.push(p); }
+    if (gp.length > 1) line(gp, 'rgba(165,212,255,.35)', 1.5, [4, 4]);
+    line(cp.length > 1 ? cp : [[X(0), Y(M1)], [X(fr), Y(M2)]], C.grn, 2.4);
+    g.fillStyle = C.or; g.beginPath(); g.arc(X(fr), Y(Mat(fr)), 4.5, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
+    /* the duct */
+    const cy = H * .71, rp = Math.max(10, H * .085);
+    const grd = g.createLinearGradient(x0, 0, xe, 0); for (let k = 0; k <= 8; k++) grd.addColorStop(k / 8, machCol(Mat(fr * k / 8)));
+    g.globalAlpha = .3; g.fillStyle = grd; g.fillRect(x0, cy - rp, xe - x0, 2 * rp); g.globalAlpha = 1;
+    if (!S.fp) { S.fp = []; for (let i = 0; i < 110; i++) S.fp.push([Math.random(), Math.random() * 2 - 1]); }
+    const Vs = m => m * Math.sqrt((gm + 1) / (2 + (gm - 1) * m * m));
+    S.fp.forEach(p => { const m = Mat(p[0] * fr), v = Vs(m); p[0] += dt * 120 * v * (1 - .4 * p[1] * p[1]) / Math.max(30, xe - x0); if (p[0] > 1) { p[0] -= 1; p[1] = Math.random() * 2 - 1; }
+      g.fillStyle = machCol(m); g.globalAlpha = .9; g.fillRect(x0 + (xe - x0) * p[0], cy + p[1] * rp * .82, 2 + v * 3, 1.6); }); g.globalAlpha = 1;
+    [-1, 1].forEach(s => { line([[x0, cy + s * rp], [xe, cy + s * rp]], '#C9D7E5', 3); g.strokeStyle = 'rgba(201,215,229,.45)'; g.lineWidth = 1; g.beginPath();
+      for (let x = x0 + 6; x < xe; x += 9) { g.moveTo(x, cy + s * (rp + 2)); g.lineTo(x - 5, cy + s * (rp + 8)); } g.stroke();
+      if (x1 - xe > 4) line([[xe, cy + s * rp], [x1, cy + s * rp]], 'rgba(201,215,229,.3)', 1.5, [5, 5]); });
+    line([[x1, cy - rp - 8], [x1, cy + rp + 8]], 'rgba(255,197,110,.6)', 1.5, [3, 3]); txt('L*', x1, cy + rp + 22, { a: 'center', c: C.gold, s: 12, w: 600 });
+    /* labels */
+    const py = cy - rp - 23;
+    if (xe - x0 < 190) pill(`M₁ ${F(M1, 2)} → M₂ ${F(M2, 3)}`, x0, py, { c: '#fff', bd: C.grn });
+    else { pill(`M₁ ${F(M1, 2)}`, x0, py, { c: '#fff' }); pill(`M₂ ${F(M2, 3)}`, xe, py, { a: 'right', c: C.grn, bd: C.grn }); }
+    pill(`L ${F(o.L, 2)} m of L* ${F(Ls, 2)} m`, (x0 + x1) / 2, H - 13, { a: 'center', c: C.mute });
+  };
 
   function frame(ts) {
     if (!vis || document.hidden) { run = false; return; }
