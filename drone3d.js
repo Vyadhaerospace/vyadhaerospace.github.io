@@ -7,23 +7,27 @@ try {
   const { THREE, scene } = S;
   const M = {
     carbon: new THREE.MeshPhysicalMaterial({ color: 0x1a222c, roughness: 0.38, metalness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.25 }),
-    shell: new THREE.MeshPhysicalMaterial({ color: 0xeef3f8, roughness: 0.32, metalness: 0.05, clearcoat: 0.6 }),
+    shell: new THREE.MeshPhysicalMaterial({ color: 0x48525e, roughness: 0.42, metalness: 0.15, clearcoat: 0.7, clearcoatRoughness: 0.3 }),
     accent: new THREE.MeshStandardMaterial({ color: 0x2e8fe0, roughness: 0.35, metalness: 0.3 }),
     motor: new THREE.MeshStandardMaterial({ color: 0x9aa7b5, roughness: 0.25, metalness: 0.95 }),
     bell: new THREE.MeshStandardMaterial({ color: 0x2b3a4a, roughness: 0.3, metalness: 0.85 }),
-    batt: new THREE.MeshStandardMaterial({ color: 0x1f5e99, roughness: 0.5, metalness: 0.1 }),
-    label: new THREE.MeshStandardMaterial({ color: 0xf1c75b, roughness: 0.6 }),
+    batt: new THREE.MeshStandardMaterial({ color: 0x24292f, roughness: 0.55, metalness: 0.15 }),
+    label: new THREE.MeshStandardMaterial({ color: 0x8d99a6, roughness: 0.5, metalness: 0.4 }),
     strap: new THREE.MeshStandardMaterial({ color: 0x0b0f14, roughness: 0.9 }),
     blade: new THREE.MeshStandardMaterial({ color: 0x0d1117, roughness: 0.45, metalness: 0.1, side: THREE.DoubleSide }),
-    bladeTip: new THREE.MeshStandardMaterial({ color: 0xe0874a, roughness: 0.5, side: THREE.DoubleSide }),
-    disc: new THREE.MeshBasicMaterial({ color: 0xa5d4ff, transparent: true, opacity: 0.11, depthWrite: false, side: THREE.DoubleSide }),
-    ring: new THREE.MeshBasicMaterial({ color: 0xa5d4ff, transparent: true, opacity: 0.35, depthWrite: false }),
+    bladeTip: new THREE.MeshStandardMaterial({ color: 0x5b6672, roughness: 0.5, side: THREE.DoubleSide }),
+    disc: new THREE.MeshBasicMaterial({ color: 0xdfe8f2, transparent: true, opacity: 0.11, depthWrite: false, side: THREE.DoubleSide }),
+    ring: new THREE.MeshBasicMaterial({ color: 0xdfe8f2, transparent: true, opacity: 0.1, depthWrite: false }),
     cargo: new THREE.MeshStandardMaterial({ color: 0xc98a4b, roughness: 0.85 }),
     tape: new THREE.MeshStandardMaterial({ color: 0xe8d8b8, roughness: 0.7 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x0a1320, roughness: 0.05, metalness: 0.2, clearcoat: 1 }),
     ledF: new THREE.MeshBasicMaterial({ color: 0x7de3c3 }), ledR: new THREE.MeshBasicMaterial({ color: 0xff5a4a })
   };
   const glow = glowTexture(THREE, 'rgba(255,255,255,1)', 'rgba(255,255,255,0)');
+  const blur = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(0.18, 'rgba(255,255,255,.25)'); r.addColorStop(0.75, 'rgba(255,255,255,.55)'); r.addColorStop(0.95, 'rgba(255,255,255,.8)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  M.disc.map = blur; M.disc.needsUpdate = true;
   let drone = null, rotors = [], leds = [], wash = null, washData = null, cur = null, hover = 0.5;
   function bladeGeo(R, chord) {
     /* tapered, twisted blade from hub to tip */
@@ -74,7 +78,7 @@ try {
       const led = new THREE.Mesh(new THREE.SphereGeometry(armT * 0.28, 10, 8), Math.cos(a) > 0 ? M.ledF : M.ledR);
       led.position.set(Math.cos(a) * (Rarm - mr * 1.4), -armT * 0.45, Math.sin(a) * (Rarm - mr * 1.4)); drone.add(led);
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: Math.cos(a) > 0 ? 0x7de3c3 : 0xff5a4a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-      sp.scale.setScalar(armT * 3); sp.position.copy(led.position); drone.add(sp); leds.push(sp);
+      sp.scale.setScalar(armT * 1.6); sp.position.copy(led.position); drone.add(sp); leds.push(sp);
       /* rotor */
       const rot = new THREE.Group(); rot.position.set(x, cap.position.y + mh * 0.2, z); drone.add(rot);
       const hub = new THREE.Group(); rot.add(hub);
@@ -105,7 +109,7 @@ try {
     const per = S.mobile ? 70 : 140, N = per * n, pos = new Float32Array(N * 3); washData = new Float32Array(N * 4);
     for (let i = 0; i < N; i++) { washData[i * 4] = i % n; washData[i * 4 + 1] = Math.sqrt(Math.random()) * D / 2 * 0.92; washData[i * 4 + 2] = Math.random() * 6.283; washData[i * 4 + 3] = Math.random(); }
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    wash = new THREE.Points(wg, new THREE.PointsMaterial({ color: 0xa5d4ff, size: Math.max(0.004, D * 0.03), map: glow, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
+    wash = new THREE.Points(wg, new THREE.PointsMaterial({ color: 0xc9dcef, size: Math.max(0.003, D * 0.02), map: glow, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
     wash.frustumCulled = false; scene.add(wash);
     cur = { I, R, D, span };
     S.frameTo(span * 0.78, hover * 0.8); S.key.shadow.camera.left = S.key.shadow.camera.bottom = -span * 1.6; S.key.shadow.camera.right = S.key.shadow.camera.top = span * 1.6; S.key.shadow.camera.updateProjectionMatrix();
@@ -117,7 +121,7 @@ try {
     /* visible spin: real rpm aliases, so show a fast but readable speed scaled by rpm */
     const w = reduce ? 0 : Math.min(60, 8 + cur.R.rpmH / 300);
     rotors.forEach(r => { r.hub.rotation.y += r.dir * w * dt; });
-    M.disc.opacity = reduce ? 0.06 : 0.1 + Math.min(0.08, cur.R.rpmH / 120000);
+    M.disc.opacity = reduce ? 0.12 : 0.18 + Math.min(0.1, cur.R.rpmH / 100000);
     leds.forEach((l, i) => l.material.opacity = 0.55 + 0.45 * Math.max(0, Math.sin(t * 6 + i)));
     /* downwash */
     const p = wash.geometry.attributes.position.array, vs = Math.min(3.5, 0.5 + cur.R.vi / 6) * cur.span * 0.6, n = rotors.length, fall = hover * 1.05;

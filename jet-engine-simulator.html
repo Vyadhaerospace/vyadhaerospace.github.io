@@ -184,52 +184,80 @@ function drawSweep(ok){const c=$('sp'),g=c.getContext('2d'),W=c.width,H=c.height
   g.beginPath();SP.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.strokeStyle='#1F5E99';g.lineWidth=2.5;g.stroke();
   g.beginPath();SP.filter(p=>p[2]<=tyMax).forEach((p,i)=>i?g.lineTo(X(p[0]),Y2(p[2])):g.moveTo(X(p[0]),Y2(p[2])));g.strokeStyle='#E0874A';g.stroke();
   if(ok&&I.pic>=2&&I.pic<=60){g.fillStyle='#1F5E99';g.beginPath();g.arc(X(I.pic),Y(R.Fs),5,0,7);g.fill();if(R.TSFC<=tyMax){g.fillStyle='#E0874A';g.beginPath();g.arc(X(I.pic),Y2(R.TSFC),5,0,7);g.fill()}}}
-/* ---------- animated engine ---------- */
-const cv=$('ec'),cx=cv.getContext('2d'),CW=cv.width,CH=cv.height,cy=CH*0.56;let parts=[],last=0;
-function tcol(T){const k=Math.max(0,Math.min(1,(T-220)/1700));const st=[[0,[96,166,245]],[0.25,[165,212,255]],[0.45,[255,214,150]],[0.65,[255,159,67]],[0.85,[232,80,46]],[1,[255,240,200]]];
+/* ---------- animated engine: a cutaway with the gas coloured by total temperature ---------- */
+const cv=$('ec'),cx=cv.getContext('2d'),CW=cv.width,CH=cv.height,cy=CH*0.575;let parts=[],last=0;
+function tcol(T){const k=Math.max(0,Math.min(1,(T-220)/1700));const st=[[0,[60,120,215]],[0.11,[105,180,240]],[0.23,[196,222,236]],[0.34,[255,214,120]],[0.52,[255,150,70]],[0.75,[225,70,50]],[1,[255,235,210]]];
   for(let i=1;i<st.length;i++)if(k<=st[i][0]){const a=st[i-1],b=st[i],u=(k-a[0])/(b[0]-a[0]);return a[1].map((v,j)=>Math.round(v+(b[1][j]-v)*u))}return st[st.length-1][1]}
-function geo(){const a=I.bpr,x0=150,x1=1060,L=x1-x0,Rc=CH*(a>0?0.12:0.16),Rn=a>0?Math.min(CH*0.31,Rc*Math.sqrt(1+a)*0.95):Rc*1.12;
+function geo(){const a=I.bpr,x0=170,x1=1030,L=x1-x0,Rc=CH*(a>0?0.11:0.15),Rn=a>0?Math.min(CH*0.285,Rc*Math.sqrt(1+a)*0.95):Rc*1.12;
   return {a,x0,L,Rc,Rn,xf:x0+L*0.08,xc0:x0+L*(a>0?0.2:0.1),xc1:x0+L*0.47,xb0:x0+L*0.49,xb1:x0+L*0.64,xt0:x0+L*0.66,xt1:x0+L*0.76,xn:x0+L*0.9,xby:x0+L*(a>0?0.62:0),hub:Rc*0.42}}
-function coreR(G,x){/* outer radius of core annulus at x */const {x0,L,Rc}=G,u=(x-x0)/L;if(u<0.2)return Rc*1.05;if(u<0.47)return Rc*(1.05-0.32*(u-0.2)/0.27);if(u<0.64)return Rc*0.82;if(u<0.76)return Rc*(0.82+0.18*(u-0.64)/0.12);if(u<0.9)return Rc*(1-0.28*(u-0.76)/0.14);return Rc*0.72}
-function hubR(G,x){const {x0,L,hub}=G,u=(x-x0)/L;if(u<0.06)return hub*u/0.06;if(u<0.47)return hub*(1+0.5*(u-0.06)/0.41);if(u<0.64)return hub*1.4;if(u<0.76)return hub*(1.4-0.3*(u-0.64)/0.12);if(u<0.95)return hub*1.1*(1-(u-0.76)/0.19);return 0}
-function localState(G,x){/* total temperature and speed along the core path */const {x0,L}=G,u=(x-x0)/L,lin=(a,b,k)=>a+(b-a)*Math.max(0,Math.min(1,k));
+function coreR(G,x){const {x0,L,Rc}=G,u=(x-x0)/L;if(u<0.2)return Rc*1.05;if(u<0.47)return Rc*(1.05-0.32*(u-0.2)/0.27);if(u<0.64)return Rc*0.82;if(u<0.76)return Rc*(0.82+0.18*(u-0.64)/0.12);if(u<0.9)return Rc*(1-0.28*(u-0.76)/0.14);return Rc*0.72}
+function hubR(G,x){const {x0,L,hub}=G,u=(x-x0)/L;if(u<0.06)return hub*Math.sqrt(Math.max(0,u/0.06));if(u<0.47)return hub*(1+0.5*(u-0.06)/0.41);if(u<0.64)return hub*1.4;if(u<0.76)return hub*(1.4-0.3*(u-0.64)/0.12);if(u<0.95)return hub*1.1*(1-(u-0.76)/0.19);return 0}
+function localState(G,x){const {x0,L}=G,u=(x-x0)/L,lin=(a,b,k)=>a+(b-a)*Math.max(0,Math.min(1,k));
   if(u<0.2)return [lin(R.Tt0,R.Tt13,u/0.2),Math.max(60,R.V0*0.6+60)];if(u<0.47)return [lin(R.Tt13,R.Tt3,(u-0.2)/0.27),90];if(u<0.64)return [lin(R.Tt3,R.Tt4,(u-0.49)/0.15),110];
   if(u<0.76)return [lin(R.Tt4,R.Tt5,(u-0.64)/0.12),200];if(u<0.92)return [R.Tt5,lin(220,R.V9,(u-0.76)/0.16)];return [lin(R.Tt5,R.T9,(u-0.92)/0.1),R.V9]}
-function drawEngine(time){const t=time/1000,dt=Math.min(0.05,(time-last)/1000||0.016);last=time;const G=geo(),ok=!R.err&&R.Fs>0,run_=ok?1:0.15;
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function steel(y0,y1,dark){const g=cx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,dark?'#4E6276':'#AEBDCB');g.addColorStop(.45,dark?'#2F4153':'#7A8DA0');g.addColorStop(1,dark?'#1B2836':'#3E5063');return g}
+function band(x0,x1,fo,fi,sg){/* closed region between two radius functions, upper (sg=-1) or lower (sg=1) half */cx.beginPath();cx.moveTo(x0,cy+sg*fo(x0));for(let x=x0;x<=x1;x+=4)cx.lineTo(x,cy+sg*fo(x));cx.lineTo(x1,cy+sg*fo(x1));for(let x=x1;x>=x0;x-=4)cx.lineTo(x,cy+sg*fi(x));cx.lineTo(x0,cy+sg*fi(x0));cx.closePath()}
+function drawEngine(time){const t=time/1000,dt=Math.min(0.05,(time-last)/1000||0.016);last=time;const G=geo(),ok=!R.err&&R.Fs>0;
   cx.clearRect(0,0,CW,CH);
-  /* exhaust plume: soft glowing jets */
-  function glow(x,y,len,rad,rgb,al){cx.save();cx.translate(x+len/2,y);cx.scale(len/2/rad,1);const g=cx.createRadialGradient(0,0,0,0,0,rad);g.addColorStop(0,`rgba(${rgb},${al})`);g.addColorStop(0.55,`rgba(${rgb},${al*0.45})`);g.addColorStop(1,`rgba(${rgb},0)`);cx.fillStyle=g;cx.beginPath();cx.arc(0,0,rad,0,7);cx.fill();cx.restore()}
-  if(ok){const len=Math.min(CW-G.xn+40,90+R.V9*0.34),rr=coreR(G,G.xn),c=tcol(R.Tt5).join(','),fl=reduce?1:0.92+0.08*Math.sin(t*19);
-    if(G.a>0){const fl2=Math.min(CW-G.xby,60+R.V19*0.45),ri=coreR(G,G.xby)*1.1,ro=G.Rn*0.9;[-1,1].forEach(sg=>glow(G.xby-10,cy+sg*(ri+ro)/2,fl2,(ro-ri)*0.6,'165,212,255',0.32))}
-    glow(G.xn-20,cy,len*fl,rr*1.05,c,0.75);glow(G.xn-10,cy,len*0.45,rr*0.55,'255,244,220',0.55);
-    if(R.M9>1){const n=Math.min(5,Math.round((R.M9-1)*8)+2);for(let k=0;k<n;k++){const x=G.xn+rr*0.9+k*rr*1.5,al=0.5*(1-k/n);const d=cx.createRadialGradient(x,cy,0,x,cy,rr*0.5);d.addColorStop(0,`rgba(255,250,235,${al})`);d.addColorStop(1,'rgba(255,250,235,0)');cx.fillStyle=d;cx.beginPath();cx.moveTo(x-rr*0.55,cy);cx.lineTo(x,cy-rr*0.42);cx.lineTo(x+rr*0.55,cy);cx.lineTo(x,cy+rr*0.42);cx.closePath();cx.fill()}}}
-  /* nacelle and bypass duct */
-  cx.fillStyle='#16324F';cx.strokeStyle='#3A6A99';cx.lineWidth=1.5;
-  if(G.a>0){[-1,1].forEach(sg=>{cx.beginPath();cx.moveTo(G.x0-10,cy+sg*G.Rn*1.02);cx.quadraticCurveTo(G.x0+G.L*0.1,cy+sg*G.Rn*1.13,G.xby,cy+sg*G.Rn*0.98);cx.lineTo(G.xby,cy+sg*G.Rn*0.9);cx.quadraticCurveTo(G.x0+G.L*0.1,cy+sg*G.Rn*1.03,G.x0,cy+sg*G.Rn*0.95);cx.closePath();cx.fill();cx.stroke()})}
-  /* core casing */
-  [-1,1].forEach(sg=>{cx.beginPath();const xs=G.a>0?G.xc0-20:G.x0-10;cx.moveTo(xs,cy+sg*coreR(G,xs+1)*1.06);for(let x=xs;x<=G.xn;x+=6)cx.lineTo(x,cy+sg*coreR(G,x)*1.06);for(let x=G.xn;x>=xs;x-=6)cx.lineTo(x,cy+sg*(coreR(G,x)*1.06+(G.a>0?7:14)));cx.closePath();cx.fillStyle=G.a>0?'#1C3D60':'#16324F';cx.fill();cx.stroke()});
-  /* hub / spool */
-  cx.beginPath();cx.moveTo(G.x0,cy);for(let x=G.x0;x<=G.x0+G.L*0.95;x+=6)cx.lineTo(x,cy-hubR(G,x));for(let x=G.x0+G.L*0.95;x>=G.x0;x-=6)cx.lineTo(x,cy+hubR(G,x));cx.closePath();const hg=cx.createLinearGradient(0,cy-G.hub*1.4,0,cy+G.hub*1.4);hg.addColorStop(0,'#5C7EA3');hg.addColorStop(0.5,'#2C4A6B');hg.addColorStop(1,'#1A3150');cx.fillStyle=hg;cx.fill();
-  /* combustor flame */
-  if(ok){const fl=0.85+(reduce?0:0.15*Math.sin(t*23)+0.08*Math.sin(t*37)),c=tcol(R.Tt4);const fx=(G.xb0+G.xb1)/2,fr=(coreR(G,fx)-hubR(G,fx))*0.45;
-    [-1,1].forEach(sg=>{const yy=cy+sg*(hubR(G,fx)+coreR(G,fx))/2,rg=cx.createRadialGradient(fx,yy,0,fx,yy,(G.xb1-G.xb0)*0.6*fl);rg.addColorStop(0,`rgba(255,250,230,${0.9*fl})`);rg.addColorStop(0.3,`rgba(${c},${0.75*fl})`);rg.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=rg;cx.beginPath();cx.ellipse(fx,yy,(G.xb1-G.xb0)*0.6*fl,fr*1.1,0,0,7);cx.fill()})}
-  /* blade rows */
-  const spin=reduce?0.3:t*(ok?14:2);
-  function row(x,w,rIn,rOut,col,ph){const n=7;for(let k=0;k<n;k++){const a=spin+ph+k*Math.PI*2/n,y=Math.cos(a),vis=Math.sin(a);if(vis<0)continue;[-1,1].forEach(sg=>{cx.strokeStyle=col;cx.globalAlpha=0.35+0.6*vis;cx.lineWidth=w;cx.beginPath();cx.moveTo(x+y*3,cy+sg*rIn);cx.lineTo(x-y*3,cy+sg*rOut);cx.stroke()})}cx.globalAlpha=1}
-  if(G.a>0){for(let k=0;k<2;k++)row(G.xf+k*14,5,hubR(G,G.xf),G.Rn*0.9,'#B8D4F0',k*0.4)}
-  const nC=Math.max(3,Math.min(12,Math.round(Math.log(I.pic/(G.a>0?I.pif:1))/Math.log(1.3))));for(let k=0;k<nC;k++){const x=G.xc0+(G.xc1-G.xc0)*(k+0.5)/nC;row(x,3,hubR(G,x),coreR(G,x)*0.98,'#9FC3E8',k*0.7)}
-  for(let k=0;k<3;k++){const x=G.xt0+(G.xt1-G.xt0)*(k+0.5)/3;row(x,3.5,hubR(G,x),coreR(G,x)*0.98,'#F2A65A',k)}
-  /* flow particles */
-  if(!reduce&&ok){const want=G.a>0?320:220;while(parts.length<want)parts.push(newP(G,true));
-    parts.forEach(p=>{if(p.by){p.x+=(p.x<G.xf?Math.max(60,R.V0*0.6+60):Math.max(90,R.V19))*dt*0.55;if(p.x>G.xby+Math.min(400,40+R.V19*0.3))Object.assign(p,newP(G,false))}
-      else{const s=localState(G,p.x);p.x+=s[1]*dt*0.55;p.T=s[0];if(p.x>G.xn+Math.min(CW-G.xn,60+R.V9*0.32))Object.assign(p,newP(G,false))}
-      let y;if(p.by){y=cy+p.sg*(coreR(G,Math.max(G.x0,Math.min(p.x,G.xby)))*1.1+(G.Rn*0.9-coreR(G,Math.min(p.x,G.xby))*1.1)*p.f)}else{const xi=Math.min(p.x,G.xn),hi=hubR(G,xi),ro=coreR(G,xi);y=cy+p.sg*(hi+(ro-hi)*p.f)*(p.x>G.xn?1+(p.x-G.xn)/900:1)}
-      const c=p.by?'165,212,255':tcol(p.T).join(',');cx.fillStyle=`rgba(${c},${p.by?0.6:0.85})`;cx.fillRect(p.x,y-1,p.by?7:6,2)})}
-  /* station labels */
-  cx.font='12px Archivo, system-ui, sans-serif';cx.textAlign='center';const lab=[[G.x0,'0·2'],[G.xc1,'3'],[G.xb1,'4'],[G.xt1,'5'],[G.xn,'9']];if(G.a>0)lab.splice(1,0,[G.xf+30,'13']);
-  lab.forEach(([x,l])=>{cx.fillStyle='rgba(201,215,229,.75)';cx.fillText(l,x,CH-14);cx.fillStyle='rgba(201,215,229,.25)';cx.fillRect(x-0.5,CH-34,1,10)})}
+  /* faint measuring grid and the axis of symmetry */
+  cx.strokeStyle='rgba(160,200,255,.045)';cx.lineWidth=1;for(let x=20;x<CW;x+=40){cx.beginPath();cx.moveTo(x+.5,0);cx.lineTo(x+.5,CH);cx.stroke()}for(let y=cy%40;y<CH;y+=40){cx.beginPath();cx.moveTo(0,y+.5);cx.lineTo(CW,y+.5);cx.stroke()}
+  cx.strokeStyle='rgba(201,215,229,.22)';cx.setLineDash([14,6,3,6]);cx.beginPath();cx.moveTo(40,cy+.5);cx.lineTo(CW-20,cy+.5);cx.stroke();cx.setLineDash([]);
+  const xs=G.a>0?G.xc0-22:G.x0,wallT=G.a>0?7:14,coreO=x=>coreR(G,x)*1.06,nacI=x=>G.Rn*(0.9+0.04*Math.max(0,1-(x-G.x0)/(G.L*0.1))),hb=x=>hubR(G,x);
+  const Tt2=R.Tt2||R.Tt0,T9x=R.Tt9||R.Tt5,X0=G.x0-40,XE=G.xn+40,uu=x=>Math.max(0,Math.min(1,(x-X0)/(XE-X0)));
+  /* gas path coloured by total temperature, like a CFD contour */
+  const cg=cx.createLinearGradient(X0,0,XE,0),al=ok?0.92:0.35;
+  [[G.x0,R.Tt0],[G.xc0,G.a>0?R.Tt13:Tt2],[G.xc1,R.Tt3],[G.xb0,R.Tt3],[G.xb0+(G.xb1-G.xb0)*0.35,R.Tt4],[G.xb1,R.Tt4],[G.xt1,R.Tt5],[G.xn,T9x]].forEach(([x,T])=>cg.addColorStop(uu(x),rgba(tcol(T),al)));
+  const bg_=cx.createLinearGradient(G.x0,0,G.xf+40,0);bg_.addColorStop(0,rgba(tcol(R.Tt0),al));bg_.addColorStop(1,rgba(tcol(G.a>0?R.Tt13:Tt2),al));
+  [-1,1].forEach(sg=>{
+    if(G.a>0){band(G.x0,xs,nacI,hb,sg);const ig=cx.createLinearGradient(G.x0,0,xs,0);ig.addColorStop(0,rgba(tcol(R.Tt0),al));ig.addColorStop(1,rgba(tcol(R.Tt13),al));cx.fillStyle=ig;cx.fill();
+      band(xs,G.xby,nacI,x=>coreO(x)+wallT,sg);cx.fillStyle=rgba(tcol(R.Tt13),al*0.62);cx.fill();const bf=cx.createLinearGradient(0,cy+sg*(coreO(xs)+wallT),0,cy+sg*nacI(xs));bf.addColorStop(0,'rgba(6,15,28,.3)');bf.addColorStop(.5,'rgba(6,15,28,0)');bf.addColorStop(1,'rgba(6,15,28,.35)');cx.fillStyle=bf;cx.fill()}
+    band(xs,G.xn,coreO,hb,sg);cx.fillStyle=cg;cx.fill();
+    /* darker towards the walls, so the duct reads as a volume */
+    const fade=cx.createLinearGradient(0,cy+sg*G.hub*1.4,0,cy+sg*coreO(G.xc1));fade.addColorStop(0,'rgba(6,15,28,.22)');fade.addColorStop(.5,'rgba(6,15,28,0)');fade.addColorStop(1,'rgba(6,15,28,.28)');band(xs,G.xn,coreO,hb,sg);cx.fillStyle=fade;cx.fill()});
+  /* exhaust plumes */
+  if(ok){const len=Math.min(CW-G.xn-10,120+R.V9*0.42),rr=coreR(G,G.xn),c9=tcol(T9x),fl=reduce?1:0.96+0.04*Math.sin(t*21);
+    if(G.a>0){const l2=Math.min(CW-G.xby-10,90+R.V19*0.5),ri=coreO(G.xby)+wallT,ro=nacI(G.xby);[-1,1].forEach(sg=>{const pg=cx.createLinearGradient(G.xby,0,G.xby+l2,0);pg.addColorStop(0,rgba(tcol(R.Tt13),.55));pg.addColorStop(1,rgba(tcol(R.Tt13),0));cx.fillStyle=pg;cx.beginPath();cx.moveTo(G.xby,cy+sg*ri);cx.lineTo(G.xby+l2,cy+sg*ri*0.8);cx.lineTo(G.xby+l2,cy+sg*ro*1.15);cx.lineTo(G.xby,cy+sg*ro);cx.closePath();cx.fill()})}
+    const pg=cx.createLinearGradient(G.xn,0,G.xn+len*fl,0);pg.addColorStop(0,rgba(c9,.9));pg.addColorStop(.35,rgba(c9,.45));pg.addColorStop(1,rgba(c9,0));cx.fillStyle=pg;cx.beginPath();cx.moveTo(G.xn,cy-rr);cx.quadraticCurveTo(G.xn+len*0.5,cy-rr*1.25,G.xn+len*fl,cy-rr*1.5);cx.lineTo(G.xn+len*fl,cy+rr*1.5);cx.quadraticCurveTo(G.xn+len*0.5,cy+rr*1.25,G.xn,cy+rr);cx.closePath();cx.fill();
+    if(R.M9>1){const n=Math.min(6,Math.round((R.M9-1)*8)+2);for(let k=0;k<n;k++){const x=G.xn+rr*0.9+k*rr*1.6,a2=0.55*(1-k/n);cx.strokeStyle=`rgba(255,248,230,${a2})`;cx.lineWidth=1.4;cx.beginPath();cx.moveTo(x-rr*0.6,cy);cx.lineTo(x,cy-rr*0.5);cx.lineTo(x+rr*0.6,cy);cx.lineTo(x,cy+rr*0.5);cx.closePath();cx.stroke()}}}
+  /* combustor liners with dilution holes, and the flame */
+  if(ok){const c4=tcol(R.Tt4),fl=reduce?1:0.9+0.06*Math.sin(t*23)+0.04*Math.sin(t*37),fx=G.xb0+(G.xb1-G.xb0)*0.4;
+    [-1,1].forEach(sg=>{const yi=cy+sg*(hb(fx)+(coreO(fx)-hb(fx))*0.2),yo=cy+sg*(hb(fx)+(coreO(fx)-hb(fx))*0.82),ym=(yi+yo)/2,rg=cx.createRadialGradient(fx,ym,0,fx,ym,(G.xb1-G.xb0)*0.55*fl);
+      rg.addColorStop(0,`rgba(255,250,235,${.85*fl})`);rg.addColorStop(.35,rgba(c4,.6*fl));rg.addColorStop(1,rgba(c4,0));cx.fillStyle=rg;cx.beginPath();cx.ellipse(fx,ym,(G.xb1-G.xb0)*0.55*fl,Math.abs(yo-yi)*0.55,0,0,7);cx.fill();
+      cx.strokeStyle='rgba(210,222,235,.55)';cx.lineWidth=2;cx.setLineDash([10,4]);[yi,yo].forEach(y=>{cx.beginPath();cx.moveTo(G.xb0+4,y);cx.lineTo(G.xb1-6,y+(y===yi?0:-sg*3));cx.stroke()});cx.setLineDash([])})}
+  /* metal: hub, core casing, nacelle */
+  cx.beginPath();cx.moveTo(G.x0,cy);for(let x=G.x0;x<=G.x0+G.L*0.95;x+=4)cx.lineTo(x,cy-hb(x));for(let x=G.x0+G.L*0.95;x>=G.x0;x-=4)cx.lineTo(x,cy+hb(x));cx.closePath();cx.fillStyle=steel(cy-G.hub*1.4,cy+G.hub*1.4,true);cx.fill();
+  cx.strokeStyle='rgba(220,232,244,.35)';cx.lineWidth=1;cx.beginPath();for(let x=G.x0+4;x<=G.x0+G.L*0.93;x+=4)cx.lineTo(x,cy-hb(x)+2);cx.stroke();
+  [-1,1].forEach(sg=>{band(xs-(G.a>0?0:10),G.xn,x=>coreO(x)+wallT,coreO,sg);cx.fillStyle=steel(cy+sg*(G.Rc*1.2),cy+sg*(G.Rc*0.7),false);cx.fill();cx.strokeStyle='rgba(230,238,246,.45)';cx.lineWidth=1;cx.stroke();
+    if(G.a>0){cx.beginPath();cx.moveTo(G.x0-12,cy+sg*G.Rn*1.0);cx.quadraticCurveTo(G.x0+G.L*0.1,cy+sg*G.Rn*1.14,G.xby,cy+sg*G.Rn*1.0);cx.lineTo(G.xby,cy+sg*nacI(G.xby));for(let x=G.xby;x>=G.x0;x-=4)cx.lineTo(x,cy+sg*nacI(x));cx.quadraticCurveTo(G.x0-8,cy+sg*G.Rn*0.96,G.x0-12,cy+sg*G.Rn*1.0);cx.closePath();
+      const ng=cx.createLinearGradient(0,cy+sg*G.Rn*1.15,0,cy+sg*G.Rn*0.9);ng.addColorStop(0,'#D5DEE7');ng.addColorStop(.5,'#97A9BB');ng.addColorStop(1,'#56697D');cx.fillStyle=ng;cx.fill();cx.strokeStyle='rgba(240,245,250,.6)';cx.stroke()}});
+  /* blade rows: blades sweep across the row as the disc turns */
+  const spin=reduce?0.3:t*(ok?11:1.5);
+  function row(x,w,rIn,rOut,hot,ph,n){[-1,1].forEach(sg=>{cx.fillStyle=hot?'rgba(255,170,90,.10)':'rgba(190,215,240,.10)';cx.fillRect(x-w/2,cy+sg*rOut-(sg<0?0:rOut-rIn),w,rOut-rIn);
+    for(let k=0;k<n;k++){const a=spin+ph+k*Math.PI*2/n,c=Math.cos(a),s=Math.sin(a);if(s<0)continue;const bx=x+c*w*0.42,bw=Math.max(1.2,w*0.22*s),sh=Math.round(120+120*s);
+      cx.fillStyle=hot?`rgb(${Math.min(255,sh+70)},${Math.round(sh*0.72)},${Math.round(sh*0.45)})`:`rgb(${Math.round(sh*0.82)},${Math.round(sh*0.9)},${sh})`;
+      cx.beginPath();cx.moveTo(bx-bw/2,cy+sg*rIn);cx.lineTo(bx+bw/2,cy+sg*rIn);cx.lineTo(bx+bw/2+sg*0*1+(hot?-2:2),cy+sg*rOut);cx.lineTo(bx-bw/2+(hot?-2:2),cy+sg*rOut);cx.closePath();cx.fill()}})}
+  if(G.a>0){row(G.xf+8,20,hb(G.xf+8)+1,nacI(G.xf)-1,false,0,13)}
+  const nC=Math.max(3,Math.min(12,Math.round(Math.log(I.pic/(G.a>0?I.pif:1))/Math.log(1.3))));for(let k=0;k<nC;k++){const x=G.xc0+(G.xc1-G.xc0)*(k+0.5)/nC;row(x,Math.max(6,(G.xc1-G.xc0)/nC*0.55),hb(x)+1,coreO(x)-1,false,k*0.7,11)}
+  for(let k=0;k<3;k++){const x=G.xt0+(G.xt1-G.xt0)*(k+0.5)/3;row(x,Math.max(7,(G.xt1-G.xt0)/3*0.6),hb(x)+1,coreO(x)-1,true,k,11)}
+  /* flow streaks */
+  if(!reduce&&ok){const want=G.a>0?300:220;while(parts.length<want)parts.push(newP(G,true));
+    cx.lineCap='round';parts.forEach(p=>{let v;if(p.by){v=(p.x<G.xf?Math.max(60,R.V0*0.6+60):Math.max(90,R.V19))*0.55;p.x+=v*dt;if(p.x>G.xby+Math.min(360,40+R.V19*0.3))Object.assign(p,newP(G,false))}
+      else{const s2=localState(G,p.x);v=s2[1]*0.55;p.x+=v*dt;if(p.x>G.xn+Math.min(CW-G.xn,60+R.V9*0.32))Object.assign(p,newP(G,false))}
+      let y;if(p.by){const xi=Math.max(G.x0,Math.min(p.x,G.xby)),ri=(p.x<xs?hb(xi):coreO(xi)+wallT),ro=nacI(xi);y=cy+p.sg*(ri+(ro-ri)*p.f)}else{const xi=Math.min(p.x,G.xn),hi=hb(xi),ro=coreO(xi);y=cy+p.sg*(hi+(ro-hi)*p.f)*(p.x>G.xn?1+(p.x-G.xn)/900:1)}
+      const L=Math.min(26,v*0.05+3),fadeOut=p.x>G.xn?Math.max(0,1-(p.x-G.xn)/220):1;cx.strokeStyle=`rgba(255,255,255,${(p.by?0.32:0.4)*fadeOut})`;cx.lineWidth=1.1;cx.beginPath();cx.moveTo(p.x-L,y);cx.lineTo(p.x,y);cx.stroke()})}
+  /* component names above, stations with temperatures below */
+  const small=cv.clientWidth<640,kf=small?2.4:Math.max(1,Math.min(1.6,CW/cv.clientWidth*0.9)),F=(w,n)=>`${w} ${Math.round(n*kf)}px Archivo, system-ui, sans-serif`;
+  const top=cy-(G.a>0?G.Rn*1.16:coreO(G.xc0)+wallT)-16;cx.font=F('',12);cx.textAlign='center';cx.fillStyle='rgba(201,215,229,.75)';
+  const names=[[(G.xc0+G.xc1)/2,'Compressor'],[(G.xb0+G.xb1)/2,'Combustor'],[(G.xt0+G.xt1)/2,'Turbine'],[(G.xt1+G.xn)/2,'Nozzle']];if(G.a>0)names.unshift([G.xf+8,'Fan']);if(!small)names.forEach(([x,l])=>cx.fillText(l,x,top));
+  const outer=G.a>0?G.Rn*1.16:coreO(G.xc0)+wallT,st=[[G.x0,'2',Tt2],[G.xc1,'3',R.Tt3],[G.xb1,'4',R.Tt4],[G.xt1,'5',R.Tt5],[G.xn,'9',T9x]];if(G.a>0)st.splice(1,0,[G.xf+30,'13',R.Tt13]);
+  st.forEach(([x,l,T])=>{cx.strokeStyle='rgba(255,255,255,.18)';cx.setLineDash([3,4]);cx.beginPath();cx.moveTo(x+.5,cy-outer+4);cx.lineTo(x+.5,cy+outer+8);cx.stroke();cx.setLineDash([]);
+    const yb=Math.min(CH-(small?40:30),cy+outer+26);cx.fillStyle=rgba(tcol(T),1);cx.beginPath();cx.arc(x,yb-4,3.5*kf,0,7);cx.fill();cx.fillStyle='#E8F0F8';cx.font=F('600',12);cx.fillText(l,x,yb+12*kf);if(!small){cx.fillStyle='rgba(201,215,229,.7)';cx.font=F('',11);cx.fillText(ok?Math.round(T)+' K':'',x,yb+26*kf)}});
+  /* temperature scale */
+  const lx=CW-236,ly=26,lw=200,lg=cx.createLinearGradient(lx,0,lx+lw,0);for(let k=0;k<=10;k++)lg.addColorStop(k/10,rgba(tcol(220+1700*k/10),1));cx.fillStyle=lg;cx.fillRect(lx,ly,lw,7);
+  if(small)return;cx.font=F('',11);cx.fillStyle='rgba(201,215,229,.8)';cx.textAlign='left';cx.fillText('220',lx,ly+21);cx.textAlign='right';cx.fillText('1920 K',lx+lw,ly+21);cx.textAlign='center';cx.fillText('total temperature',lx+lw/2,ly+21)}
 function newP(G,init){const by=G.a>0&&Math.random()<G.a/(1+G.a)*0.8,sg=Math.random()<0.5?-1:1,x0=G.a>0&&!by?G.xc0-30:G.x0-40;
-  return {by,sg,f:0.1+Math.random()*0.8,x:init?(by?G.x0+Math.random()*(G.xby-G.x0):x0+Math.random()*(G.xn-x0)):(by?G.x0-40:x0),T:R.Tt0}}
+  return {by,sg,f:0.12+Math.random()*0.76,x:init?(by?G.x0+Math.random()*(G.xby-G.x0):x0+Math.random()*(G.xn-x0)):(by?G.x0-40:x0),T:R.Tt0}}
 let vis=true;new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!reduce)requestAnimationFrame(loop)}).observe(cv);
 function loop(ts){if(!vis)return;drawEngine(ts);requestAnimationFrame(loop)}
 $('bpr').addEventListener('input',()=>{parts=[]});

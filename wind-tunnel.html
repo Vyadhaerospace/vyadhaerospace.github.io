@@ -15,7 +15,7 @@ main.wrap{margin-top:-30px;position:relative;z-index:2}
 .hud{position:absolute;left:16px;top:14px;display:flex;gap:18px;flex-wrap:wrap;pointer-events:none}
 .hud div{color:#C9D7E5;font-size:12px;background:rgba(6,17,31,.74);padding:8px 12px;border-radius:10px}.hud b{display:block;color:#fff;font-weight:400;font-size:24px;font-stretch:108%;font-variant-numeric:tabular-nums}
 .legend{position:absolute;right:16px;top:14px;color:#C9D7E5;font-size:11px;text-align:right;pointer-events:none;background:rgba(6,17,31,.74);padding:8px 12px;border-radius:10px}
-.legend i{display:block;width:150px;height:8px;margin:5px 0 3px auto;border-radius:2px;background:linear-gradient(90deg,#2B6CD8,#7FB2F0,#EAF1F8,#F2A65A,#D9452E)}
+.legend i{display:block;width:150px;height:8px;margin:5px 0 3px auto;border-radius:2px;background:linear-gradient(90deg,#82D2FF,#2C7AD6,#0D223A,#C46830,#FFC478);box-shadow:0 0 0 1px rgba(255,255,255,.12)}
 .view{position:absolute;right:14px;bottom:12px;display:flex;gap:4px}
 .view button{font:inherit;font-size:12px;padding:6px 10px;border:1px solid rgba(255,255,255,.25);background:rgba(6,17,31,.7);color:#B8C8D8;border-radius:2px;cursor:pointer}
 .view button[aria-pressed="true"]{background:#fff;color:#06111F;border-color:#fff}
@@ -184,13 +184,13 @@ const cv=$('cv'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,X0=-0.62,X1=1.78
 const sx=x=>(x-X0)/(X1-X0)*W,sy=y=>H-(y-Y0)/(Y1-Y0)*H;
 const PC=0.25;let CA=1,SA=0;const toBody=(x,y)=>{const dx=x-PC;return [dx*CA-y*SA+PC,dx*SA+y*CA]},toDisp=(x,y)=>{const dx=x-PC;return [dx*CA+y*SA+PC,-dx*SA+y*CA]};
 let GX=150,GY=70;let R=null,geo=null,field=null,bg=document.createElement('canvas');bg.width=GX;bg.height=GY;
-function cmap(cp){const s=Math.max(-1,Math.min(1,cp<0?cp/1.6:cp));const st=[[-1,[30,96,214]],[-0.5,[96,166,245]],[0,[214,232,246]],[0.5,[255,176,92]],[1,[235,84,60]]];
+function cmap(cp){const s=Math.max(-1,Math.min(1,cp<0?cp/1.6:cp));const st=[[-1,[130,210,255]],[-0.5,[44,122,214]],[0,[13,34,58]],[0.5,[196,104,48]],[1,[255,196,120]]];
   for(let i=0;i<4;i++){const [a,ca]=st[i],[b,cb]=st[i+1];if(s<=b){const f=(s-a)/(b-a);return ca.map((v,k)=>Math.round(v+(cb[k]-v)*f))}}return st[4][1]}
 let BF=null,PR=null;
 function buildField(){GX=150;GY=70;bg.width=GX;bg.height=GY;const u=new Float32Array(GX*GY),v=new Float32Array(GX*GY),inb=new Uint8Array(GX*GY),img=bg.getContext('2d').createImageData(GX,GY);
   const F=BF,ca=Math.cos(R.a),sa=Math.sin(R.a),fx=F.NXb/(F.BX1-F.BX0),fy=F.NYb/(F.BY1-F.BY0);const YM=Math.max(...R.Y.map(Math.abs))+0.01;
   for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const x=X0+(i+0.5)/GX*(X1-X0),y=Y1-(j+0.5)/GY*(Y1-Y0),k=j*GX+i;
-    const bp=toBody(x,y);if(bp[0]>-0.01&&bp[0]<1.01&&Math.abs(bp[1])<YM&&inside(R,bp[0],bp[1])){inb[k]=1;img.data.set([10,22,38,255],k*4);continue}
+    const bp=toBody(x,y);if(bp[0]>-0.01&&bp[0]<1.01&&Math.abs(bp[1])<YM&&inside(R,bp[0],bp[1])){inb[k]=1;img.data.set([13,34,58,255],k*4);continue}
     const fi=(bp[0]-F.BX0)*fx-0.5,fj=(bp[1]-F.BY0)*fy-0.5,i0=Math.max(0,Math.min(F.NXb-2,Math.floor(fi))),j0=Math.max(0,Math.min(F.NYb-2,Math.floor(fj))),tx=Math.min(1,Math.max(0,fi-i0)),ty=Math.min(1,Math.max(0,fj-j0));
     let wb;const q=j0*F.NXb+i0;
     if(F.inb[q]||F.inb[q+1]||F.inb[q+F.NXb]||F.inb[q+F.NXb+1])wb=velAt(R,bp[0],bp[1]);
@@ -208,12 +208,21 @@ const NP=matchMedia('(max-width:700px)').matches?420:900,P=[];
 function seed(p,first){p.x=first?X0+Math.random()*(X1-X0):X0+Math.random()*0.05;p.y=Y0+Math.random()*(Y1-Y0);p.h=[];p.age=0}
 for(let i=0;i<NP;i++){const p={};seed(p,true);P.push(p)}
 let VIEW='both';const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function draw(){ctx.imageSmoothingEnabled=true;if(VIEW==='flow'){ctx.fillStyle='#06111F';ctx.fillRect(0,0,W,H)}else{ctx.drawImage(bg,0,0,W,H);if(VIEW==='both'){ctx.fillStyle='rgba(6,17,31,.24)';ctx.fillRect(0,0,W,H)}}
-  if(VIEW!=='press'){const dt=0.0042;ctx.lineCap='round';
-    for(const p of P){if(!reduce){for(let s=0;s<2;s++){const v1=samp(p.x,p.y);if(!v1){seed(p,false);break}const xm=p.x+v1[0]*dt/2,ym=p.y+v1[1]*dt/2,v2=samp(xm,ym);if(!v2){seed(p,false);break}p.x+=v2[0]*dt;p.y+=v2[1]*dt}
-        p.h.push([p.x,p.y]);if(p.h.length>14)p.h.shift();if(p.x>X1-0.01)seed(p,false)}
-      if(p.h.length>1){ctx.beginPath();ctx.moveTo(sx(p.h[0][0]),sy(p.h[0][1]));for(const q of p.h)ctx.lineTo(sx(q[0]),sy(q[1]));ctx.strokeStyle=VIEW==='flow'?'rgba(165,212,255,.75)':'rgba(255,255,255,.8)';ctx.lineWidth=1.4;ctx.stroke()}}}
-  ctx.beginPath();for(let i=0;i<R.X.length;i++){const d=toDisp(R.X[i],R.Y[i]);i?ctx.lineTo(sx(d[0]),sy(d[1])):ctx.moveTo(sx(d[0]),sy(d[1]))}ctx.closePath();ctx.fillStyle='#0F2236';ctx.fill();ctx.strokeStyle='#DCE7F2';ctx.lineWidth=1.5;ctx.stroke();
+/* streaklines: particles leave fading trails on their own layer, like smoke in a real tunnel */
+const TR=document.createElement('canvas');TR.width=W;TR.height=H;const tctx=TR.getContext('2d');let trailReset=true;
+function staticLines(){tctx.clearRect(0,0,W,H);tctx.lineWidth=1.1;tctx.strokeStyle=VIEW==='flow'?'rgba(150,205,255,.8)':'rgba(240,248,255,.7)';
+  for(let k=0;k<46;k++){let x=X0+0.002,y=Y0+(k+0.5)/46*(Y1-Y0);tctx.beginPath();tctx.moveTo(sx(x),sy(y));for(let n=0;n<700;n++){const v=samp(x,y);if(!v)break;x+=v[0]*0.004;y+=v[1]*0.004;tctx.lineTo(sx(x),sy(y));if(x>X1-0.01)break}tctx.stroke()}}
+function draw(){ctx.imageSmoothingEnabled=true;if(VIEW==='flow'){ctx.fillStyle='#06111F';ctx.fillRect(0,0,W,H)}else{ctx.drawImage(bg,0,0,W,H);if(VIEW==='both'){ctx.fillStyle='rgba(6,17,31,.14)';ctx.fillRect(0,0,W,H)}}
+  if(VIEW!=='press'){
+    if(reduce){staticLines()}else{
+      if(trailReset){tctx.clearRect(0,0,W,H);trailReset=false}
+      tctx.globalCompositeOperation='destination-out';tctx.fillStyle='rgba(0,0,0,.075)';tctx.fillRect(0,0,W,H);tctx.globalCompositeOperation='source-over';
+      tctx.lineCap='round';tctx.lineWidth=1.15;tctx.strokeStyle=VIEW==='flow'?'rgba(150,205,255,.9)':'rgba(240,248,255,.62)';tctx.beginPath();const dt=0.0042;
+      for(const p of P){const x0=p.x,y0=p.y;let ok=true;for(let s=0;s<2;s++){const v1=samp(p.x,p.y);if(!v1){ok=false;break}const xm=p.x+v1[0]*dt/2,ym=p.y+v1[1]*dt/2,v2=samp(xm,ym);if(!v2){ok=false;break}p.x+=v2[0]*dt;p.y+=v2[1]*dt}
+        if(!ok||p.x>X1-0.01){seed(p,false);continue}tctx.moveTo(sx(x0),sy(y0));tctx.lineTo(sx(p.x),sy(p.y))}
+      tctx.stroke()}
+    ctx.drawImage(TR,0,0)}
+  ctx.beginPath();for(let i=0;i<R.X.length;i++){const d=toDisp(R.X[i],R.Y[i]);i?ctx.lineTo(sx(d[0]),sy(d[1])):ctx.moveTo(sx(d[0]),sy(d[1]))}ctx.closePath();const ag=ctx.createLinearGradient(0,sy(0.12),0,sy(-0.12));ag.addColorStop(0,'#5E7389');ag.addColorStop(.45,'#2C3D50');ag.addColorStop(1,'#151F2B');ctx.fillStyle=ag;ctx.fill();ctx.strokeStyle='rgba(230,238,246,.9)';ctx.lineWidth=1.3;ctx.stroke();
   // lift arrow at quarter chord
   const ax=sx(0.25),ay=sy(0.02),len=Math.max(-1.6,Math.min(2.2,R.cl))*90;const ex=ax,ey=ay-len;
   ctx.strokeStyle='#7DF0B0';ctx.fillStyle='#7DF0B0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ex,ey);ctx.stroke();
@@ -264,7 +273,7 @@ $('presets').innerHTML=PRE.map(c=>`<button type="button" data-c="${c}">NACA ${c}
 document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{$('code').value=b.dataset.c;run()});
 let tmr;['code','V','c','alt'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(run,120)}));
 let busy=false;$('aoa').addEventListener('input',()=>{if(busy)return;busy=true;requestAnimationFrame(()=>{run(true);busy=false})});$('aoa').addEventListener('change',()=>run(false));
-document.querySelectorAll('.view button').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;document.querySelectorAll('.view button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(reduce)draw()});
+document.querySelectorAll('.view button').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;trailReset=true;document.querySelectorAll('.view button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(reduce)draw()});
 /* ---------- lab record (see labrecord.js) ---------- */
 window.LabRecordData=function(){if(!R||!PR||!geo)return null;
   const n=(v,d)=>v==null||!isFinite(v)?'–':(v<0?'−':'')+Math.abs(v).toFixed(d),code=lastCode,a=+$('aoa').value,V=+$('V').value,c=+$('c').value,rho=+$('alt').value,mu=1.81e-5;
