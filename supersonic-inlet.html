@@ -358,7 +358,7 @@ function ductGeometry(plug){if(!GEO)return null;const {C,L,S:Sp,ht}=GEO,th=GEO.t
 let plugNow=0.75,plugStep=0,lastReadStep=0,sim=null,run=true,spf=6,lastT=0,lastRead=0,DATA=null,grid=null,hist=[],mode='settling',crossSteps=1,cfdOK=true,curRun=null;
 const glc=$('gl'),ov=$('ov'),og=ov.getContext('2d'),QS=new URLSearchParams(location.search);
 function polysFor(dg,hh){const toC=p=>[(p[0]-dg.xMin)/hh,p[1]/hh];return [dg.body.map(toC),dg.cowl.map(toC)]}
-function rebuild(){if(!cfdOK)return;S.crit=null;if(S.auto)S.plug=1.1;plugNow=Math.min(S.plug,0.75);const dg=ductGeometry(plugNow);grid=null;if(!dg){if(sim)sim.reset();draw();return}
+function rebuild(){if(!cfdOK)return;S.crit=null;S.lastMf=null;S.choked=false;if(S.auto)S.plug=1.1;plugNow=Math.min(S.plug,0.75);const dg=ductGeometry(plugNow);grid=null;if(!dg){if(sim)sim.reset();draw();return}
   const mob=matchMedia('(max-width:700px)').matches,qc=+QS.get('cells'),cells=qc>5000&&qc<400000?qc:mob?52000:118000,Lx=dg.xMax-dg.xMin,Ly=dg.yTop,h=Math.sqrt(Lx*Ly/cells);
   /* start a little below the expected critical plug (finer grids resolve the sharp plug contraction, which then passes less air per unit area) */
   if(S.auto)S.plug=0.92*Math.min(1.3,Math.max(1.0,1.04+0.19*(cells-24000)/94000));
@@ -406,20 +406,21 @@ function measure(){if(!sim||!grid)return;DATA=sim.read();/* off design the shock
       /* inlet control, approached from the subcritical side as in a wind-tunnel test: while air spills, the terminal shock stands
          ahead of the lip and the choked plug passes air in proportion to its area, so open it by the measured shortfall.
          The first plug with no spillage puts the shock at the lip: that is the critical point. */
-      if(mf<(S.crit?0.955:0.975)*tgt&&S.plug<1.6){S.plug=Math.min(1.6,S.plug*Math.min(1.10,Math.max(1.015,0.99/mf)));applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…';return}
-      S.crit=S.plug}
+      if(mf<(S.crit?0.955:0.975)*tgt&&S.plug<1.6&&!(S.lastMf!=null&&mf-S.lastMf<0.008&&S.plug>1.05)){S.lastMf=mf;S.plug=Math.min(1.6,S.plug*Math.min(1.10,Math.max(1.015,0.99/mf)));applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…';return}
+      if(mf<0.955*tgt)S.choked=true;S.crit=S.plug}
     if(settled){const Mi=entranceMach();
-      const nm=mfrA<0.97*tgt?'sub':Mi>1.05?'super':'crit';if(nm!==mode||!curRun.done){mode=nm;if(!curRun.done){curRun.done=true;RUNS.push({key:curveKey,plug:S.plug,mfr:mfrA,rec:recA,rake:rakeA,mode});chart2()}explain()}}
+      const nm=mfrA<0.97*tgt?(S.choked?'choke':'sub'):Mi>1.05?'super':'crit';if(nm!==mode||!curRun.done){mode=nm;if(!curRun.done){curRun.done=true;RUNS.push({key:curveKey,plug:S.plug,mfr:mfrA,rec:recA,rake:rakeA,mode});chart2()}explain()}}
     else if(since>12*crossSteps){const a=hist.slice(-24),mean=k=>a.reduce((s,x)=>s+x[k],0)/a.length;mfrA=mean(0);recA=mean(1);const nm=mfrA<0.97*tgt?'unsteady':'super';if(nm!==mode){mode=nm;explain()}}}
   $('oCfd').textContent=f(recA,3);$('oCfdS').textContent=settled?`mixed out; rake average ${f(rakeA,3)} is ${f(rakeA/recF()*100,1)}% of shock theory`:'settling…';
   $('oMfr').textContent=f(mfrA>1&&mfrA<1.03?1:Math.min(mfrA,1.2),2);$('oMfrS').textContent=mfrA<0.97?`${f((1-mfrA)*100,1)}% of the air spills${tgt<0.995?`; theory ${f((1-tgt)*100,1)}% from the ramp shocks`:''}`:'1.00 means no spillage';
   status(settled)}
-function status(settled){const lab={settling:S.auto?'Inlet control: finding the critical point…':'Flow settling…',crit:'Critical: terminal shock at the lip',super:'Supercritical: shock swallowed into the duct',sub:'Subcritical: shock ahead of the lip, air spilling',unsteady:'Subcritical and unsteady: the shock oscillates (buzz)'};
+function status(settled){const lab={settling:S.auto?'Inlet control: finding the critical point…':'Flow settling…',crit:'Critical: terminal shock at the lip',super:'Supercritical: shock swallowed into the duct',sub:'Subcritical: shock ahead of the lip, air spilling',choke:'Duct throat choked: the inlet cannot swallow more air',unsteady:'Subcritical and unsteady: the shock oscillates (buzz)'};
   $('status').innerHTML=`<span class="k">${lab[mode]}</span><span>Mach ${f(S.M,2)}${Math.abs(S.M-S.Md)>0.01?' (designed for '+f(S.Md,2)+')':''} · ${grid?grid.nx+' × '+grid.ny+' cells':''} · ${sim?f(sim.steps,0):0} steps</span>`}
 function explain(){const t={settling:'The solver starts from uniform supersonic flow everywhere and marches in time. Watch the ramp shocks form, then the terminal shock travel up the duct from the engine plug and find its place.',
   crit:'The terminal normal shock stands at the cowl lip. Almost all the captured air enters and the recovery is close to its best. This is the point an engine control system tries to hold.',
   super:'The engine accepts more air than the inlet can supply at critical conditions, so the terminal shock has been swallowed into the duct. The flow behind the lip stays supersonic and reflects off the walls in a train of oblique shocks before a strong shock slows it down, so more total pressure is lost. Close the plug a little to bring the shock back to the lip.',
   sub:'The engine accepts less air than the inlet captures, so the back pressure has pushed the terminal shock out ahead of the cowl lip. It bends into a bow shock and part of the stream tube spills around the cowl, adding drag. Recovery stays near its best until the spillage becomes large.',
+  choke:'Opening the engine plug no longer brings in more air. At this flight Mach number the narrowest part of the duct, just inside the cowl lip, cannot pass all the air the shocks deliver once the total-pressure losses are counted, so it chokes and holds the terminal shock out ahead of the lip; the extra air spills around the cowl. Real inlets avoid this with a variable ramp or bleed that opens the throat. Try moving the cowl lip up in the design panel to widen the throat.',
   unsteady:'The terminal shock is standing ahead of the lip and not settling. Strongly subcritical inlets can oscillate like this; in aircraft it is called buzz, and it can stall the engine. Open the plug a little.'};
   $('explain').innerHTML=`<p>${t[mode]}</p><p style="margin-top:10px">The engine is represented by a choked plug at the end of the duct, as in wind-tunnel inlet tests. Its throat area sets how much air the engine swallows: closing it raises the back pressure. Switch to Schlieren to see every shock and slip line.</p>`}
 function legend(){const v=S.view,lg=$('legend');if(v==='design'||v==='2'){lg.style.display='none';return}lg.style.display='';
