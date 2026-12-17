@@ -394,7 +394,7 @@ function entranceMach(){const {nx,h,dg}=grid,sol=sim.solid(),{L,S:Sp}=GEO,th=GEO
 /* measure recovery and mass flow at the engine face, just ahead of the plug */
 /* mixed-out state: the uniform flow with the same mass, momentum and energy fluxes, as a real (turbulent) duct delivers to the engine */
 function mixedOut(F1,F2,A,H,ptinf){const a=(G+1)/(2*(G-1)),b=-G/(G-1)*F2/F1,d=b*b-4*a*H;if(!(F1>0)||d<0)return null;const u=(-b-Math.sqrt(d))/(2*a),p=(F2-F1*u)/A,r=F1/(u*A),M=u/Math.sqrt(G*p/r);return p>0&&r>0?p*V.ptp(M)/ptinf:null}
-function measure(){if(!sim||!grid)return;DATA=sim.read();const {nx,ny,h,dg}=grid,i=Math.round((dg.xFace-dg.xMin)/h),axi=S.t==='axi',ptinf=V.ptp(S.M)/G,sol=sim.solid();let m=0,mp=0,F2=0,A=0,Hs=0;
+function measure(){if(!sim||!grid)return;DATA=sim.read();/* off design the shocks spill air ahead of the lip, so the best possible capture is the theoretical mass flow ratio, not 1 */const tgt=MFR==null?0.75:Math.min(1,MFR);const {nx,ny,h,dg}=grid,i=Math.round((dg.xFace-dg.xMin)/h),axi=S.t==='axi',ptinf=V.ptp(S.M)/G,sol=sim.solid();let m=0,mp=0,F2=0,A=0,Hs=0;
   for(let j=0;j<ny;j++){const y=(j+0.5)*h;if(y<dg.yFe||y>dg.yCe||sol[j*nx+i])continue;const [r,u,v,p]=sim.prim(DATA,(j*nx+i)*4),c=Math.sqrt(G*p/r),M=Math.hypot(u,v)/c,w=axi?2*Math.PI*(j+0.5):1,dm=r*u*w;
     m+=dm;mp+=dm*p*V.ptp(M)/ptinf*(M>1?V.normal(M,G).pt:1);F2+=(r*u*u+p)*w;A+=w;Hs+=dm*(G/(G-1)*p/r+0.5*(u*u+v*v))}
   const cap=(axi?Math.PI*grid.capC*grid.capC:grid.capC)*S.M,mfr=m/cap,rake=m>0?mp/m:0,rec=mixedOut(m,F2,A,Hs/m,ptinf)??rake;if(!isFinite(mfr)||!isFinite(rec))return;hist.push([mfr,rec,rake]);if(hist.length>60)hist.shift();
@@ -406,13 +406,13 @@ function measure(){if(!sim||!grid)return;DATA=sim.read();const {nx,ny,h,dg}=grid
       /* inlet control, approached from the subcritical side as in a wind-tunnel test: while air spills, the terminal shock stands
          ahead of the lip and the choked plug passes air in proportion to its area, so open it by the measured shortfall.
          The first plug with no spillage puts the shock at the lip: that is the critical point. */
-      if(mf<(S.crit?0.955:0.975)&&S.plug<1.6){S.plug=Math.min(1.6,S.plug*Math.min(1.10,Math.max(1.015,0.99/mf)));applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…';return}
+      if(mf<(S.crit?0.955:0.975)*tgt&&S.plug<1.6){S.plug=Math.min(1.6,S.plug*Math.min(1.10,Math.max(1.015,0.99/mf)));applyPlug(S.plug);plugText();hist=[];curRun.from=sim.steps;status(false);$('oCfdS').textContent='finding the critical point…';return}
       S.crit=S.plug}
     if(settled){const Mi=entranceMach();
-      const nm=mfrA<0.97?'sub':Mi>1.05?'super':'crit';if(nm!==mode||!curRun.done){mode=nm;if(!curRun.done){curRun.done=true;RUNS.push({key:curveKey,plug:S.plug,mfr:mfrA,rec:recA,rake:rakeA,mode});chart2()}explain()}}
-    else if(since>12*crossSteps){const a=hist.slice(-24),mean=k=>a.reduce((s,x)=>s+x[k],0)/a.length;mfrA=mean(0);recA=mean(1);const nm=mfrA<0.97?'unsteady':'super';if(nm!==mode){mode=nm;explain()}}}
+      const nm=mfrA<0.97*tgt?'sub':Mi>1.05?'super':'crit';if(nm!==mode||!curRun.done){mode=nm;if(!curRun.done){curRun.done=true;RUNS.push({key:curveKey,plug:S.plug,mfr:mfrA,rec:recA,rake:rakeA,mode});chart2()}explain()}}
+    else if(since>12*crossSteps){const a=hist.slice(-24),mean=k=>a.reduce((s,x)=>s+x[k],0)/a.length;mfrA=mean(0);recA=mean(1);const nm=mfrA<0.97*tgt?'unsteady':'super';if(nm!==mode){mode=nm;explain()}}}
   $('oCfd').textContent=f(recA,3);$('oCfdS').textContent=settled?`mixed out; rake average ${f(rakeA,3)} is ${f(rakeA/recF()*100,1)}% of shock theory`:'settling…';
-  $('oMfr').textContent=f(mfrA>1&&mfrA<1.03?1:Math.min(mfrA,1.2),2);$('oMfrS').textContent=mfrA<0.97?`${f((1-mfrA)*100,1)}% of the air spills`:'1.00 means no spillage';
+  $('oMfr').textContent=f(mfrA>1&&mfrA<1.03?1:Math.min(mfrA,1.2),2);$('oMfrS').textContent=mfrA<0.97?`${f((1-mfrA)*100,1)}% of the air spills${tgt<0.995?`; theory ${f((1-tgt)*100,1)}% from the ramp shocks`:''}`:'1.00 means no spillage';
   status(settled)}
 function status(settled){const lab={settling:S.auto?'Inlet control: finding the critical point…':'Flow settling…',crit:'Critical: terminal shock at the lip',super:'Supercritical: shock swallowed into the duct',sub:'Subcritical: shock ahead of the lip, air spilling',unsteady:'Subcritical and unsteady: the shock oscillates (buzz)'};
   $('status').innerHTML=`<span class="k">${lab[mode]}</span><span>Mach ${f(S.M,2)}${Math.abs(S.M-S.Md)>0.01?' (designed for '+f(S.Md,2)+')':''} · ${grid?grid.nx+' × '+grid.ny+' cells':''} · ${sim?f(sim.steps,0):0} steps</span>`}
