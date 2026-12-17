@@ -30,38 +30,114 @@ main.wrap{margin-top:-30px;position:relative;z-index:2}
 .hist th{color:var(--mute);font-weight:600;font-size:13px}
 .pattern{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-top:26px}
 .pattern div{background:#fff;padding:16px 18px}.pattern b{display:block;font-weight:300;font-stretch:112%;font-size:30px}.pattern span{font-size:13px;color:var(--mute)}
-/* exam */
-#exam{display:none;position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto}
-.xbar{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 22px}
-.xbar b{font-weight:500}.xbar .tm{font-variant-numeric:tabular-nums;font-size:20px;font-weight:500;padding:4px 12px;border:1px solid rgba(255,255,255,.3);border-radius:2px}
-.xbar .tm.low{background:#C0392B;border-color:#C0392B}
-.xwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;max-width:1240px;margin:18px auto;padding:0 18px}
-.qcard{background:#fff;border:1px solid var(--line);border-radius:4px;padding:26px 28px;min-height:420px}
-.qhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
-.qtext{font-size:17px;line-height:1.65}
-.opts{margin-top:20px;display:grid;gap:10px}
-.opts label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line2);border-radius:3px;padding:12px 14px;cursor:pointer;font-size:16px}
-.opts label:hover{border-color:var(--ink)}
-.opts input{margin-top:4px}
-.opts label.sel{border-color:var(--accent);background:#F2F7FD}
-.opts .k{font-weight:600;color:var(--mute);min-width:18px}
-.nat{margin-top:22px}.nat input{font:inherit;font-size:20px;padding:10px 12px;border:1px solid var(--line2);border-radius:2px;width:240px;font-variant-numeric:tabular-nums}
-.nat p{font-size:13px;color:var(--mute);margin-top:8px}
-.qacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
-.qacts .sp{flex:1}
-.side{background:#fff;border:1px solid var(--line);border-radius:4px;padding:18px;align-self:start;position:sticky;top:70px}
-.side h4{font-size:14px;font-weight:600;margin:4px 0 10px}
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:46vh;overflow:auto;padding:2px}
-.grid button{font:inherit;font-size:13px;height:34px;border:1px solid var(--line2);background:#fff;border-radius:3px;cursor:pointer;font-variant-numeric:tabular-nums}
-.grid button.v{background:#FDECEA;border-color:#F0B4AC}.grid button.a{background:#1E8E5A;border-color:#1E8E5A;color:#fff}
-.grid button.m{background:#6B4FBB;border-color:#6B4FBB;color:#fff}.grid button.am{background:#6B4FBB;border-color:#1E8E5A;color:#fff;box-shadow:inset 0 -4px 0 #1E8E5A}
-.grid button.cur{outline:2px solid var(--ink);outline-offset:1px}
-.key{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:12px;color:var(--mute);margin:14px 0}
-.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line2)}
-.secs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.secs button{font:inherit;font-size:12px;padding:5px 9px;border:1px solid var(--line2);background:#fff;border-radius:2px;cursor:pointer}
-.secs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* exam: laid out like the GATE computer-based test */
+.cbt{display:none;position:fixed;inset:0;z-index:60;background:#fff;color:#111;font:14px/1.5 Arial,Helvetica,sans-serif;flex-direction:column}
+body.cbt-on{overflow:hidden}body.cbt-on .cbt.on{display:flex}
+.c-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;border-bottom:1px solid #C9D3DF;background:#fff;min-height:54px}
+.c-top .c-l{display:flex;align-items:center;gap:10px}.c-top .c-l b{display:block;font-size:16px;color:#1B3A66}.c-top .c-l span{font-size:12px;color:#5C6B7A}
+.c-top .c-r{display:flex;gap:6px}
+.c-link{display:inline-flex;align-items:center;gap:6px;font:13px Arial,Helvetica,sans-serif;color:#1B3A66;background:#F3F6FA;border:1px solid #C9D3DF;border-radius:3px;padding:6px 10px;cursor:pointer}
+.c-link:hover{background:#E6EDF6}.c-link svg{width:16px;height:16px}
+.c-blue{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2F5D9E;color:#fff;padding:6px 16px;font-weight:700;font-size:14px}
+.c-blue .c-link{background:#fff;border-color:#fff;font-weight:700}
+.c-body{flex:1;display:flex;min-height:0}
+.c-main{flex:1;display:flex;flex-direction:column;min-width:0;border-right:1px solid #C9D3DF}
+.c-secbar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#EEF2F7;border-bottom:1px solid #C9D3DF;flex-wrap:wrap}
+.c-lab{font-weight:700;font-size:13px;color:#333;margin-right:4px}
+.c-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.c-tabs button{font:13px Arial,Helvetica,sans-serif;border:1px solid #8FA7C7;background:#fff;color:#1B3A66;border-radius:3px 3px 0 0;padding:6px 12px;cursor:pointer}
+.c-tabs button.on{background:#3D7CC9;border-color:#3D7CC9;color:#fff;font-weight:700}
+.c-time{margin-left:auto;font-size:14px;color:#111}.c-time b{font-variant-numeric:tabular-nums;font-size:16px}.c-time.low b{color:#C62828}
+.c-pal{display:none}
+.c-qtype{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 14px;font-size:13px;border-bottom:1px solid #DDE3EA;color:#333}
+.c-qtype b{color:#111}.c-qtype .neg{color:#C62828}
+.c-scroll{flex:1;overflow:auto;padding:12px 18px 24px}
+.c-qno{font:700 15px Arial,Helvetica,sans-serif;color:#111;padding:6px 0 10px;border-bottom:1px solid #DDE3EA;margin-bottom:14px}
+.c-qtext{font-size:16px;line-height:1.7;max-width:62em}
+.c-opts{margin-top:16px;display:grid;gap:4px;max-width:62em}
+.c-opts label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:3px;cursor:pointer;font-size:15.5px}
+.c-opts label:hover{background:#F2F6FB}
+.c-opts input{margin-top:5px;width:16px;height:16px;accent-color:#2F6DBA;flex:none}
+.c-opts .k{font-weight:700;min-width:22px}
+.c-nat{margin-top:18px}
+.c-nat input{font:20px Consolas,Menlo,monospace;width:230px;max-width:100%;padding:8px 10px;border:1px solid #8FA7C7;border-radius:2px;background:#FFFDF2}
+.c-nat input:focus{outline:2px solid #3D7CC9}
+.c-kp{display:grid;grid-template-columns:repeat(3,58px);gap:5px;margin-top:10px}
+.c-kp button{font:700 15px Arial,Helvetica,sans-serif;height:38px;border:1px solid #A9B4C2;border-radius:3px;background:linear-gradient(#fff,#E3E8EE);cursor:pointer}
+.c-kp button:hover{background:linear-gradient(#fff,#D4DDE8)}.c-kp .w{grid-column:span 3;font-weight:400;font-size:13px}
+.c-hint{font-size:12.5px;color:#5C6B7A;margin-top:8px}
+.c-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid #C9D3DF;background:#F7F9FC}
+.c-actions>div{display:flex;gap:8px;flex-wrap:wrap}
+.c-btn{font:13.5px Arial,Helvetica,sans-serif;border:1px solid #9AA6B5;background:linear-gradient(#fff,#E9EDF2);color:#111;border-radius:3px;padding:8px 14px;cursor:pointer;min-height:36px}
+.c-btn:hover{background:linear-gradient(#fff,#DCE3EC)}.c-btn:disabled{opacity:.5;cursor:not-allowed}
+.c-save{background:linear-gradient(#4E8DDC,#2F6DBA);border-color:#2C64AA;color:#fff;font-weight:700}.c-save:hover{background:linear-gradient(#5B96E0,#2A63AA)}
+.c-side{width:300px;flex:none;display:flex;flex-direction:column;background:#EAF2FB;min-height:0}
+.c-cand{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border-bottom:1px solid #C9D3DF}
+.c-cand svg{width:44px;height:52px;flex:none;border:1px solid #C9D3DF;background:#F3F6FA}.c-cand b{font-size:14px;color:#1B3A66;word-break:break-word}
+.c-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 6px;padding:10px 12px;font-size:12px;color:#222;border-bottom:1px solid #C9D3DF;background:#fff}
+.c-legend div{display:flex;align-items:center;gap:6px}.c-legend .full{grid-column:1/-1}
+.c-legend .pb{width:30px;height:27px;font-size:12px;cursor:default}
+.c-sechead{background:#2F5D9E;color:#fff;font-weight:700;font-size:13px;padding:6px 12px}
+.c-choose{font-weight:700;font-size:13px;padding:8px 12px 4px;color:#222}
+.c-pgrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(5,44px);gap:12px 10px;align-content:start;padding:6px 12px 14px}
+.pc{position:relative;width:44px;height:40px}
+.pb{width:44px;height:40px;border:0;padding:0;font:700 14px Arial,Helvetica,sans-serif;color:#fff;cursor:pointer;display:grid;place-items:center;position:relative}
+.pb.nv{background:linear-gradient(#F4F4F4,#DADADA);color:#222;border:1px solid #AFAFAF;border-radius:3px}
+.pb.na{background:linear-gradient(#F0623F,#D2401E);clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);padding-bottom:6px}
+.pb.an{background:linear-gradient(#4CB75A,#2E8B3C);clip-path:polygon(0 30%,50% 0,100% 30%,100% 100%,0 100%);padding-top:7px}
+.pb.mk,.pb.am{background:linear-gradient(#8558D1,#5C35A8);border-radius:50%;width:40px;margin-left:2px}
+.pb.am::after{content:"";position:absolute;right:-3px;bottom:-2px;width:15px;height:15px;border-radius:50%;background:#2E8B3C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E") center/12px no-repeat;border:1.5px solid #fff}
+.c-legend .pb.am::after{width:12px;height:12px;background-size:9px}
+.pc.cur::after{content:"";position:absolute;left:6px;right:6px;bottom:-7px;height:3px;border-radius:2px;background:#1C6BC2}
+.pb:focus-visible,.c-btn:focus-visible,.c-tabs button:focus-visible,.c-link:focus-visible,.c-kp button:focus-visible{outline:2px solid #1C6BC2;outline-offset:2px}
+.c-subbar{padding:10px 12px;border-top:1px solid #C9D3DF;background:#DCE8F6;display:flex;gap:8px}
+.c-subbar .c-btn{flex:1}
+.c-ins{max-width:880px}
+.c-ins h2{font:700 18px Arial,Helvetica,sans-serif;color:#1B3A66;margin:4px 0 12px}
+.c-ins h3{font:700 15px Arial,Helvetica,sans-serif;margin:18px 0 6px;color:#111}
+.c-ins ol{margin:0 0 0 22px;display:grid;gap:6px}.c-ins li{line-height:1.6}
+.c-ins .lgl{display:grid;gap:6px;margin:8px 0 4px}.c-ins .lgl div{display:flex;align-items:center;gap:10px}.c-ins .lgl .pb{width:34px;height:30px;font-size:12px;cursor:default;flex:none}
+.c-ins table{border-collapse:collapse;margin-top:6px;font-size:13.5px}.c-ins td,.c-ins th{border:1px solid #C9D3DF;padding:5px 10px;text-align:left}.c-ins th{background:#EEF2F7}
+.c-agree{display:flex;gap:10px;align-items:flex-start;margin-top:20px;padding:12px 14px;border:1px solid #C9D3DF;background:#F7F9FC;border-radius:3px;cursor:pointer}
+.c-agree input{width:17px;height:17px;margin-top:2px;accent-color:#2F6DBA}
+.c-namef{display:block;margin-top:12px;font-size:13.5px}.c-namef input{display:block;margin-top:4px;font:15px Arial,Helvetica,sans-serif;padding:7px 9px;border:1px solid #9AA6B5;border-radius:2px;width:300px;max-width:100%}
+.c-note{font-size:12.5px;color:#5C6B7A;margin-top:14px}
+.c-meta{padding:12px;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:6px 10px}.c-meta dt{color:#5C6B7A}.c-meta dd{font-weight:700;margin:0}
+dialog.c-dlg{margin:auto;border:1px solid #9AA6B5;border-radius:4px;padding:0;width:min(760px,94vw);max-height:86vh;font:14px Arial,Helvetica,sans-serif;box-shadow:0 30px 80px -20px rgba(7,20,38,.5)}
+dialog.c-dlg::backdrop{background:rgba(7,20,38,.55)}
+.c-dlg .dh{background:#2F5D9E;color:#fff;font-weight:700;padding:9px 14px;display:flex;justify-content:space-between;align-items:center}
+.c-dlg .dh button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;line-height:1}
+.c-dlg .db{padding:14px 16px;overflow:auto;max-height:calc(86vh - 110px)}
+.c-dlg .df{padding:10px 16px;border-top:1px solid #C9D3DF;display:flex;gap:8px;justify-content:center;background:#F7F9FC}
+.c-dlg table{width:100%;border-collapse:collapse;font-size:13.5px}.c-dlg td,.c-dlg th{border:1px solid #C9D3DF;padding:7px 9px;text-align:center}.c-dlg th{background:#EEF2F7}.c-dlg td:first-child,.c-dlg th:first-child{text-align:left}
+.c-dlg .qp{border-bottom:1px solid #DDE3EA;padding:10px 0}.c-dlg .qp b{color:#1B3A66}
+.c-dlg p.sure{font-weight:700;text-align:center;margin:14px 0 2px}
+.c-scrim{display:none}
+@media (max-width:900px){
+ .c-top .c-l span{display:none}.c-link span{display:none}.c-link{padding:7px}
+ .c-side{position:fixed;top:0;right:0;bottom:0;z-index:70;width:min(300px,86vw);transform:translateX(105%);transition:transform .3s;box-shadow:-20px 0 40px -20px rgba(0,0,0,.4)}
+ .cbt.palopen .c-side{transform:none}.cbt.palopen .c-scrim{display:block;position:fixed;inset:0;z-index:65;background:rgba(7,20,38,.4)}
+ .c-pal{display:inline-flex;align-items:center;gap:6px;font:700 13px Arial,Helvetica,sans-serif;border:1px solid #8FA7C7;background:#fff;color:#1B3A66;border-radius:3px;padding:6px 10px;cursor:pointer}
+ .c-pal .dot{width:10px;height:10px;border-radius:2px;background:#2E8B3C}
+ .c-time{margin-left:0}.c-secbar{gap:6px 8px}
+ .c-actions{display:grid;grid-template-columns:1fr 1fr}.c-actions>div{display:contents}.c-actions .c-btn{padding:8px 10px;font-size:13px}.c-actions .c-save{grid-column:1/-1;order:3}
+ .c-dlg table{font-size:12px}.c-dlg td,.c-dlg th{padding:5px 6px}
+ .c-scroll{padding:10px 14px 20px}.c-qtext{font-size:15.5px}
+ .c-body .c-main{border-right:0}
+ #ins .c-side{display:none}
+}
+@media (prefers-reduced-motion:reduce){.c-side{transition:none}}
+.same{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;align-items:center;margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+.same img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);box-shadow:0 24px 50px -30px rgba(7,20,38,.45);display:block}
+.same h2{font-size:24px;font-weight:400;letter-spacing:-.01em;margin-bottom:12px}
+.same ul{list-style:none;display:grid;gap:10px;margin:0 0 20px}
+.same li{position:relative;padding-left:22px;font-size:15.5px;line-height:1.55;color:var(--mute)}
+.same li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;background:#3FA34D;clip-path:polygon(0 30%,50% 0,100% 30%,100% 100%,0 100%)}
+.same-b{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:900px){.same{grid-template-columns:1fr;padding:16px}}
 /* results */
+.rv .qtext{font-size:17px;line-height:1.65}
+@media (max-width:520px){.mocks{grid-template-columns:repeat(4,1fr)}.rv .qtext{font-size:16px}}
 #result{display:none}
 .score{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:22px}
 .score div{background:#fff;padding:18px}.score span{font-size:13px;color:var(--mute)}.score b{display:block;font-weight:300;font-stretch:112%;font-size:34px;letter-spacing:-.02em}
@@ -77,11 +153,7 @@ main.wrap{margin-top:-30px;position:relative;z-index:2}
 table.sub{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:4px;overflow:hidden}
 table.sub th,table.sub td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 table.sub th:first-child,table.sub td:first-child{text-align:left}table.sub th{background:var(--bg);color:var(--mute);font-size:13px}
-dialog.cf{border:0;border-radius:4px;padding:26px 28px;width:min(440px,92vw);box-shadow:0 30px 80px -20px rgba(7,20,38,.5)}
-dialog.cf::backdrop{background:rgba(7,20,38,.6)}
-dialog.cf h3{font-size:20px;font-weight:500}dialog.cf p{color:var(--mute);font-size:15px;margin:8px 0 18px}
-@media (max-width:980px){.modes{grid-template-columns:1fr}.xwrap{grid-template-columns:1fr}.side{position:static}.score{grid-template-columns:1fr 1fr}.pattern{grid-template-columns:1fr 1fr}}
-@media (max-width:520px){.qacts{display:grid;grid-template-columns:1fr 1fr}.qacts .sp{display:none}#bNext{grid-column:1/-1;order:-1}.qcard{padding:18px}.qtext{font-size:16px}.grid{grid-template-columns:repeat(7,1fr)}.xbar{padding:10px 14px}.xbar b{font-size:14px}.nat input{width:100%}.mocks{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:980px){.modes{grid-template-columns:1fr}.score{grid-template-columns:1fr 1fr}.pattern{grid-template-columns:1fr 1fr}}
 .season{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;margin:0 0 22px;padding:20px 24px;border-radius:14px;color:#fff;background:radial-gradient(60% 140% at 90% 10%,rgba(125,227,195,.32),transparent 60%),linear-gradient(135deg,#0C2A4A,#071426);box-shadow:0 24px 60px -36px rgba(46,143,224,.7)}
 .season .cd{display:flex;align-items:baseline;gap:12px}.season .cd b{font-size:46px;font-weight:300;font-stretch:112%;letter-spacing:-.03em;line-height:1;background:linear-gradient(90deg,#A5D4FF,#7DE3C3);-webkit-background-clip:text;background-clip:text;color:transparent}
 .season .cd span{color:#C9D7E5;font-size:15px;line-height:1.4}.season .of{color:#C9D7E5;font-size:15px;max-width:30em}.season .of b{color:#fff}.season .of s{color:#8FA4BA}
@@ -98,7 +170,7 @@ dialog.cf h3{font-size:20px;font-weight:500}dialog.cf p{color:var(--mute);font-s
 <section class="pagehead"><div class="wrap">
   <p class="kicker">GATE Aerospace and Mechanical</p>
   <h1>Practise in the real GATE pattern. Know your score in seconds.</h1>
-  <p>Full-length mock tests with 65 questions in 3 hours, MCQ and NAT questions, negative marking and worked solutions. Every numerical answer is computed and checked by code.</p>
+  <p>Full-length mocks on a screen that works like the real GATE exam: question palette, Save &amp; Next, on-screen keypad and scientific calculator. 65 questions in 3 hours, negative marking, instant score and worked solutions.</p>
 </div></section>
 <main class="wrap">
   <div class="season" id="season" hidden></div>
@@ -110,6 +182,19 @@ dialog.cf h3{font-size:20px;font-weight:500}dialog.cf p{color:var(--mute);font-s
     <div class="mode"><span class="badge pro">GATE Pro</span><h2>Subject practice</h2><p>Fifteen questions from one subject at a time. Use it to fix weak areas found in your mock tests.</p><select id="subj" aria-label="Subject"></select><button class="btn btn-ghost" id="goSubj">Start subject practice</button></div>
     <div class="mode"><span class="badge">Mock 1 free</span><h2>Full-length mocks</h2><p>Fifteen full GATE-pattern papers per branch: General Aptitude, Engineering Mathematics and core subjects, scored out of 100.</p><div class="mocks" id="mocks"></div><p class="meta">Mock 1 is free. Mocks 2 to 15 need GATE Pro.</p></div>
   </div>
+  <section class="same" aria-labelledby="sameH">
+    <img src="gate-cbt-preview.webp" width="1600" height="900" alt="The Vyadh GATE mock test screen: question with options on the left, the question palette with answered, not answered and marked questions on the right, and the time left at the top" loading="lazy">
+    <div>
+      <h2 id="sameH">The same screen you will see on exam day</h2>
+      <ul>
+        <li>The five palette symbols, Save &amp; Next and Mark for Review behave as they do in the real exam. Jumping to another question without saving loses the answer, just like there.</li>
+        <li>Numerical answers go in through an on-screen keypad.</li>
+        <li>A scientific calculator opens from the top bar, the kind GATE gives you on screen.</li>
+        <li>An instructions screen before you start and an exam summary before you submit.</li>
+      </ul>
+      <div class="same-b"><button class="btn btn-primary" type="button" id="tryMock">Try Mock 1 free</button><a class="btn btn-ghost" href="gate-virtual-calculator.html">Practise on the calculator</a></div>
+    </div>
+  </section>
   <div class="pattern">
     <div><b>65</b><span>questions per mock</span></div><div><b>180</b><span>minutes</span></div><div><b>100</b><span>marks, like the real paper</span></div><div><b>−⅓ / −⅔</b><span>negative marks on wrong MCQs</span></div>
   </div>
@@ -122,18 +207,84 @@ dialog.cf h3{font-size:20px;font-weight:500}dialog.cf p{color:var(--mute);font-s
 <main class="wrap" style="margin-top:-30px;position:relative;z-index:2"><div class="score" id="rScore"></div><div id="rSub"></div>
 <div class="filter" id="rFilter"></div><div id="rList"></div><div class="row" style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" id="rBack">Back to tests</button></div></main></div>
 
-<div id="exam">
-  <div class="xbar"><b id="xTitle">Mock test</b><span class="tm" id="xTime">00:00</span><button class="btn btn-light" id="xSubmit" style="min-height:38px">Submit test</button></div>
-  <div class="xwrap">
-    <div class="qcard"><div class="qhead"><span id="qInfo"></span><span id="qMarks"></span></div><div class="qtext" id="qText"></div><div id="qAns"></div>
-      <div class="qacts"><button class="btn btn-ghost" id="bMark">Mark for review and next</button><button class="btn btn-ghost" id="bClear">Clear response</button><span class="sp"></span><button class="btn btn-ghost" id="bPrev">Previous</button><button class="btn btn-primary" id="bNext">Save and next</button></div></div>
-    <aside class="side"><div class="secs" id="xSecs"></div><h4>Questions</h4><div class="grid" id="xGrid"></div>
-      <div class="key"><span><i style="background:#1E8E5A"></i>Answered</span><span><i style="background:#FDECEA"></i>Not answered</span><span><i style="background:#6B4FBB"></i>Marked</span><span><i></i>Not visited</span></div>
-      <p style="font-size:13px;color:var(--mute)" id="xCount"></p></aside>
+<div id="ins" class="cbt">
+  <div class="c-top"><div class="c-l"><img src="favicon.svg" alt="" width="30" height="30"><div><b>GATE practice test</b><span>Computer-based test format, by Vyadh Aerospace</span></div></div></div>
+  <div class="c-blue"><span>Instructions</span></div>
+  <div class="c-body">
+    <section class="c-main"><div class="c-scroll"><div class="c-ins" id="insBody">
+      <h2>Please read the instructions carefully</h2>
+      <h3>General instructions</h3>
+      <ol>
+        <li>The test lasts <b class="iMin">180</b> minutes. The clock in the top right corner of the screen counts down the time left. When it reaches zero, the test ends and is submitted by itself.</li>
+        <li>The question palette on the right shows the status of each question with one of these symbols:
+          <div class="lgl">
+            <div><span class="pb nv">1</span>You have not visited the question yet.</div>
+            <div><span class="pb na">2</span>You have not answered the question.</div>
+            <div><span class="pb an">3</span>You have answered the question.</div>
+            <div><span class="pb mk">4</span>You have not answered the question, but have marked it for review.</div>
+            <div><span class="pb am">5</span>You have answered the question and marked it for review. This answer will be evaluated.</div>
+          </div></li>
+        <li>Marked for Review only reminds you to look at a question again. A question that is marked for review but not answered gets no marks.</li>
+      </ol>
+      <h3>Moving between questions</h3>
+      <ol>
+        <li>Click a number in the question palette to go straight to that question. <b>This does not save the answer to the question you are on.</b></li>
+        <li>Click <b>Save &amp; Next</b> to save your answer and go to the next question.</li>
+        <li>Click <b>Mark for Review &amp; Next</b> to save your answer, mark the question for review and go to the next one.</li>
+        <li>Click a section name at the top to move to that section. You can move between sections at any time.</li>
+      </ol>
+      <h3>Answering</h3>
+      <ol>
+        <li>Multiple choice (MCQ): click one option. Click <b>Clear Response</b> to remove your answer.</li>
+        <li>Multiple select (MSQ): tick one or more options. All correct options, and no wrong one, earn the marks.</li>
+        <li>Numerical answer (NAT): enter the number with the on-screen keypad. Give a negative sign and decimals where needed.</li>
+        <li>To change a saved answer, go back to the question, choose the new answer and click Save &amp; Next again.</li>
+      </ol>
+      <h3>Marking scheme</h3>
+      <table><tr><th>Question</th><th>Correct</th><th>Wrong</th><th>Not answered</th></tr>
+        <tr><td>MCQ, 1 mark</td><td>+1</td><td>&minus;1/3</td><td>0</td></tr><tr><td>MCQ, 2 marks</td><td>+2</td><td>&minus;2/3</td><td>0</td></tr>
+        <tr><td>MSQ and NAT</td><td>+1 or +2</td><td>0</td><td>0</td></tr></table>
+      <h3>Calculator</h3>
+      <ol><li>Use the on-screen scientific calculator (button at the top right). In the real exam a physical calculator is not allowed.</li></ol>
+      <div id="insGo">
+        <label class="c-agree"><input type="checkbox" id="iOk"> <span>I have read and understood the instructions.</span></label>
+        <label class="c-namef">Name to show on the screen (optional, stays in this browser)<input id="iName" maxlength="40" autocomplete="name"></label>
+        <p class="c-note">This practice screen follows the format of the GATE computer-based test. Vyadh Aerospace is not connected with the IITs, IISc or the GATE organising institute.</p>
+      </div>
+    </div></div>
+    <div class="c-actions"><button class="c-btn" type="button" id="iBack">Back to tests</button><button class="c-btn c-save" type="button" id="iStart" disabled>I am ready to begin</button></div></section>
+    <aside class="c-side"><div class="c-cand"><svg viewBox="0 0 44 52" aria-hidden="true"><rect width="44" height="52" fill="#E8EEF5"/><circle cx="22" cy="19" r="9" fill="#9FB2C8"/><path d="M5 52c1-11 8-17 17-17s16 6 17 17z" fill="#9FB2C8"/></svg><b class="cName">Candidate</b></div>
+      <dl class="c-meta"><dt>Paper</dt><dd id="mPaper"></dd><dt>Test</dt><dd id="mTest"></dd><dt>Questions</dt><dd id="mQ"></dd><dt>Marks</dt><dd id="mMax"></dd><dt>Time</dt><dd id="mMin"></dd></dl></aside>
   </div>
 </div>
 
-<dialog class="cf" id="cf"><h3>Submit the test?</h3><p id="cfText"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-ghost" id="cfNo">Keep going</button><button class="btn btn-primary" id="cfYes">Submit</button></div></dialog>
+<div id="exam" class="cbt">
+  <div class="c-top"><div class="c-l"><img src="favicon.svg" alt="" width="30" height="30"><div><b>GATE practice test</b><span>Computer-based test format, by Vyadh Aerospace</span></div></div><div class="c-r"><button class="c-link" type="button" id="cQP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h6M10 16h6"/></svg><span>Question Paper</span></button><button class="c-link" type="button" id="cIns"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Instructions</span></button></div></div>
+  <div class="c-blue"><span id="xTitle">Mock test</span><button class="c-link" type="button" id="cCalc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 15v2"/></svg><span>Calculator</span></button></div>
+  <div class="c-body">
+    <section class="c-main">
+      <div class="c-secbar"><span class="c-lab">Sections</span><div class="c-tabs" id="xSecs"></div><span class="c-time" id="cTime">Time Left : <b id="xTime">180:00</b></span><button class="c-pal" type="button" id="cPal" aria-controls="cSide"><i class="dot"></i>Question palette</button></div>
+      <div class="c-qtype"><span>Question Type : <b id="qType">MCQ</b></span><span id="qMarks"></span></div>
+      <div class="c-scroll" id="qScroll"><h2 class="c-qno">Question No. <span id="qNo">1</span></h2><div class="c-qtext" id="qText"></div><div id="qAns"></div></div>
+      <div class="c-actions"><div><button class="c-btn" type="button" id="bMark">Mark for Review &amp; Next</button><button class="c-btn" type="button" id="bClear">Clear Response</button></div><button class="c-btn c-save" type="button" id="bNext">Save &amp; Next</button></div>
+    </section>
+    <div class="c-scrim" id="cScrim"></div>
+    <aside class="c-side" id="cSide" aria-label="Question palette">
+      <div class="c-cand"><svg viewBox="0 0 44 52" aria-hidden="true"><rect width="44" height="52" fill="#E8EEF5"/><circle cx="22" cy="19" r="9" fill="#9FB2C8"/><path d="M5 52c1-11 8-17 17-17s16 6 17 17z" fill="#9FB2C8"/></svg><b class="cName">Candidate</b></div>
+      <div class="c-legend" id="cLegend"></div>
+      <div class="c-sechead" id="cSecName"></div>
+      <p class="c-choose">Choose a Question</p>
+      <div class="c-pgrid" id="xGrid"></div>
+      <div class="c-subbar"><button class="c-btn c-save" type="button" id="xSubmit">Submit</button></div>
+    </aside>
+  </div>
+</div>
+
+<dialog class="c-dlg" id="cf"><div class="dh">Exam Summary</div><div class="db"><table id="cfTab"></table><p class="sure">Are you sure you want to submit for final marking?<br>No changes will be allowed after submission.</p></div><div class="df"><button class="c-btn c-save" type="button" id="cfYes">Yes</button><button class="c-btn" type="button" id="cfNo">No</button></div></dialog>
+<dialog class="c-dlg" id="dQP"><div class="dh"><span>Question Paper</span><button type="button" aria-label="Close" onclick="this.closest('dialog').close()">&times;</button></div><div class="db" id="qpBody"></div></dialog>
+<dialog class="c-dlg" id="dIns"><div class="dh"><span>Instructions</span><button type="button" aria-label="Close" onclick="this.closest('dialog').close()">&times;</button></div><div class="db c-ins" id="insCopy"></div></dialog>
+<script src="vcalc.js?v=4c96eaac"></script>
+
 
 <dialog class="modal" id="pro"><button class="x" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
   <div class="mh"><span class="badge pro">GATE Pro</span><h2 style="margin-top:10px">Unlock every mock and subject test</h2></div>
@@ -184,7 +335,7 @@ function pick(pool,n,r,used){const out=[],by={};shuffle(pool,r).forEach(q=>{(by[
 function mock(bank,paper,seed){const r=rng(seed),used=new Set();const P=q=>q.paper===paper,GA=q=>q.paper==='GA',EM=q=>q.paper==='EM';
   const s=(f,m,n)=>pick(bank.filter(q=>f(q)&&q.marks===m),n,r,used);
   const ga=[...s(GA,1,5),...s(GA,2,5)],em=[...s(EM,1,5),...s(EM,2,4)],t1=s(P,1,20),t2=s(P,2,26);
-  return [...ga.map(q=>({...q,sec:'General Aptitude'})),...[...em,...t1,...t2].map(q=>({...q,sec:'Technical'}))]}
+  return [...ga.map(q=>({...q,sec:'General Aptitude'})),...[...em,...t1,...t2].map(q=>({...q,sec:SECN[paper]}))]}
 /* ---------- home ---------- */
 function home(){document.querySelectorAll('.papers button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===PAPER));
   $('subj').innerHTML=SUBJ[PAPER].map(s=>`<option>${s}</option>`).join('');
@@ -198,49 +349,89 @@ document.querySelectorAll('.papers button').forEach(b=>b.onclick=()=>{PAPER=b.da
 $('goDaily').onclick=async()=>{const bank=await loadFree();const d=new Date().toISOString().slice(0,10),r=rng(hash(PAPER+d)),used=new Set();
   const qs=[...pick(bank.filter(q=>q.paper==='GA'),1,r,used),...pick(bank.filter(q=>q.paper==='EM'),2,r,used),...pick(bank.filter(q=>q.paper===PAPER),7,r,used)].map(q=>({...q,sec:'Practice'}));
   start({title:`Daily 10 · ${PAPER}`,kind:'daily',qs,min:20,showSol:true})};
+$('tryMock').onclick=()=>startMock(1);
 $('goSubj').onclick=async()=>{const bank=await proBank();if(!bank)return;const s=$('subj').value,r=rng(Date.now()),used=new Set();
   const pool=bank.filter(q=>q.subj===s&&(q.paper===PAPER||q.paper==='EM'||q.paper==='GA'));
   start({title:`${s} practice`,kind:'subject',qs:pick(pool,15,r,used).map(q=>({...q,sec:s})),min:30,showSol:true})};
 async function proBank(){if(!VyadhPro.has('gatepro')){needPro();return null}try{return await loadPro()}catch(e){alert('GATE Pro could not be opened in this browser. Please open your activation link again.');return null}}
 async function startMock(n){let bank;if(n===1)bank=await loadFree();else{bank=await proBank();if(!bank)return}
   start({title:`${PAPER} Mock ${n}`,kind:'mock',n,qs:mock(bank,PAPER,hash(PAPER+'mock'+n)),min:180,showSol:n===1||VyadhPro.has('gatepro')})}
-/* ---------- exam ---------- */
-let X=null,tick=null;
-function start(cfg){X={...cfg,i:0,ans:cfg.qs.map(()=>null),mark:cfg.qs.map(()=>false),seen:cfg.qs.map(()=>false),end:Date.now()+cfg.min*60000,t0:Date.now()};
-  $('home').style.display='none';$('result').style.display='none';$('exam').style.display='block';$('xTitle').textContent=X.title;
-  const secs=[...new Set(X.qs.map(q=>q.sec))];$('xSecs').innerHTML=secs.length>1?secs.map(s=>`<button data-s="${s}">${s}</button>`).join(''):'';
-  $('xSecs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(X.qs.findIndex(q=>q.sec===b.dataset.s)));
-  clearInterval(tick);tick=setInterval(timer,500);timer();go(0);window.scrollTo(0,0)}
-function timer(){const left=Math.max(0,X.end-Date.now()),m=Math.floor(left/60000),s=Math.floor(left/1000)%60;
-  $('xTime').textContent=`${m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-  $('xTime').classList.toggle('low',left<5*60000);if(left<=0)finish()}
-function go(i){if(i<0||i>=X.qs.length)return;X.i=i;X.seen[i]=true;const q=X.qs[i];
-  $('qInfo').textContent=`Question ${i+1} of ${X.qs.length} · ${q.subj} · ${q.type==='NAT'?'Numerical answer':'Multiple choice'}`;
-  $('qMarks').textContent=`${q.marks} mark${q.marks>1?'s':''}${q.type==='MCQ'?` · −${q.marks===1?'1/3':'2/3'} for a wrong answer`:' · no negative marking'}`;
+/* ---------- exam: works like the GATE computer-based test ---------- */
+let X=null,tick=null,pending=null;
+const PNAME={AE:'Aerospace Engineering (AE)',ME:'Mechanical Engineering (ME)'},SECN={AE:'Aerospace Engineering',ME:'Mechanical Engineering'};
+const LABEL={nv:'not visited',na:'not answered',an:'answered',mk:'marked for review',am:'answered and marked for review'};
+const $$=(sel,el=document)=>el.querySelectorAll(sel);
+function candName(){return (store.get('vyadh_gate_name','')||'').trim()||'Candidate'}
+function openCBT(id){document.body.classList.add('cbt-on');['ins','exam'].forEach(k=>$(k).classList.toggle('on',k===id))}
+function closeCBT(){document.body.classList.remove('cbt-on');['ins','exam'].forEach(k=>$(k).classList.remove('on'));$('exam').classList.remove('palopen');if(window.VCalc)VCalc.close()}
+function start(cfg){pending=cfg;const max=cfg.qs.reduce((a,q)=>a+q.marks,0);
+  $$('.iMin').forEach(e=>e.textContent=cfg.min);
+  $('mPaper').textContent=PNAME[PAPER];$('mTest').textContent=cfg.title;$('mQ').textContent=cfg.qs.length;$('mMax').textContent=max;$('mMin').textContent=cfg.min+' minutes';
+  $('iName').value=store.get('vyadh_gate_name','');$$('.cName').forEach(e=>e.textContent=candName());
+  $('iOk').checked=false;$('iStart').disabled=true;openCBT('ins');$('ins').querySelector('.c-scroll').scrollTop=0}
+$('iOk').onchange=()=>{$('iStart').disabled=!$('iOk').checked};
+$('iName').oninput=()=>{store.set('vyadh_gate_name',$('iName').value.trim());$$('.cName').forEach(e=>e.textContent=candName())};
+$('iBack').onclick=()=>{pending=null;closeCBT()};
+$('iStart').onclick=()=>{if(pending)begin(pending)};
+function begin(cfg){
+  X={...cfg,i:0,ans:cfg.qs.map(()=>null),mark:cfg.qs.map(()=>false),seen:cfg.qs.map(()=>false),end:Date.now()+cfg.min*60000,t0:Date.now(),draft:null};
+  X.secs=[...new Set(X.qs.map(q=>q.sec))];
+  $('home').style.display='none';$('result').style.display='none';
+  $('xTitle').textContent=`${PNAME[PAPER]}: ${X.title}`;
+  $('xSecs').innerHTML=X.secs.map(s=>`<button type="button" data-s="${s}">${s}</button>`).join('');
+  $$('#xSecs button').forEach(b=>b.onclick=()=>go(X.qs.findIndex(q=>q.sec===b.dataset.s)));
+  openCBT('exam');clearInterval(tick);tick=setInterval(timer,500);timer();go(0)}
+function timer(){if(!X||X.done)return;const left=Math.max(0,X.end-Date.now()),m=Math.floor(left/60000),s=Math.floor(left/1000)%60;
+  $('xTime').textContent=`${m}:${String(s).padStart(2,'0')}`;$('cTime').classList.toggle('low',left<5*60000);if(left<=0)finish()}
+function status(i){const a=X.ans[i]!=null,m=X.mark[i];return a&&m?'am':m?'mk':a?'an':X.seen[i]?'na':'nv'}
+function valid(q,v){if(v==null)return false;if(q.type==='MSQ')return v.length>0;if(q.type==='NAT')return v!==''&&v!=='-'&&v!=='.'&&!isNaN(+v);return true}
+function go(i){if(!X||i<0||i>=X.qs.length)return;X.i=i;X.seen[i]=true;const q=X.qs[i];
+  X.draft=X.ans[i]==null?null:(Array.isArray(X.ans[i])?X.ans[i].slice():X.ans[i]);
+  $('qNo').textContent=i+1;$('qType').textContent=q.type;
+  const neg=q.type==='MCQ'?(q.marks===1?'0.33':'0.66'):'0';
+  $('qMarks').innerHTML=`Marks for correct answer: <b>${q.marks}</b> | Negative Marks: <b class="${neg!=='0'?'neg':''}">${neg}</b>`;
   $('qText').innerHTML=q.q;
-  if(q.type==='MCQ'){$('qAns').innerHTML=`<div class="opts">${q.opts.map((o,j)=>`<label class="${X.ans[i]===j?'sel':''}"><input type="radio" name="o" value="${j}" ${X.ans[i]===j?'checked':''}><span class="k">${'ABCD'[j]}</span><span>${o}</span></label>`).join('')}</div>`;
-    $('qAns').querySelectorAll('input').forEach(inp=>inp.onchange=()=>{X.ans[i]=+inp.value;$('qAns').querySelectorAll('label').forEach((l,j)=>l.classList.toggle('sel',j===+inp.value));grid()})}
-  else{$('qAns').innerHTML=`<div class="nat"><input id="natIn" inputmode="decimal" autocomplete="off" aria-label="Your numerical answer" value="${X.ans[i]??''}"><p>Type a number. Use a minus sign for negative values.</p></div>`;
-    $('natIn').oninput=e=>{const v=e.target.value.trim();X.ans[i]=v===''||isNaN(+v)?null:v;grid()}}
-  grid()}
-function grid(){$('xGrid').innerHTML=X.qs.map((q,i)=>{const a=X.ans[i]!=null,m=X.mark[i];const c=a&&m?'am':m?'m':a?'a':X.seen[i]?'v':'';return `<button class="${c}${i===X.i?' cur':''}" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`}).join('');
-  $('xGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
-  const a=X.ans.filter(v=>v!=null).length;$('xCount').textContent=`${a} answered, ${X.qs.length-a} left, ${X.mark.filter(Boolean).length} marked for review.`;
-  $('xSecs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',X.qs[X.i].sec===b.dataset.s))}
-$('bNext').onclick=()=>{X.mark[X.i]=false;X.i<X.qs.length-1?go(X.i+1):grid()};
-$('bPrev').onclick=()=>go(X.i-1);
-$('bMark').onclick=()=>{X.mark[X.i]=true;X.i<X.qs.length-1?go(X.i+1):grid()};
-$('bClear').onclick=()=>{X.ans[X.i]=null;go(X.i)};
-$('xSubmit').onclick=()=>{const u=X.ans.filter(v=>v==null).length;$('cfText').textContent=u?`${u} question${u>1?'s are':' is'} not answered. You cannot change answers after submitting.`:'All questions are answered. You cannot change answers after submitting.';$('cf').showModal()};
+  if(q.type==='MCQ'||q.type==='MSQ'){const multi=q.type==='MSQ';
+    $('qAns').innerHTML=`<div class="c-opts" role="${multi?'group':'radiogroup'}" aria-label="Options">${q.opts.map((o,j)=>`<label><input type="${multi?'checkbox':'radio'}" name="o" value="${j}" ${(multi?(X.draft||[]).includes(j):X.draft===j)?'checked':''}><span class="k">(${'ABCD'[j]})</span><span>${o}</span></label>`).join('')}</div>`;
+    $$('#qAns input').forEach(inp=>inp.onchange=()=>{if(multi){X.draft=[...$$('#qAns input')].filter(x=>x.checked).map(x=>+x.value);if(!X.draft.length)X.draft=null}else X.draft=+inp.value})}
+  else{const keys=['7','8','9','4','5','6','1','2','3','0','.','-'];
+    $('qAns').innerHTML=`<div class="c-nat"><input id="natIn" readonly inputmode="none" aria-label="Your numerical answer" value="${X.draft??''}"><div class="c-kp" id="kp"><button type="button" class="w" data-k="bs">Backspace</button>${keys.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}<button type="button" data-k="l" aria-label="Move left">&larr;</button><button type="button" data-k="r" aria-label="Move right">&rarr;</button><span></span><button type="button" class="w" data-k="clr">Clear All</button></div><p class="c-hint">Enter the number with the keypad. Your keyboard works too.</p></div>`;
+    const inp=$('natIn');let c=inp.value.length;
+    const put=v=>{inp.value=v;X.draft=v===''?null:v;try{inp.focus({preventScroll:true});inp.setSelectionRange(c,c)}catch(e){}};
+    $('kp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;let v=inp.value;
+      if(k==='bs'){if(c>0){v=v.slice(0,c-1)+v.slice(c);c--}}else if(k==='clr'){v='';c=0}else if(k==='l')c=Math.max(0,c-1);else if(k==='r')c=Math.min(v.length,c+1);
+      else{if(k==='-'&&(c!==0||v.includes('-')))return;if(k==='.'&&v.includes('.'))return;if(v.length>=14)return;v=v.slice(0,c)+k+v.slice(c);c++}
+      put(v)};
+    inp.onkeydown=e=>{const map={Backspace:'bs',ArrowLeft:'l',ArrowRight:'r'},k=/^[0-9.\-]$/.test(e.key)?e.key:map[e.key];if(!k)return;e.preventDefault();c=inp.selectionStart??c;const btn=$('kp').querySelector(`[data-k="${k}"]`);if(btn)btn.click()};
+    inp.onclick=()=>{c=inp.selectionStart??inp.value.length}}
+  $('qScroll').scrollTop=0;palette()}
+function palette(){const sec=X.qs[X.i].sec,idx=X.qs.map((q,i)=>i).filter(i=>X.qs[i].sec===sec),cnt={nv:0,na:0,an:0,mk:0,am:0};idx.forEach(i=>cnt[status(i)]++);
+  $('cSecName').textContent=sec;
+  $('cLegend').innerHTML=`<div><span class="pb an">${cnt.an}</span>Answered</div><div><span class="pb na">${cnt.na}</span>Not Answered</div><div><span class="pb nv">${cnt.nv}</span>Not Visited</div><div><span class="pb mk">${cnt.mk}</span>Marked for Review</div><div class="full"><span class="pb am">${cnt.am}</span>Answered &amp; Marked for Review (will be considered for evaluation)</div>`;
+  $('xGrid').innerHTML=idx.map(i=>`<div class="pc${i===X.i?' cur':''}"><button type="button" class="pb ${status(i)}" data-i="${i}" aria-label="Question ${i+1}, ${LABEL[status(i)]}"${i===X.i?' aria-current="true"':''}>${i+1}</button></div>`).join('');
+  $$('#xGrid button').forEach(b=>b.onclick=()=>{go(+b.dataset.i);$('exam').classList.remove('palopen')});
+  $$('#xSecs button').forEach(b=>{b.classList.toggle('on',b.dataset.s===sec);b.title=`${b.dataset.s}: ${X.qs.filter(q=>q.sec===b.dataset.s).length} questions`})}
+function next(){go(X.i<X.qs.length-1?X.i+1:0)}
+$('bNext').onclick=()=>{const q=X.qs[X.i];X.ans[X.i]=valid(q,X.draft)?X.draft:null;X.mark[X.i]=false;next()};
+$('bMark').onclick=()=>{const q=X.qs[X.i];X.ans[X.i]=valid(q,X.draft)?X.draft:null;X.mark[X.i]=true;next()};
+$('bClear').onclick=()=>{X.draft=null;X.ans[X.i]=null;go(X.i)};
+$('cCalc').onclick=()=>VCalc.toggle();
+$('cPal').onclick=()=>$('exam').classList.add('palopen');$('cScrim').onclick=()=>$('exam').classList.remove('palopen');
+$('cQP').onclick=()=>{const sec=X.qs[X.i].sec;$('qpBody').innerHTML=`<p style="color:#5C6B7A;margin-bottom:6px">${sec}</p>`+X.qs.map((q,i)=>q.sec!==sec?'':`<div class="qp"><b>Question ${i+1}</b> <span style="color:#5C6B7A">(${q.type}, ${q.marks} mark${q.marks>1?'s':''})</span><div style="margin-top:4px">${q.q}</div>${q.opts?`<div style="margin-top:4px">${q.opts.map((o,j)=>`(${'ABCD'[j]}) ${o}`).join('<br>')}</div>`:''}</div>`).join('');$('dQP').showModal()};
+$('cIns').onclick=()=>{$('insCopy').innerHTML=$('insBody').innerHTML;const g=$('insCopy').querySelector('#insGo');if(g)g.remove();$('dIns').showModal()};
+$('xSubmit').onclick=()=>{$('exam').classList.remove('palopen');
+  const rows=X.secs.map(s=>{const idx=X.qs.map((q,i)=>i).filter(i=>X.qs[i].sec===s),c={nv:0,na:0,an:0,mk:0,am:0};idx.forEach(i=>c[status(i)]++);return `<tr><td>${s}</td><td>${idx.length}</td><td>${c.an}</td><td>${c.na}</td><td>${c.mk}</td><td>${c.am}</td><td>${c.nv}</td></tr>`}).join('');
+  $('cfTab').innerHTML=`<tr><th>Section Name</th><th>No. of Questions</th><th>Answered</th><th>Not Answered</th><th>Marked for Review</th><th>Answered &amp; Marked for Review (will be evaluated)</th><th>Not Visited</th></tr>${rows}`;$('cf').showModal()};
 $('cfNo').onclick=()=>$('cf').close();$('cfYes').onclick=()=>{$('cf').close();finish()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('exam').classList.contains('palopen'))$('exam').classList.remove('palopen')});
 /* ---------- scoring ---------- */
-function correct(q,a){if(a==null)return null;if(q.type==='MCQ')return a===q.ans;const v=+a;return v>=q.ans[0]-1e-9&&v<=q.ans[1]+1e-9}
+function correct(q,a){if(a==null)return null;if(q.type==='MCQ')return a===q.ans;if(q.type==='MSQ')return [...a].sort().join()===[...q.ans].sort().join();const v=+a;return v>=q.ans[0]-1e-9&&v<=q.ans[1]+1e-9}
 function finish(){if(!X||X.done)return;X.done=true;clearInterval(tick);let score=0,max=0,c=0,w=0;const bySub={};
   X.qs.forEach((q,i)=>{const ok=correct(q,X.ans[i]);max+=q.marks;const s=bySub[q.subj]=bySub[q.subj]||{n:0,c:0,w:0,sc:0,mx:0};s.n++;s.mx+=q.marks;
     if(ok===true){score+=q.marks;c++;s.c++;s.sc+=q.marks}else if(ok===false){w++;s.w++;if(q.type==='MCQ'){const p=q.marks/3;score-=p;s.sc-=p}}});
   const att=c+w,acc=att?Math.round(c*100/att):0,mins=Math.round((Date.now()-X.t0)/60000);
   const h=store.get('vyadh_gate_hist',[]);h.push({paper:PAPER,kind:X.kind,n:X.n,title:X.title,t:Date.now(),score,max,acc});store.set('vyadh_gate_hist',h.slice(-60));
-  $('exam').style.display='none';$('result').style.display='block';window.scrollTo(0,0);
+  closeCBT();$('home').style.display='none';$('result').style.display='block';window.scrollTo(0,0);
   $('rKick').textContent=X.title;$('rTitle').textContent=`You scored ${score.toFixed(2)} out of ${max}`;
   $('rScore').innerHTML=[['Score',score.toFixed(2)],['Correct',c],['Wrong',w],['Not answered',X.qs.length-att],['Accuracy',acc+'%']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
   const pc=max?score/max:0,yay=pc>=0.6?['🎉','Excellent work!','You are scoring at a strong GATE level. Keep this rhythm going.']:pc>=0.4?['👏','Good work!','You are on track. Review the questions below to push your score higher.']:['💪','Good start!','Every attempt makes you sharper. Read the worked solutions below and try again tomorrow.'];
@@ -256,12 +447,12 @@ function finish(){if(!X||X.done)return;X.done=true;clearInterval(tick);let score
     if($('nShare'))$('nShare').onclick=()=>navigator.share({title:'GATE Daily 10',text:msg}).catch(()=>{});
     if($('toMocks'))$('toMocks').onclick=()=>$('rBack').click()}}
 function review(f){$('rList').innerHTML=X.qs.map((q,i)=>{const ok=correct(q,X.ans[i]),k=ok==null?'u':ok?'c':'w';if(f!=='all'&&f!==k)return '';
-  const yours=X.ans[i]==null?'Not answered':q.type==='MCQ'?`${'ABCD'[X.ans[i]]}. ${q.opts[X.ans[i]]}`:X.ans[i];
-  const key=q.type==='MCQ'?`${'ABCD'[q.ans]}. ${q.opts[q.ans]}`:`${q.ans[0]} to ${q.ans[1]}`;
+  const yours=X.ans[i]==null?'Not answered':q.type==='MCQ'?`${'ABCD'[X.ans[i]]}. ${q.opts[X.ans[i]]}`:q.type==='MSQ'?X.ans[i].map(j=>'ABCD'[j]).join(', '):X.ans[i];
+  const key=q.type==='MCQ'?`${'ABCD'[q.ans]}. ${q.opts[q.ans]}`:q.type==='MSQ'?q.ans.map(j=>'ABCD'[j]).join(', '):`${q.ans[0]} to ${q.ans[1]}`;
   return `<div class="rv"><div class="h"><span>Q${i+1} · ${q.subj} · ${q.marks} mark${q.marks>1?'s':''}</span><span class="st ${k}">${k==='c'?'Correct':k==='w'?'Wrong':'Not answered'}</span></div><div class="qtext">${q.q}</div>
     <div class="ans">Your answer: <b>${yours}</b><br>Correct answer: <b>${key}</b></div>${X.showSol?`<div class="sol">${q.sol}</div>`:`<p class="lock">Worked solutions come with GATE Pro.</p>`}</div>`}).join('')||'<p style="color:var(--mute)">No questions in this view.</p>'}
 $('rBack').onclick=()=>{$('result').style.display='none';$('home').style.display='block';home();window.scrollTo(0,0)};
-addEventListener('beforeunload',e=>{if(X&&!X.done&&$('exam').style.display==='block'){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(X&&!X.done&&$('exam').classList.contains('on')){e.preventDefault();e.returnValue=''}});
 home();
 </script>
 <script src="anim.js?v=6120de46" defer></script>
