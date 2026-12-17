@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "jobs": [
     {
       "id": "bel-gad-te-2026-12",
@@ -22,7 +22,7 @@
       "freshers": true,
       "apply": "https://bel-india.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-16"
+      "verified": "2026-12-17"
     },
     {
       "id": "bel-sae-2026-12",
@@ -42,7 +42,7 @@
       "freshers": false,
       "apply": "https://bel-india.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-13"
+      "verified": "2026-12-17"
     },
     {
       "id": "hal-lko-appr-2026-12",
@@ -88,7 +88,7 @@
       "freshers": true,
       "apply": "https://www.drdo.gov.in/drdo/careers",
       "added": "2026-12-13",
-      "verified": "2026-12-13"
+      "verified": "2026-12-17"
     },
     {
       "id": "iaf-afcat-01-2027",
@@ -111,7 +111,7 @@
       "freshers": true,
       "apply": "https://afcat.edcil.co.in/",
       "added": "2026-12-14",
-      "verified": "2026-12-16"
+      "verified": "2026-12-17"
     },
     {
       "id": "icg-ac-2028",
@@ -204,7 +204,7 @@
       "apply": "https://nats.education.gov.in/",
       "notice": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/arde-pune-invites-online-applications-eligible-graduate-diploma-holders",
       "added": "2026-12-15",
-      "verified": "2026-12-15"
+      "verified": "2026-12-17"
     },
     {
       "id": "drdo-chess-appr-2026-12",
@@ -228,7 +228,7 @@
       "apply": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/chess-hyderabad-invite-applications-engagement-diploma-and-graduate-engineers",
       "notice": "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/advtCHESS10122026.pdf",
       "added": "2026-12-15",
-      "verified": "2026-12-15"
+      "verified": "2026-12-17"
     },
     {
       "id": "iitk-me-pe-vibro-2026-12",
@@ -342,6 +342,83 @@
       "notice": "https://midhani-india.in/WordPress-content/uploads/2018/11/Detailed-Advertisement_SRD_Final_English.pdf",
       "added": "2026-12-16",
       "verified": "2026-12-16"
+    },
+    {
+      "id": "bhel-et-2027",
+      "org": "Bharat Heavy Electricals Limited (BHEL)",
+      "title": "Engineer/Executive Trainee 2027 (80 posts in Mechanical)",
+      "cat": "psu",
+      "posts": 200,
+      "who": "Full-time B.E./B.Tech (or 5-year integrated/dual degree) in Mechanical, Electrical, Electronics, Civil or IT/CS; final-year students can apply; age up to 27 (29 with a 2-year PG).",
+      "branches": [
+        "Mechanical",
+        "Electrical",
+        "Electronics",
+        "Civil",
+        "Computer Science"
+      ],
+      "location": "BHEL units and sites across India (Trichy, Haridwar, Bhopal, Hyderabad, Bengaluru and others)",
+      "opens": "2026-11-25",
+      "closes": "2026-12-28",
+      "event": "BHEL's own computer-based test (not GATE), then interview. Advt. 02/2026",
+      "pay": "Rs 50,000 basic during training (scale Rs 50,000 to 1,60,000)",
+      "freshers": true,
+      "apply": "https://careers.bhel.in/",
+      "notice": "https://careers.bhel.in/et_st_2027/ET%20Detailed%20AD%202026.pdf",
+      "added": "2026-12-17",
+      "verified": "2026-12-17"
+    },
+    {
+      "id": "isro-nesac-pa1-uav-2027-01",
+      "org": "ISRO North Eastern Space Applications Centre (NESAC), Umiam, Meghalaya",
+      "title": "Project Associate-I (UAV systems), post code PAI-03",
+      "cat": "research",
+      "posts": 2,
+      "who": "First-class B.E./B.Tech in Aerospace, Avionics, Mechanical, CSE or ECE, with experience in UAV design, integration, testing and operation. Indian nationals only.",
+      "branches": [
+        "Aerospace",
+        "Avionics",
+        "Mechanical",
+        "Computer Science",
+        "Electronics"
+      ],
+      "location": "Umiam (near Shillong), Meghalaya",
+      "opens": "2026-12-15",
+      "closes": "2027-01-08",
+      "event": "Walk-in interview on 8 January 2027, report by 8:30 am with typed biodata in the given format. Advt. NESAC/RMT-TEMP/WI-03/2026",
+      "pay": "Rs 31,000 per month + HRA (Project Associate-I)",
+      "freshers": false,
+      "apply": "https://www.isro.gov.in/NESACRecruitment25.html",
+      "notice": "https://www.isro.gov.in/media_isro/pdf/recruitmentNotice/2026/Dec/AdvertisementNESAC_15122026.pdf",
+      "added": "2026-12-17",
+      "verified": "2026-12-17"
+    },
+    {
+      "id": "drdo-nstl-appr-2026-12",
+      "org": "DRDO Naval Science and Technological Laboratory (NSTL), Visakhapatnam",
+      "title": "Graduate Apprentices (incl. Mechanical), plus Diploma and ITI apprentices",
+      "cat": "internship",
+      "posts": 42,
+      "who": "B.E./B.Tech passed in 2023 to 2026 as a regular student, registered on NATS 2.0; age 18 to 35; postgraduates and those with over one year of experience not eligible. 18 graduate seats across branches.",
+      "branches": [
+        "Mechanical",
+        "Naval Architecture",
+        "Electronics",
+        "Electrical",
+        "Computer Science",
+        "Chemical",
+        "Civil"
+      ],
+      "location": "Visakhapatnam, Andhra Pradesh",
+      "opens": "2026-12-02",
+      "closes": "2026-12-18",
+      "event": "One-year apprenticeship. Apply online only through the NATS portal. Advt. NSTL/ESTT/GAD/003/APPREN/OCT/2026",
+      "pay": "Apprentice stipend as per government norms",
+      "freshers": true,
+      "apply": "https://nats.education.gov.in/",
+      "notice": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/nstl-visakhapatnam-invites-application-apprenticeship-training",
+      "added": "2026-12-17",
+      "verified": "2026-12-17"
     }
   ],
   "watch": [
