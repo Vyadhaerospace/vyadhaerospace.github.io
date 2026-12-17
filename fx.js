@@ -80,7 +80,7 @@
 })();
 /* Visitor statistics (Google Analytics 4). Nothing loads until GA_ID is set. Counts page views,
    clicks on payment links (begin_checkout), Pro offers shown (pro_offer_view) and unlocked purchases (purchase). */
-(function(){var GA_ID='';window.vq=window.vq||[];
+(function(){var GA_ID='G-BXXJNLYR82';window.vq=window.vq||[];
   if(!GA_ID||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;
   window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID);
   var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(s);
