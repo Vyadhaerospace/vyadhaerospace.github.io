@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight Dynamics Lab: Pitch Stability, Short Period and Phugoid Modes | Vyadh Aerospace</title>
+<meta name="description" content="Fly an aircraft's pitch response in your browser. Move the centre of gravity, change speed, altitude and tail damping, and see the exact short-period and phugoid modes, root locus, trim and MIL-F-8785C handling levels. Free.">
+<link rel="canonical" href="https://vyadhaerospace.online/flight-dynamics-lab.html">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css?v=a81d4df6">
+<meta property="og:title" content="Flight dynamics lab: short period, phugoid and stability | Vyadh Aerospace"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Vyadh Flight Dynamics Lab","applicationCategory":"EducationalApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
+<style>
+main.wrap{margin-top:-30px;position:relative;z-index:2}
+.lab{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px 10px}
+.panel h2{font-size:14px;font-weight:600;color:var(--mute);margin:4px 0 8px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin-bottom:10px}
+.seg button{font:inherit;font-size:13.5px;border:0;background:none;border-radius:8px;padding:7px 6px;cursor:pointer;color:var(--mute);transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(12,42,74,.16)}
+.sl{padding:9px 0 7px;border-top:1px solid var(--line)}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;gap:10px}.sl label b{font-variant-numeric:tabular-nums;font-weight:500}
+.sl small{display:block;color:var(--dim);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--accent);margin-top:6px}
+.lnk{font:inherit;font-size:13.5px;color:var(--accent);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#06101E;border:1px solid #0E2238;box-shadow:0 30px 70px -40px rgba(46,143,224,.55)}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:#0A1B30;border-bottom:1px solid #12304D}
+.tb .seg{margin:0;background:#06101E;border-color:#173A5C}.tb .seg button{color:#9FB6CC;font-size:13px;padding:6px 10px}.tb .seg button[aria-pressed=true]{background:#1D4A74;color:#fff;box-shadow:none}
+.fly{font:inherit;font-size:14px;font-weight:600;color:#04241B;background:#7DE3C3;border:0;border-radius:9px;padding:8px 18px;cursor:pointer;transition:background .2s}.fly:hover{background:#A6F0D8}
+.cv{position:relative}
+#sky{display:block;width:100%;height:auto;touch-action:pan-y}
+.hud{position:absolute;left:12px;top:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;max-width:calc(100% - 24px)}
+.hud span{font-size:12.5px;color:#DCE8F3;background:rgba(6,16,30,.72);padding:5px 10px;border-radius:8px;font-variant-numeric:tabular-nums}
+.hud span.k{background:rgba(31,111,184,.85);color:#fff}
+.note{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:#DCE8F3;background:rgba(6,16,30,.55);padding:3px 8px;border-radius:6px;pointer-events:none}
+.msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(192,57,43,.92);color:#fff;font-size:14.5px;padding:10px 16px;border-radius:10px;display:none;text-align:center;max-width:80%}
+.out{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}
+.out div{background:#fff;padding:12px 14px}.out span{font-size:12.5px;color:var(--mute)}.out b{display:block;font-weight:400;font-stretch:108%;font-size:22px;font-variant-numeric:tabular-nums;margin-top:2px}
+.out small{color:var(--dim);font-size:12px;display:block;line-height:1.4}
+.lv{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin-top:4px}
+.lv1{background:#E7F7F1;color:#147a57}.lv2{background:#FFF4E0;color:#9A5B00}.lv3,.lv4{background:#FDECEA;color:#A3261B}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{font-size:16px;font-weight:500;margin-bottom:8px}
+.card canvas{width:100%;height:auto;display:block}
+.card p.c{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.5}
+table.st{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.st th,.st td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}.st th{font-weight:500;color:var(--mute);font-size:12.5px}.st th:first-child,.st td:first-child{text-align:left}
+.more{margin-top:26px}.more h2{font-size:22px;font-weight:500;margin-bottom:12px}
+.more .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.more .g div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.more h3{font-size:16px;font-weight:500;margin-bottom:6px}.more p,.more li{color:var(--mute);font-size:15px;line-height:1.6}.more ul,.more ol{padding-left:18px}
+.try button{font:inherit;font-size:14px;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.calcs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.calcs a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--ink);font-size:14.5px;transition:border-color .2s}.calcs a:hover{border-color:var(--accent)}
+.calcs a span{display:block;color:var(--mute);font-size:12.5px;margin-top:3px}
+@media (max-width:1040px){.lab{grid-template-columns:1fr}.out{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.more .g{grid-template-columns:1fr}.calcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.tb{padding:8px}.tb .seg button{padding:6px 7px;font-size:12px}.out b{font-size:19px}.hud span{font-size:11.5px;padding:4px 8px}}
+@media (prefers-reduced-motion:reduce){.fly{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="./" aria-label="Vyadh Aerospace home"><svg class="logo" viewBox="43.2 38.1 540.4 126.5" role="img" aria-label="Vyadh Aerospace"><path fill-rule="evenodd" d="M220.62 62.88 L133.25 125.38 L161.62 154.38 L171.25 155.25 L177.00 150.00Z M218.38 55.62 L124.88 84.12 L81.25 76.12 L111.75 104.88 L136.88 109.12Z M45.25 40.75 L64.75 59.00 L124.12 73.00 L216.75 47.88 L231.12 41.75 L227.62 40.25Z M561.75 130.00 L560.88 131.12 L560.75 135.38 L560.88 161.00 L561.75 161.62 L581.12 161.38 L581.50 157.50 L580.50 156.12 L568.50 156.12 L567.25 154.88 L567.25 149.88 L567.88 148.25 L578.25 148.12 L579.00 147.50 L579.00 143.38 L578.25 142.62 L568.00 142.50 L567.25 141.38 L567.38 136.38 L568.50 135.50 L580.62 135.62 L581.50 134.50 L581.12 130.50 L580.38 129.88Z M301.88 130.12 L301.12 131.25 L301.38 161.25 L321.12 161.50 L321.50 157.25 L320.38 156.00 L308.50 156.12 L307.75 155.38 L307.88 148.50 L308.50 148.00 L318.62 147.88 L319.38 147.25 L319.62 143.38 L318.62 142.75 L308.50 142.75 L307.62 141.62 L307.62 136.50 L308.75 135.50 L320.88 135.50 L321.62 134.62 L321.25 130.50 L319.88 129.88Z M501.88 130.25 L500.62 129.75 L495.88 129.88 L494.38 131.00 L493.88 133.88 L485.12 157.12 L484.12 158.50 L484.12 161.38 L489.75 161.50 L492.00 156.12 L493.75 154.75 L504.38 154.88 L506.38 157.88 L507.50 161.38 L514.00 161.38 L512.62 155.88 L506.62 142.00 L503.75 133.38Z M498.62 138.38 L499.88 139.38 L502.75 148.38 L501.25 149.50 L495.38 149.38 L494.62 148.38 L496.50 142.50Z M473.50 132.12 L468.62 130.00 L454.38 129.88 L453.38 130.38 L452.88 132.00 L452.88 160.75 L453.50 161.62 L459.50 161.25 L459.75 152.50 L460.88 151.12 L470.12 150.62 L475.12 147.38 L476.62 144.38 L477.38 140.38 L476.50 136.25Z M459.62 136.25 L461.12 135.50 L468.25 136.12 L470.25 138.75 L470.12 142.75 L468.25 144.50 L466.00 145.38 L460.62 145.38 L459.62 143.38Z M335.50 130.12 L334.88 131.25 L335.12 161.25 L340.50 161.62 L341.25 161.12 L341.25 151.50 L342.12 150.38 L343.88 150.25 L346.12 151.38 L352.12 161.25 L359.00 161.62 L358.75 159.75 L352.62 150.00 L352.75 149.00 L357.00 145.25 L358.50 142.12 L358.62 137.75 L356.38 133.12 L351.25 130.12Z M341.25 136.12 L342.38 135.38 L349.50 136.00 L351.88 139.00 L351.38 141.75 L349.12 144.12 L342.00 144.12 L341.25 143.38Z M276.75 130.25 L275.25 129.75 L270.25 129.88 L269.38 130.50 L258.00 160.50 L258.25 161.50 L264.50 161.38 L266.88 155.62 L268.75 154.75 L279.00 154.88 L280.00 155.88 L282.12 161.38 L288.62 161.50 L288.75 160.25Z M273.25 137.88 L275.00 140.62 L277.38 148.62 L276.12 149.50 L270.12 149.50 L269.25 148.00 L271.12 143.62 L271.50 140.75Z M534.62 129.38 L529.75 130.50 L524.38 134.62 L521.38 140.25 L520.62 147.50 L521.62 152.25 L523.62 156.00 L526.00 158.62 L530.25 161.25 L537.62 162.50 L543.12 161.25 L545.50 160.00 L550.00 154.75 L550.25 153.00 L549.12 152.12 L545.38 151.25 L544.25 151.75 L541.62 154.88 L538.50 156.50 L533.88 156.25 L530.12 153.62 L527.88 150.12 L527.38 144.25 L528.00 140.88 L531.75 136.50 L535.00 135.38 L538.00 135.38 L540.38 136.25 L544.50 140.50 L549.50 139.88 L550.12 137.75 L546.25 132.62 L543.75 130.75 L538.50 129.38Z M385.62 129.38 L380.25 130.75 L376.50 133.38 L373.88 136.38 L371.50 142.38 L371.38 150.12 L374.25 156.12 L378.12 159.75 L381.25 161.38 L388.38 162.50 L393.38 161.50 L395.38 160.50 L400.00 156.50 L402.25 153.12 L403.75 148.75 L403.88 143.75 L402.12 138.25 L399.88 134.75 L397.25 132.25 L393.25 130.12Z M386.62 135.25 L390.25 135.50 L393.12 136.88 L395.25 139.38 L396.62 143.50 L396.38 149.50 L395.25 152.25 L393.00 154.62 L388.25 156.75 L384.75 156.50 L380.88 154.00 L377.62 148.25 L377.75 143.38 L379.50 139.50 L382.38 136.62Z M425.25 129.25 L420.25 130.62 L417.00 133.38 L415.25 136.50 L415.38 141.75 L416.88 144.38 L419.25 146.38 L422.75 147.88 L430.62 149.50 L433.00 151.88 L432.75 154.38 L429.50 156.62 L426.12 156.75 L422.38 155.12 L419.62 151.62 L414.62 152.00 L414.00 153.88 L415.50 157.50 L418.62 160.25 L421.62 161.50 L427.62 162.50 L433.38 161.38 L436.62 159.62 L438.62 157.00 L439.88 151.50 L438.38 147.75 L435.00 144.62 L430.62 142.88 L423.62 141.50 L421.62 139.62 L421.50 137.38 L424.00 135.50 L428.38 135.25 L431.25 136.50 L433.75 139.62 L438.62 139.38 L439.12 137.75 L437.25 133.38 L434.00 130.62 L431.00 129.62Z M453.12 40.38 L452.50 41.38 L452.75 107.88 L454.00 108.50 L482.75 108.25 L486.88 107.88 L491.25 106.62 L496.88 104.00 L501.62 100.38 L507.38 93.75 L510.12 88.38 L511.62 81.00 L512.50 79.25 L512.50 69.88 L510.12 60.25 L506.25 53.25 L502.25 48.50 L499.12 45.88 L493.88 43.00 L486.00 40.50Z M466.75 51.75 L479.12 51.62 L485.25 53.00 L489.62 55.25 L492.00 57.25 L496.12 62.75 L497.75 66.88 L498.38 72.12 L497.75 81.88 L493.62 90.00 L491.75 92.12 L487.25 95.25 L483.50 96.62 L475.50 97.38 L468.38 97.50 L466.25 96.38 L465.88 52.62Z M402.50 40.62 L400.50 44.00 L397.62 53.00 L377.88 104.38 L377.38 107.88 L378.62 108.50 L390.62 108.38 L392.38 105.00 L395.50 95.75 L397.12 94.50 L421.38 94.38 L423.75 95.00 L428.38 108.00 L430.38 108.50 L442.12 108.25 L442.38 106.88 L427.75 68.88 L419.25 46.12 L418.88 43.75 L417.25 40.62Z M409.38 56.00 L410.38 56.62 L412.62 62.25 L415.38 71.50 L418.88 80.12 L419.12 82.38 L418.38 82.88 L400.88 83.00 L400.25 82.50 L402.62 74.12 L406.38 65.25Z M580.62 40.38 L568.38 40.25 L567.88 40.75 L567.75 66.25 L567.12 67.25 L538.25 67.38 L537.50 66.12 L537.50 41.00 L535.88 40.25 L524.12 40.62 L524.00 107.62 L524.62 108.50 L536.38 108.50 L537.38 108.00 L537.62 79.88 L538.38 79.12 L567.12 79.25 L567.75 80.25 L567.75 107.62 L569.38 108.62 L579.75 108.50 L581.12 107.88 L581.25 41.12Z M384.62 40.25 L371.00 40.50 L354.62 67.12 L352.88 65.88 L337.25 40.38 L323.62 40.62 L323.62 41.75 L330.25 53.38 L347.00 80.75 L347.50 83.00 L347.38 107.62 L347.88 108.25 L359.38 108.62 L360.50 107.88 L360.75 82.38 L361.38 79.75 L385.00 42.00Z M254.75 40.38 L254.38 41.62 L278.12 107.62 L281.12 108.62 L293.50 108.38 L296.12 103.12 L299.00 93.50 L300.00 92.00 L309.12 64.88 L317.12 43.62 L317.38 40.50 L304.75 40.25 L304.12 40.75 L296.50 61.88 L293.75 71.25 L292.62 73.12 L291.38 78.12 L290.25 79.88 L290.00 82.25 L287.62 89.12 L286.50 90.12 L285.50 89.50 L268.62 41.12 L267.25 40.25Z"/></svg></a><nav aria-label="Main"><a class="nl" href="supersonic.html">Supersonic</a><div class="dd on"><button class="ddb" type="button" aria-expanded="false">Labs<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="ddm w2"><a class="mi" href="flight-dynamics-lab.html"><b>Flight dynamics lab<em>New</em></b><span>Pitch stability, short period and phugoid</span></a><a class="mi" href="aircraft-cad.html"><b>Aircraft CAD<em>New</em></b><span>Wing and tail in 3D, export STL</span></a><a class="mi" href="supersonic-inlet.html"><b>Supersonic inlet lab</b><span>Ramps, cones and live shock CFD</span></a><a class="mi" href="cfd-simulator.html"><b>Flow Studio</b><span>Draw any shape and run CFD</span></a><a class="mi" href="wind-tunnel.html"><b>Wind tunnel</b><span>NACA airfoils, pressure and lift</span></a><a class="mi" href="jet-engine-simulator.html"><b>Jet engine simulator</b><span>Turbojet and turbofan cycles</span></a><a class="mi" href="rocket-lab.html"><b>Model rocket lab</b><span>Stability, apogee and launch</span></a><a class="mi" href="drone-design.html"><b>Drone design studio</b><span>Motors, props, batteries and parts</span></a><a class="mi" href="paper-plane.html"><b>Paper plane lab</b><span>Why planes glide, stall or dive</span></a><a class="mi" href="space-station.html"><b>Space station tracker</b><span>See the ISS from your city</span></a><a class="all" href="labs.html">All labs and what each one teaches</a></div></div><a class="nl" href="engineering-calculators.html">Calculators</a><div class="dd"><button class="ddb" type="button" aria-expanded="false">Learn<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="ddm"><a class="mi" href="./#programs"><b>Programs and training</b><span>Live courses and projects</span></a><a class="mi" href="course.html"><b>CFD Foundations course</b><span>Self-paced, with certificate</span></a><a class="mi" href="gate.html"><b>GATE AE and ME practice</b><span>Daily tests and full mocks</span></a><a class="mi" href="gate-predictor.html"><b>GATE score predictor</b><span>Marks to score and rank</span></a><a class="mi" href="viva.html"><b>Viva and interview coach</b><span>Practise technical questions</span></a><a class="mi" href="airfoils.html"><b>Airfoil database</b><span>30 NACA airfoils with data</span></a><a class="mi" href="aerodle.html"><b>Aerodle</b><span>The daily aerospace word game</span></a></div></div><div class="dd"><button class="ddb" type="button" aria-expanded="false">Careers<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="ddm"><a class="mi" href="aerospace-jobs.html"><b>Jobs and internships</b><span>ISRO, HAL, DRDO and startups, daily</span></a><a class="mi" href="resume-builder.html"><b>Resume builder</b><span>One-page PDF with an ATS check</span></a><a class="mi" href="skill-certificates.html"><b>Skill certificates</b><span>Timed exams, verifiable certificate</span></a><a class="mi" href="report-maker.html"><b>Project report maker</b><span>Format your final-year report</span></a><a class="mi" href="post-a-job.html"><b>Post a job</b><span>For employers: featured listing</span></a></div></div><a class="nl" href="shop.html">Shop</a><button class="srch" type="button" aria-label="Search the site"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>Ctrl K</kbd></button><a class="cta" href="./#contact">Contact</a></nav></div></header>
+<section class="pagehead"><div class="wrap">
+  <p class="kicker">Flight dynamics lab · free</p>
+  <h1>Pull the stick and watch the aircraft answer</h1>
+  <p>Move the centre of gravity, change speed, altitude and tail damping, then give the elevator a step, a pulse or a doublet. The lab solves the full longitudinal equations of motion, finds the short-period and phugoid modes exactly, and flies the response in front of you.</p>
+</div></section>
+<main class="wrap">
+ <div class="lab">
+  <aside class="panel" aria-label="Aircraft setup">
+   <h2>Aircraft</h2>
+   <div class="seg" id="ac"><button type="button" data-v="light" aria-pressed="true">Light</button><button type="button" data-v="trainer" aria-pressed="false">Trainer</button><button type="button" data-v="jet" aria-pressed="false">Bizjet</button></div>
+   <p style="font-size:12.5px;color:var(--dim);margin:-2px 0 6px" id="acName"></p>
+   <div class="sl"><label for="sm">Centre of gravity <b id="smv"></b></label><input id="sm" type="range" min="-0.08" max="0.40" step="0.005"><small>Static margin: the distance from the CG back to the neutral point, in % of the mean chord. Slide left to move the CG aft.</small></div>
+   <div class="sl"><label for="U">True airspeed <b id="Uv"></b></label><input id="U" type="range" min="0.6" max="1.4" step="0.01" value="1"></div>
+   <div class="sl"><label for="h">Altitude <b id="hv"></b></label><input id="h" type="range" min="0" max="15000" step="100"></div>
+   <div class="sl"><label for="mq"><span>Tail damping C<sub>mq</sub></span> <b id="mqv"></b></label><input id="mq" type="range" min="0.2" max="2" step="0.05" value="1"><small>A bigger tail or longer tail arm damps pitch motion more.</small></div>
+   <div class="sl"><label for="mm">Mass <b id="mmv"></b></label><input id="mm" type="range" min="0.7" max="1.3" step="0.01" value="1"><small>Pitch inertia scales with mass.</small></div>
+   <div class="sl"><label for="amp">Elevator input <b id="ampv"></b></label><input id="amp" type="range" min="0.5" max="3" step="0.25" value="1"><small>Trailing edge up, so the nose pitches up.</small></div>
+   <button class="lnk" type="button" id="reset">Reset this aircraft</button> · <button class="lnk" type="button" id="link">Copy link to this setup</button>
+  </aside>
+  <section aria-label="Flight">
+   <div class="stage">
+    <div class="tb">
+     <div class="seg" id="inp" aria-label="Elevator input"><button type="button" data-v="step" aria-pressed="false">Step</button><button type="button" data-v="pulse" aria-pressed="false">Pulse</button><button type="button" data-v="doublet" aria-pressed="true">Doublet</button></div>
+     <div class="seg" id="win" aria-label="Time window"><button type="button" data-v="sp" aria-pressed="true">First 12 s</button><button type="button" data-v="ph" aria-pressed="false">4 minutes</button></div>
+     <button class="fly" type="button" id="go">Fly it</button>
+    </div>
+    <div class="cv"><canvas id="sky" width="1200" height="520" aria-label="Animated side view of the aircraft responding to the elevator input"></canvas>
+     <div class="hud" id="hud"></div><div class="note" id="note"></div><div class="msg" id="msg"></div></div>
+   </div>
+   <div class="out" id="out"></div>
+   <div class="lrp"><p><b>Lab record for your file.</b> Aim, theory, procedure, your eigenvalue and CG tables, the response and root-locus plots, calculations, result and viva questions, as a ready PDF.</p><button class="btn btn-primary" data-labrec data-pay="https://rzp.io/rzp/vyadh-lab-records">Lab record (PDF)</button></div>
+  </section>
+ </div>
+
+ <div class="two">
+  <div class="card"><h2>Response to the elevator</h2><canvas id="resp" width="640" height="420"></canvas><p class="c">Changes from trim. The bright part of each line is what has been flown so far.</p></div>
+  <div class="card"><h2>Where the modes sit: root locus with CG position</h2><canvas id="loc" width="640" height="420"></canvas><p class="c">Each dot is an eigenvalue of the aircraft as the CG moves from 40% static margin (blue) to 8% unstable (red). The ringed dots are your current setup. A dot to the right of the vertical axis means the motion grows instead of dying away.</p></div>
+ </div>
+
+ <div class="two">
+  <div class="card"><h2>Exact answer versus the textbook approximations</h2>
+   <table class="st" id="cmp"></table>
+   <p class="c">Exact values are eigenvalues of the full four-state model. Approximate values use the two-degree-of-freedom short-period model and the Lanchester phugoid, which is what you use in an exam.</p></div>
+  <div class="card"><h2>Trim and derivatives</h2><table class="st" id="trim"></table><p class="c">Dimensional derivatives in stability axes, built from the aircraft's non-dimensional coefficients at your speed and altitude.</p></div>
+ </div>
+
+ <section class="more">
+  <h2>Things to try</h2>
+  <div class="g try">
+   <div><h3>Move the CG aft until it bites</h3><p>Slide the centre of gravity towards zero static margin and fly a doublet each time. The short-period oscillation gets slower and less damped, then the two roots meet on the real axis. Below zero one root crosses into the right half-plane and the nose runs away. <button type="button" data-try="aft">Show me</button></p></div>
+   <div><h3>Watch a phugoid</h3><p>Give a short pulse and switch the window to 4 minutes. The aircraft trades height for speed and back again with a period of about a minute, and it takes several cycles to settle. <button type="button" data-try="phug">Show me</button></p></div>
+   <div><h3>Climb high</h3><p>Raise the bizjet to 15 km. Thinner air means less aerodynamic damping, so the short-period damping ratio drops even though nothing about the airframe has changed. <button type="button" data-try="high">Show me</button></p></div>
+   <div><h3>Shrink the tail</h3><p>Cut the pitch damping to a fifth. The short-period mode becomes lightly damped and the aircraft overshoots every input, the kind of handling a test pilot rates as Level 2 or worse. <button type="button" data-try="tail">Show me</button></p></div>
+  </div>
+ </section>
+
+ <section class="more">
+  <h2>The physics in this lab</h2>
+  <div class="g">
+   <div><h3>The equations</h3><p>For small disturbances from straight and level flight, the longitudinal motion has four states: the change in forward speed <i>u</i>, the vertical velocity <i>w</i> (so the angle of attack α = w/U), the pitch rate <i>q</i> and the pitch angle θ. They obey ẋ = A x + B δ<sub>e</sub>, where A holds the stability derivatives X<sub>u</sub>, X<sub>w</sub>, Z<sub>u</sub>, Z<sub>w</sub>, M<sub>u</sub>, M<sub>w</sub>, M<sub>ẇ</sub> and M<sub>q</sub>, and B holds the elevator derivatives. This is the form taught in Nelson and in Etkin and Reid.</p></div>
+   <div><h3>The two modes</h3><p>The four eigenvalues of A come in two pairs. The <b>short period</b> is a fast, usually well-damped pitch oscillation lasting a few seconds, in which α and q change while speed stays almost constant. The <b>phugoid</b> is a slow exchange of height and speed at almost constant angle of attack, with a period of tens of seconds and light damping.</p></div>
+   <div><h3>Static stability</h3><p>The neutral point is the CG position where the pitching moment stops changing with angle of attack. With the CG ahead of it, C<sub>mα</sub> is negative and the nose returns after a gust. The lab sets C<sub>mα</sub> = −C<sub>Lα</sub> × static margin, which is exact for the aircraft's own lift-curve slope.</p></div>
+   <div><h3>Handling qualities</h3><p>MIL-F-8785C grades the short-period damping ratio for cruise (flight phase category B): 0.30 to 2.0 is Level 1, 0.20 to 2.0 Level 2, and at least 0.15 Level 3. A phugoid damping ratio of at least 0.04 is Level 1, and Level 3 allows an unstable phugoid that doubles in no less than 55 s.</p></div>
+  </div>
+ </section>
+
+ <section class="more" aria-labelledby="calcH">
+  <h2 id="calcH">Flight dynamics calculators</h2>
+  <div class="calcs">
+   <a href="static-margin-calculator.html">Static margin<span>Neutral point from wing and tail</span></a>
+   <a href="short-period-mode-calculator.html">Short-period mode<span>Frequency, damping and CAP</span></a>
+   <a href="phugoid-calculator.html">Phugoid<span>Lanchester period and damping</span></a>
+   <a href="elevator-trim-calculator.html">Trim<span>Angle of attack and elevator</span></a>
+   <a href="turn-performance-calculator.html">Level turn<span>Load factor, radius and rate</span></a>
+  </div>
+ </section>
+
+ <section class="more">
+  <h2>Questions</h2>
+  <div class="g">
+   <div><h3>Where do the aircraft numbers come from?</h3><p>The light aircraft and bizjet use the kind of cruise data published in flight dynamics textbooks for a Cessna 182 and a Learjet 24 class aircraft. The trainer is a representative set we built for this lab. You can change the CG, speed, altitude, damping and mass; the coefficients themselves stay fixed.</p></div>
+   <div><h3>Why does a step input make the aircraft climb for ever?</h3><p>Holding the elevator up trims the aircraft at a lower speed. Thrust is held constant in this model, so at the lower speed there is less drag and the spare thrust becomes a steady climb. In a real aircraft the pilot would also adjust the throttle.</p></div>
+   <div><h3>Is this good enough for my assignment?</h3><p>Yes for the modes, trim and approximations: they are the standard linear results, and the table compares them with the exact eigenvalues. Quote the model limits below: small disturbances, fixed coefficients, no thrust changes and no lateral motion.</p></div>
+   <div><h3>What about Dutch roll and spiral modes?</h3><p>Those are lateral-directional modes, coupled through roll and yaw. This lab covers the longitudinal (pitch) motion only.</p></div>
+  </div>
+ </section>
+<!--UTH--><section class="uth" aria-labelledby="uth-h"><h2 id="uth-h">Under the hood</h2><p class="sub">Exact linear flight dynamics: the textbook equations, solved without shortcuts.</p><dl><dt>Runs on</dt><dd>Your browser. There is no server doing the work: the files below are downloaded once and run on your device, so the lab also works offline after it loads. Everything is plain JavaScript; no graphics card is needed.</dd><dt>Model</dt><dd>Small-disturbance longitudinal equations in stability axes, four states (u, w, q, &theta;), as in Nelson and in Etkin and Reid. Dimensional derivatives X<sub>u</sub>, X<sub>w</sub>, Z<sub>u</sub>, Z<sub>w</sub>, M<sub>u</sub>, M<sub>w</sub>, M<sub>&#7823;</sub>, M<sub>q</sub> and the elevator terms are built from the non-dimensional coefficients at your speed and the ISA density at your altitude.</dd><dt>Modes</dt><dd>Characteristic polynomial by the Faddeev&ndash;LeVerrier method, roots by Durand&ndash;Kerner iteration to 10<sup>&minus;13</sup>. The roots match a LAPACK eigenvalue solver to 10<sup>&minus;14</sup> in our tests. The root locus repeats this for 97 CG positions.</dd><dt>Time response</dt><dd>Fourth-order Runge&ndash;Kutta, 5 ms steps for the 12-second view and 20 ms for the 4-minute view. Height comes from integrating U(&theta; &minus; &alpha;).</dd><dt>Handling levels</dt><dd>MIL-F-8785C, flight phase category B (cruise), for short-period and phugoid damping.</dd><dt>Limits</dt><dd><span class="lim">Linear and longitudinal only: no stall, no large manoeuvres, no lateral motion. Thrust is constant, and the coefficients do not change with Mach number when you change speed or altitude.</span></dd><dt>Source code</dt><dd><div class="files"><a href="flight-core.js?v=b8eaff10" target="_blank" rel="noopener">flight-core.js<small>9 KB</small></a><a href="flight-lab.js?v=0672aff1" target="_blank" rel="noopener">flight-lab.js<small>32 KB</small></a></div></dd></dl></section><!--/UTH-->
+</main>
+<!--related--><section class="wrap related" aria-label="More labs"><h2>Keep exploring</h2><div><a href="aircraft-cad.html"><b>Aircraft CAD</b><span>Wing and tail in 3D, export STL</span></a><a href="supersonic-inlet.html"><b>Supersonic inlet lab</b><span>Ramps, cones and live shock CFD</span></a><a href="cfd-simulator.html"><b>Flow Studio</b><span>Draw any shape and run CFD</span></a><a class="more" href="labs.html"><b>All labs</b><span>See every lab and what it teaches</span></a></div></section><!--/related-->
+<footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a></div></div></footer>
+<script src="flight-core.js?v=b8eaff10"></script>
+<script src="flight-lab.js?v=0672aff1"></script>
+<script src="labrecord.js?v=a1e4c3cf" defer></script>
+<script src="anim.js?v=6120de46" defer></script>
+<script src="fx.js?v=6ecdfa2e" defer></script>
+</body>
+</html>

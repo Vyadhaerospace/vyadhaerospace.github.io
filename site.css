@@ -198,3 +198,18 @@ dialog.lrd{max-height:94vh;overflow:auto}
 .lrp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;padding:14px 16px;background:#EEF5FC;border-left:3px solid var(--accent);border-radius:3px}
 .lrp p{flex:1 1 240px;font-size:14px;color:var(--mute);margin:0;line-height:1.5}
 .lrp b{color:var(--ink);font-weight:600}
+/* "Under the hood": what code runs inside a lab or calculator */
+.uth{margin-top:24px;background:#0B1B31;color:#DCE8F4;border-radius:14px;padding:26px 28px;font-size:15px;line-height:1.55}
+.uth h2{color:#fff;font-size:21px;font-weight:500;letter-spacing:-.01em;margin:0 0 4px}
+.uth .sub{color:#9FB3C8;margin:0 0 18px;font-size:15px}
+.uth dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px 20px;margin:0}
+.uth dt{color:#9FD0FF;font-size:14px;padding-top:1px}
+.uth dd{margin:0;color:#DCE8F4}
+.uth dd b{color:#fff;font-weight:600}
+.uth .files{display:flex;flex-wrap:wrap;gap:8px}
+.uth .files a{font:13px Consolas,Menlo,monospace;color:#7DE3C3;border:1px solid rgba(125,227,195,.35);border-radius:999px;padding:4px 11px;text-decoration:none}
+.uth .files a:hover{border-color:#7DE3C3;background:rgba(125,227,195,.08)}
+.uth .files a small{color:#8FA6BE;font-size:11.5px;margin-left:4px}
+.uth pre{background:#071426;border:1px solid rgba(160,205,255,.16);border-radius:8px;padding:12px 14px;margin:0;overflow:auto;max-height:340px;font:12.5px/1.65 Consolas,Menlo,monospace;color:#CFE0F1;white-space:pre-wrap;word-break:break-word}
+.uth .lim{color:#E9D7C2}
+@media (max-width:700px){.uth{padding:22px 20px}.uth dl{grid-template-columns:1fr;gap:2px}.uth dd{margin-bottom:12px}}

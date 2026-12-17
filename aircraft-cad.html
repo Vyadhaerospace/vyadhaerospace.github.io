@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aircraft Wing and Tail CAD: 3D Design, MAC, Neutral Point and STL Export | Vyadh Aerospace</title>
+<meta name="description" content="Design an aircraft wing, tail and fuselage in 3D in your browser. NACA airfoils, sweep, taper, dihedral and twist, with mean aerodynamic chord, lift slope, tail volume and neutral point worked out live. Export STL, OBJ, DXF, airfoil .dat and a PDF design sheet. Free.">
+<link rel="canonical" href="https://vyadhaerospace.online/aircraft-cad.html">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css?v=a81d4df6">
+<meta property="og:title" content="Aircraft CAD in your browser: wing, tail, neutral point, STL | Vyadh Aerospace"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Vyadh Aircraft CAD","applicationCategory":"DesignApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
+<style>
+main.wrap{margin-top:-30px;position:relative;z-index:2}
+.cad{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px 12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:6px}
+.tabs button{font:inherit;font-size:13.5px;border:0;background:none;border-radius:8px;padding:7px 4px;cursor:pointer;color:var(--mute)}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(12,42,74,.16)}
+.pane[hidden]{display:none}
+.sl{padding:8px 0 6px;border-top:1px solid var(--line)}.pane>.sl:first-child{border-top:0}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;gap:10px}.sl label b{font-variant-numeric:tabular-nums;font-weight:500}
+.sl small{display:block;color:var(--dim);font-size:12px;line-height:1.4}
+input[type=range]{width:100%;accent-color:var(--accent);margin-top:5px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.row2 label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.row2 input{font:inherit;font-size:15px;padding:7px 9px;border:1px solid var(--line2);border-radius:8px;width:100%;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.row2 input:invalid{border-color:var(--bad)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin:6px 0}
+.seg button{font:inherit;font-size:13px;border:0;background:none;border-radius:8px;padding:6px 4px;cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(12,42,74,.16)}
+.lbl{font-size:13px;color:var(--mute);margin-top:8px}
+.ck{display:flex;gap:8px;align-items:center;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}.ck input{width:17px;height:17px;accent-color:var(--accent)}
+.exp{display:grid;gap:8px;padding-top:4px}
+.exp button{font:inherit;font-size:14px;text-align:left;background:#fff;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink);transition:border-color .2s,background .2s}
+.exp button:hover{border-color:var(--accent);background:#F5F9FD}.exp button span{display:block;font-size:12.5px;color:var(--mute)}
+.exp select{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line2);border-radius:8px;width:100%}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#06101E;border:1px solid #0E2238;box-shadow:0 30px 70px -40px rgba(46,143,224,.55)}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:#0A1B30;border-bottom:1px solid #12304D}
+.tb .seg{margin:0;background:#06101E;border-color:#173A5C}.tb .seg button{color:#9FB6CC;font-size:13px;padding:6px 10px}.tb .seg button[aria-pressed=true]{background:#1D4A74;color:#fff;box-shadow:none}
+.tb label{color:#C9D7E5;font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.vp{position:relative;height:min(62vh,560px);min-height:340px;background:radial-gradient(120% 90% at 50% 18%,#1A3D63 0%,#0B1E35 55%,#06101E 100%)}
+#gl{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}
+.tag{position:absolute;left:0;top:0;pointer-events:none;font-size:12px;color:#fff;background:rgba(6,16,30,.78);padding:3px 8px;border-radius:6px;white-space:nowrap;transform:translate(10px,-50%);display:none}
+.tag i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#9FB6CC;pointer-events:none}
+.nogl{display:none;position:absolute;inset:0;align-items:center;justify-content:center;color:#C9D7E5;text-align:center;padding:30px}.stage.no-webgl .nogl{display:flex}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}
+.out div{background:#fff;padding:12px 14px}.out span{font-size:12.5px;color:var(--mute)}.out b{display:block;font-weight:400;font-stretch:108%;font-size:21px;font-variant-numeric:tabular-nums;margin-top:2px}
+.out small{color:var(--dim);font-size:12px;display:block;line-height:1.4}
+.warn{margin-top:10px;font-size:13.5px;padding:9px 12px;border-radius:10px;background:#FFF1DE;color:#7A4E10}.warn[hidden]{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{font-size:16px;font-weight:500;margin-bottom:8px}.card canvas{width:100%;display:block}
+.card p.c{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.5}
+.next{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.more{margin-top:26px}.more h2{font-size:22px;font-weight:500;margin-bottom:12px}
+.more .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.more .g div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.more h3{font-size:16px;font-weight:500;margin-bottom:6px}.more p{color:var(--mute);font-size:15px;line-height:1.6}
+@media (max-width:1040px){.cad{grid-template-columns:1fr}.two,.more .g{grid-template-columns:1fr}.out{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.tb{padding:8px}.tb .seg button{padding:6px 7px;font-size:12px}.out b{font-size:18px}.vp{height:54vh}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="./" aria-label="Vyadh Aerospace home"><svg class="logo" viewBox="43.2 38.1 540.4 126.5" role="img" aria-label="Vyadh Aerospace"><path fill-rule="evenodd" d="M220.62 62.88 L133.25 125.38 L161.62 154.38 L171.25 155.25 L177.00 150.00Z M218.38 55.62 L124.88 84.12 L81.25 76.12 L111.75 104.88 L136.88 109.12Z M45.25 40.75 L64.75 59.00 L124.12 73.00 L216.75 47.88 L231.12 41.75 L227.62 40.25Z M561.75 130.00 L560.88 131.12 L560.75 135.38 L560.88 161.00 L561.75 161.62 L581.12 161.38 L581.50 157.50 L580.50 156.12 L568.50 156.12 L567.25 154.88 L567.25 149.88 L567.88 148.25 L578.25 148.12 L579.00 147.50 L579.00 143.38 L578.25 142.62 L568.00 142.50 L567.25 141.38 L567.38 136.38 L568.50 135.50 L580.62 135.62 L581.50 134.50 L581.12 130.50 L580.38 129.88Z M301.88 130.12 L301.12 131.25 L301.38 161.25 L321.12 161.50 L321.50 157.25 L320.38 156.00 L308.50 156.12 L307.75 155.38 L307.88 148.50 L308.50 148.00 L318.62 147.88 L319.38 147.25 L319.62 143.38 L318.62 142.75 L308.50 142.75 L307.62 141.62 L307.62 136.50 L308.75 135.50 L320.88 135.50 L321.62 134.62 L321.25 130.50 L319.88 129.88Z M501.88 130.25 L500.62 129.75 L495.88 129.88 L494.38 131.00 L493.88 133.88 L485.12 157.12 L484.12 158.50 L484.12 161.38 L489.75 161.50 L492.00 156.12 L493.75 154.75 L504.38 154.88 L506.38 157.88 L507.50 161.38 L514.00 161.38 L512.62 155.88 L506.62 142.00 L503.75 133.38Z M498.62 138.38 L499.88 139.38 L502.75 148.38 L501.25 149.50 L495.38 149.38 L494.62 148.38 L496.50 142.50Z M473.50 132.12 L468.62 130.00 L454.38 129.88 L453.38 130.38 L452.88 132.00 L452.88 160.75 L453.50 161.62 L459.50 161.25 L459.75 152.50 L460.88 151.12 L470.12 150.62 L475.12 147.38 L476.62 144.38 L477.38 140.38 L476.50 136.25Z M459.62 136.25 L461.12 135.50 L468.25 136.12 L470.25 138.75 L470.12 142.75 L468.25 144.50 L466.00 145.38 L460.62 145.38 L459.62 143.38Z M335.50 130.12 L334.88 131.25 L335.12 161.25 L340.50 161.62 L341.25 161.12 L341.25 151.50 L342.12 150.38 L343.88 150.25 L346.12 151.38 L352.12 161.25 L359.00 161.62 L358.75 159.75 L352.62 150.00 L352.75 149.00 L357.00 145.25 L358.50 142.12 L358.62 137.75 L356.38 133.12 L351.25 130.12Z M341.25 136.12 L342.38 135.38 L349.50 136.00 L351.88 139.00 L351.38 141.75 L349.12 144.12 L342.00 144.12 L341.25 143.38Z M276.75 130.25 L275.25 129.75 L270.25 129.88 L269.38 130.50 L258.00 160.50 L258.25 161.50 L264.50 161.38 L266.88 155.62 L268.75 154.75 L279.00 154.88 L280.00 155.88 L282.12 161.38 L288.62 161.50 L288.75 160.25Z M273.25 137.88 L275.00 140.62 L277.38 148.62 L276.12 149.50 L270.12 149.50 L269.25 148.00 L271.12 143.62 L271.50 140.75Z M534.62 129.38 L529.75 130.50 L524.38 134.62 L521.38 140.25 L520.62 147.50 L521.62 152.25 L523.62 156.00 L526.00 158.62 L530.25 161.25 L537.62 162.50 L543.12 161.25 L545.50 160.00 L550.00 154.75 L550.25 153.00 L549.12 152.12 L545.38 151.25 L544.25 151.75 L541.62 154.88 L538.50 156.50 L533.88 156.25 L530.12 153.62 L527.88 150.12 L527.38 144.25 L528.00 140.88 L531.75 136.50 L535.00 135.38 L538.00 135.38 L540.38 136.25 L544.50 140.50 L549.50 139.88 L550.12 137.75 L546.25 132.62 L543.75 130.75 L538.50 129.38Z M385.62 129.38 L380.25 130.75 L376.50 133.38 L373.88 136.38 L371.50 142.38 L371.38 150.12 L374.25 156.12 L378.12 159.75 L381.25 161.38 L388.38 162.50 L393.38 161.50 L395.38 160.50 L400.00 156.50 L402.25 153.12 L403.75 148.75 L403.88 143.75 L402.12 138.25 L399.88 134.75 L397.25 132.25 L393.25 130.12Z M386.62 135.25 L390.25 135.50 L393.12 136.88 L395.25 139.38 L396.62 143.50 L396.38 149.50 L395.25 152.25 L393.00 154.62 L388.25 156.75 L384.75 156.50 L380.88 154.00 L377.62 148.25 L377.75 143.38 L379.50 139.50 L382.38 136.62Z M425.25 129.25 L420.25 130.62 L417.00 133.38 L415.25 136.50 L415.38 141.75 L416.88 144.38 L419.25 146.38 L422.75 147.88 L430.62 149.50 L433.00 151.88 L432.75 154.38 L429.50 156.62 L426.12 156.75 L422.38 155.12 L419.62 151.62 L414.62 152.00 L414.00 153.88 L415.50 157.50 L418.62 160.25 L421.62 161.50 L427.62 162.50 L433.38 161.38 L436.62 159.62 L438.62 157.00 L439.88 151.50 L438.38 147.75 L435.00 144.62 L430.62 142.88 L423.62 141.50 L421.62 139.62 L421.50 137.38 L424.00 135.50 L428.38 135.25 L431.25 136.50 L433.75 139.62 L438.62 139.38 L439.12 137.75 L437.25 133.38 L434.00 130.62 L431.00 129.62Z M453.12 40.38 L452.50 41.38 L452.75 107.88 L454.00 108.50 L482.75 108.25 L486.88 107.88 L491.25 106.62 L496.88 104.00 L501.62 100.38 L507.38 93.75 L510.12 88.38 L511.62 81.00 L512.50 79.25 L512.50 69.88 L510.12 60.25 L506.25 53.25 L502.25 48.50 L499.12 45.88 L493.88 43.00 L486.00 40.50Z M466.75 51.75 L479.12 51.62 L485.25 53.00 L489.62 55.25 L492.00 57.25 L496.12 62.75 L497.75 66.88 L498.38 72.12 L497.75 81.88 L493.62 90.00 L491.75 92.12 L487.25 95.25 L483.50 96.62 L475.50 97.38 L468.38 97.50 L466.25 96.38 L465.88 52.62Z M402.50 40.62 L400.50 44.00 L397.62 53.00 L377.88 104.38 L377.38 107.88 L378.62 108.50 L390.62 108.38 L392.38 105.00 L395.50 95.75 L397.12 94.50 L421.38 94.38 L423.75 95.00 L428.38 108.00 L430.38 108.50 L442.12 108.25 L442.38 106.88 L427.75 68.88 L419.25 46.12 L418.88 43.75 L417.25 40.62Z M409.38 56.00 L410.38 56.62 L412.62 62.25 L415.38 71.50 L418.88 80.12 L419.12 82.38 L418.38 82.88 L400.88 83.00 L400.25 82.50 L402.62 74.12 L406.38 65.25Z M580.62 40.38 L568.38 40.25 L567.88 40.75 L567.75 66.25 L567.12 67.25 L538.25 67.38 L537.50 66.12 L537.50 41.00 L535.88 40.25 L524.12 40.62 L524.00 107.62 L524.62 108.50 L536.38 108.50 L537.38 108.00 L537.62 79.88 L538.38 79.12 L567.12 79.25 L567.75 80.25 L567.75 107.62 L569.38 108.62 L579.75 108.50 L581.12 107.88 L581.25 41.12Z M384.62 40.25 L371.00 40.50 L354.62 67.12 L352.88 65.88 L337.25 40.38 L323.62 40.62 L323.62 41.75 L330.25 53.38 L347.00 80.75 L347.50 83.00 L347.38 107.62 L347.88 108.25 L359.38 108.62 L360.50 107.88 L360.75 82.38 L361.38 79.75 L385.00 42.00Z M254.75 40.38 L254.38 41.62 L278.12 107.62 L281.12 108.62 L293.50 108.38 L296.12 103.12 L299.00 93.50 L300.00 92.00 L309.12 64.88 L317.12 43.62 L317.38 40.50 L304.75 40.25 L304.12 40.75 L296.50 61.88 L293.75 71.25 L292.62 73.12 L291.38 78.12 L290.25 79.88 L290.00 82.25 L287.62 89.12 L286.50 90.12 L285.50 89.50 L268.62 41.12 L267.25 40.25Z"/></svg></a><nav aria-label="Main"><a class="nl" href="supersonic.html">Supersonic</a><div class="dd on"><button class="ddb" type="button" aria-expanded="false">Labs<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="ddm w2"><a class="mi" href="flight-dynamics-lab.html"><b>Flight dynamics lab<em>New</em></b><span>Pitch stability, short period and phugoid</span></a><a class="mi" href="aircraft-cad.html"><b>Aircraft CAD<em>New</em></b><span>Wing and tail in 3D, export STL</span></a><a class="mi" href="supersonic-inlet.html"><b>Supersonic inlet lab</b><span>Ramps, cones and live shock CFD</span></a><a class="mi" href="cfd-simulator.html"><b>Flow Studio</b><span>Draw any shape and run CFD</span></a><a class="mi" href="wind-tunnel.html"><b>Wind tunnel</b><span>NACA airfoils, pressure and lift</span></a><a class="mi" href="jet-engine-simulator.html"><b>Jet engine simulator</b><span>Turbojet and turbofan cycles</span></a><a class="mi" href="rocket-lab.html"><b>Model rocket lab</b><span>Stability, apogee and launch</span></a><a class="mi" href="drone-design.html"><b>Drone design studio</b><span>Motors, props, batteries and parts</span></a><a class="mi" href="paper-plane.html"><b>Paper plane lab</b><span>Why planes glide, stall or dive</span></a><a class="mi" href="space-station.html"><b>Space station tracker</b><span>See the ISS from your city</span></a><a class="all" href="labs.html">All labs and what each one teaches</a></div></div><a class="nl" href="engineering-calculators.html">Calculators</a><div class="dd"><button class="ddb" type="button" aria-expanded="false">Learn<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="ddm"><a class="mi" href="./#programs"><b>Programs and training</b><span>Live courses and projects</span></a><a class="mi" href="course.html"><b>CFD Foundations course</b><span>Self-paced, with certificate</span></a><a class="mi" href="gate.html"><b>GATE AE and ME practice</b><span>Daily tests and full mocks</span></a><a class="mi" href="gate-predictor.html"><b>GATE score predictor</b><span>Marks to score and rank</span></a><a class="mi" href="viva.html"><b>Viva and interview coach</b><span>Practise technical questions</span></a><a class="mi" href="airfoils.html"><b>Airfoil database</b><span>30 NACA airfoils with data</span></a><a class="mi" href="aerodle.html"><b>Aerodle</b><span>The daily aerospace word game</span></a></div></div><div class="dd"><button class="ddb" type="button" aria-expanded="false">Careers<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="ddm"><a class="mi" href="aerospace-jobs.html"><b>Jobs and internships</b><span>ISRO, HAL, DRDO and startups, daily</span></a><a class="mi" href="resume-builder.html"><b>Resume builder</b><span>One-page PDF with an ATS check</span></a><a class="mi" href="skill-certificates.html"><b>Skill certificates</b><span>Timed exams, verifiable certificate</span></a><a class="mi" href="report-maker.html"><b>Project report maker</b><span>Format your final-year report</span></a><a class="mi" href="post-a-job.html"><b>Post a job</b><span>For employers: featured listing</span></a></div></div><a class="nl" href="shop.html">Shop</a><button class="srch" type="button" aria-label="Search the site"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>Ctrl K</kbd></button><a class="cta" href="./#contact">Contact</a></nav></div></header>
+<section class="pagehead"><div class="wrap">
+  <p class="kicker">Aircraft CAD · free</p>
+  <h1>Design a wing and tail in 3D, and know where the CG must go</h1>
+  <p>Shape the wing, tails and fuselage with real NACA sections, sweep, taper, dihedral and twist. The mean aerodynamic chord, lift slope, tail volume and neutral point update as you drag, and the model exports to STL for 3D printing, OBJ for other CAD and DXF for laser cutting.</p>
+</div></section>
+<main class="wrap">
+ <div class="cad">
+  <aside class="panel" aria-label="Design parameters">
+   <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-p="wing">Wing</button><button role="tab" aria-selected="false" data-p="tail">Tails</button><button role="tab" aria-selected="false" data-p="body">Body</button><button role="tab" aria-selected="false" data-p="export">Export</button></div>
+   <div class="pane" id="p-wing">
+    <div class="sl"><label for="w_b">Span <b id="w_bv"></b></label><input id="w_b" type="range" step="any"></div>
+    <div class="sl"><label for="w_cr">Root chord <b id="w_crv"></b></label><input id="w_cr" type="range" step="any"></div>
+    <div class="sl"><label for="w_lam">Taper ratio, tip to root <b id="w_lamv"></b></label><input id="w_lam" type="range" min="0.2" max="1" step="0.01"></div>
+    <div class="sl"><label for="w_sweep">Leading-edge sweep <b id="w_sweepv"></b></label><input id="w_sweep" type="range" min="0" max="45" step="0.5"></div>
+    <div class="sl"><label for="w_dih">Dihedral <b id="w_dihv"></b></label><input id="w_dih" type="range" min="-6" max="10" step="0.5"></div>
+    <div class="sl"><label for="w_twist">Tip twist <b id="w_twistv"></b></label><input id="w_twist" type="range" min="-6" max="3" step="0.25"><small>Negative is washout: the tip at a lower angle than the root, so the root stalls first.</small></div>
+    <div class="row2"><label>Root airfoil (NACA)<input id="w_root" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label><label>Tip airfoil (NACA)<input id="w_tip" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label></div>
+    <p class="lbl">Wing position on the fuselage</p>
+    <div class="seg" id="w_pos"><button type="button" data-v="low">Low</button><button type="button" data-v="mid">Mid</button><button type="button" data-v="high">High</button></div>
+   </div>
+   <div class="pane" id="p-tail" hidden>
+    <p class="lbl" style="margin-top:2px">Tail layout</p>
+    <div class="seg" id="h_t"><button type="button" data-v="0">Conventional</button><button type="button" data-v="1">T-tail</button></div>
+    <div class="sl"><label for="h_arm">Tail position <b id="h_armv"></b></label><input id="h_arm" type="range" step="any"><small>From the wing root leading edge to the tailplane root leading edge.</small></div>
+    <div class="sl"><label for="h_b">Tailplane span <b id="h_bv"></b></label><input id="h_b" type="range" step="any"></div>
+    <div class="sl"><label for="h_cr">Tailplane root chord <b id="h_crv"></b></label><input id="h_cr" type="range" step="any"></div>
+    <div class="sl"><label for="h_sweep">Tailplane sweep <b id="h_sweepv"></b></label><input id="h_sweep" type="range" min="0" max="45" step="0.5"></div>
+    <div class="sl"><label for="v_h">Fin height <b id="v_hv"></b></label><input id="v_h" type="range" step="any"></div>
+    <div class="sl"><label for="v_cr">Fin root chord <b id="v_crv"></b></label><input id="v_cr" type="range" step="any"></div>
+    <div class="sl"><label for="v_sweep">Fin sweep <b id="v_sweepv"></b></label><input id="v_sweep" type="range" min="0" max="55" step="0.5"></div>
+    <div class="row2"><label>Tailplane airfoil<input id="h_af" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label><label>Fin airfoil<input id="v_af" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label></div>
+   </div>
+   <div class="pane" id="p-body" hidden>
+    <label class="ck"><input type="checkbox" id="f_show"> Show and export the fuselage</label>
+    <div class="sl"><label for="f_d">Fuselage diameter <b id="f_dv"></b></label><input id="f_d" type="range" step="any"></div>
+    <div class="sl"><label for="f_nose">Nose ahead of the wing <b id="f_nosev"></b></label><input id="f_nose" type="range" step="any"></div>
+    <p class="lbl">The fuselage is a reference shape. It does not change the neutral point estimate, which comes from the wing and tail.</p>
+   </div>
+   <div class="pane" id="p-export" hidden>
+    <div class="exp">
+     <label class="lbl" for="scale">Scale for STL and OBJ (millimetres)</label>
+     <select id="scale"><option value="1">Full size</option><option value="0.1">1:10</option><option value="0.05">1:20</option><option value="0.02">1:50</option><option value="0.01">1:100</option></select>
+     <button type="button" data-x="stl">STL for 3D printing<span>Closed meshes, outward normals, millimetres</span></button>
+     <button type="button" data-x="obj">OBJ for other CAD and Blender<span>One object per part</span></button>
+     <button type="button" data-x="dxf">DXF planform<span>Top view of wing and tailplane with MAC, neutral point and CG limits</span></button>
+     <button type="button" data-x="dat">Airfoil coordinates (.dat)<span>Root and tip sections, Selig format</span></button>
+     <button type="button" data-x="pdf">Design sheet (PDF)<span>3D view, planform drawing and all the numbers</span></button>
+     <button type="button" data-x="link">Copy a link to this design<span>Opens exactly this aircraft</span></button>
+    </div>
+   </div>
+  </aside>
+  <section aria-label="3D model">
+   <div class="stage" id="stage">
+    <div class="tb">
+     <div class="seg" id="preset" aria-label="Start from"><button type="button" data-v="trainer">Trainer</button><button type="button" data-v="glider">Sailplane</button><button type="button" data-v="jet">Bizjet</button><button type="button" data-v="uav">UAV</button></div>
+     <div class="seg" id="view" aria-label="View"><button type="button" data-v="iso" aria-pressed="true">3D</button><button type="button" data-v="top">Top</button><button type="button" data-v="front">Front</button><button type="button" data-v="side">Side</button></div>
+     <label><input type="checkbox" id="marks" checked> MAC and neutral point</label>
+    </div>
+    <div class="vp"><canvas id="gl" aria-label="3D model of the aircraft. Drag to turn, scroll or pinch to zoom."></canvas>
+     <div class="tag" id="t_mac"><i style="background:#7DE3C3"></i>MAC</div><div class="tag" id="t_np"><i style="background:#FFD666"></i>Neutral point</div><div class="tag" id="t_cg"><i style="background:#7DB8F0"></i>CG range</div>
+     <div class="hint" id="tris"></div><div class="nogl">Your browser could not start 3D graphics. The numbers, drawings and exports below still work.</div></div>
+   </div>
+   <div class="out" id="out"></div>
+   <p class="warn" id="warn" hidden></p>
+  </section>
+ </div>
+
+ <div class="two">
+  <div class="card"><h2>Planform drawing</h2><canvas id="plan" width="700" height="440"></canvas><p class="c">Top view, nose up, to scale. The CG range is for a static margin between 15% and 5% of the MAC.</p></div>
+  <div class="card"><h2>Sections</h2><canvas id="sec" width="560" height="440"></canvas><p class="c">Root and tip airfoils at their true size and twist. The tip is drawn over the root at the same quarter-chord point.</p></div>
+ </div>
+ <div class="next"><a class="btn btn-primary" id="toCalc" href="static-margin-calculator.html">Check this tail in the static margin calculator</a><a class="btn btn-ghost" href="flight-dynamics-lab.html">Fly the dynamics in the flight lab</a><a class="btn btn-ghost" href="wind-tunnel.html">Test the airfoil in the wind tunnel</a></div>
+
+ <section class="more">
+  <h2>How the numbers are worked out</h2>
+  <div class="g">
+   <div><h3>Mean aerodynamic chord</h3><p>For a straight-tapered wing, c̄ = ⅔ c<sub>r</sub>(1 + λ + λ²)/(1 + λ), located at ȳ = (b/6)(1 + 2λ)/(1 + λ) from the centreline. The wing's aerodynamic centre is taken at a quarter of the MAC.</p></div>
+   <div><h3>Lift-curve slope</h3><p>The DATCOM (Helmbold) formula for a finite swept wing at low speed: a = 2πA / [2 + √(4 + A²(1 + tan²Λ<sub>c/2</sub>)/κ²)], with section efficiency κ = 0.95. The same formula gives the tailplane slope.</p></div>
+   <div><h3>Tail volume and downwash</h3><p>V<sub>H</sub> = S<sub>t</sub> l<sub>t</sub>/(S c̄), with l<sub>t</sub> measured between the two aerodynamic centres. Downwash at the tail is estimated as dε/dα = 2a<sub>w</sub>/(πA), the elliptic-wing result.</p></div>
+   <div><h3>Neutral point and CG range</h3><p>h<sub>n</sub> = h<sub>ac</sub> + η<sub>t</sub> V<sub>H</sub>(a<sub>t</sub>/a<sub>w</sub>)(1 − dε/dα) with tail efficiency 0.9. A CG between 5% and 15% of the MAC ahead of the neutral point is a common target for a stable, controllable aircraft. Fuselage effects are not included, so treat it as a first estimate.</p></div>
+  </div>
+ </section>
+ <section class="more">
+  <h2>Questions</h2>
+  <div class="g">
+   <div><h3>Will the STL print?</h3><p>Yes. Every part is a closed mesh with outward-facing normals, in millimetres. The wing, tails and fuselage are separate shells that overlap where they join; slicers such as Cura and PrusaSlicer merge them. For small scales, thicken the trailing edge or print the wing in halves.</p></div>
+   <div><h3>Can I open it in SolidWorks, CATIA or Fusion?</h3><p>Import the OBJ or STL as a mesh body. For a proper solid, use the airfoil .dat files with the planform dimensions to loft the wing in your CAD program; the DXF gives you the planform outline at full size.</p></div>
+   <div><h3>Is this good enough for a college design project?</h3><p>It is the standard first-pass sizing taught in aircraft design courses: planform geometry, MAC, lift slope, tail volume and neutral point. The design sheet PDF puts all of it on one page for your report.</p></div>
+   <div><h3>What does the sweep slider do to stability?</h3><p>Sweep lowers the wing lift slope, and moving the wing's aerodynamic centre aft also moves the neutral point aft. Watch the gold marker as you sweep the wing.</p></div>
+  </div>
+ </section>
+<!--UTH--><section class="uth" aria-labelledby="uth-h"><h2 id="uth-h">Under the hood</h2><p class="sub">A small CAD kernel written for this page, plus the standard first-pass aircraft sizing formulas.</p><dl><dt>Runs on</dt><dd>Your browser. There is no server doing the work: the files below are downloaded once and run on your device, so the lab also works offline after it loads. The geometry and analysis are plain JavaScript; the 3D view uses three.js on WebGL.</dd><dt>Geometry</dt><dd>NACA 4-digit sections (closed trailing edge, cosine spacing) lofted through spanwise stations with sweep, taper, dihedral and twist about the quarter chord. Root and tip sections are blended point by point. The fuselage is a body of revolution with an upswept tail cone.</dd><dt>Meshes</dt><dd>Every part is a closed triangle mesh: an edge-orientation pass makes each shared edge run in opposite directions, then the signed volume sets the normals outward. Our tests check that every edge is used exactly twice and that the wing volume matches the analytic value.</dd><dt>Analysis</dt><dd>Trapezoidal planform: area, aspect ratio, mean aerodynamic chord and its position, sweep of any chord line. DATCOM (Helmbold) lift-curve slope, elliptic downwash gradient, tail volume coefficients and the stick-fixed neutral point.</dd><dt>Exports</dt><dd>Binary STL and OBJ in millimetres, DXF R12 planform with MAC, neutral point and CG limits, Selig-format .dat airfoils, and a one-page PDF design sheet made with jsPDF.</dd><dt>Limits</dt><dd><span class="lim">Straight-tapered surfaces only, no control surfaces or fillets, and no fuselage contribution to the neutral point. The parts overlap where they join instead of being trimmed.</span></dd><dt>Source code</dt><dd><div class="files"><a href="wing-core.js?v=ad1a0c42" target="_blank" rel="noopener">wing-core.js<small>15 KB</small></a><a href="aircraft-cad.js?v=bbfb22c5" target="_blank" rel="noopener">aircraft-cad.js<small>24 KB</small></a></div></dd></dl></section><!--/UTH-->
+</main>
+<!--related--><section class="wrap related" aria-label="More labs"><h2>Keep exploring</h2><div><a href="supersonic-inlet.html"><b>Supersonic inlet lab</b><span>Ramps, cones and live shock CFD</span></a><a href="cfd-simulator.html"><b>Flow Studio</b><span>Draw any shape and run CFD</span></a><a href="wind-tunnel.html"><b>Wind tunnel</b><span>NACA airfoils, pressure and lift</span></a><a class="more" href="labs.html"><b>All labs</b><span>See every lab and what it teaches</span></a></div></section><!--/related-->
+<footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a></div></div></footer>
+<script src="wing-core.js?v=ad1a0c42"></script>
+<script type="module" src="aircraft-cad.js?v=bbfb22c5"></script>
+<script src="anim.js?v=6120de46" defer></script>
+<script src="fx.js?v=6ecdfa2e" defer></script>
+</body>
+</html>
