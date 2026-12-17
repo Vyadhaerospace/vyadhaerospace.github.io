@@ -80,6 +80,7 @@
     Object.keys(R.cities).forEach(function (k) { var c = R.cities[k], on = !!show[k]; c.dot.style.display = c.lab.style.display = on ? '' : 'none'; c.dot.setAttribute('class', 'city' + (k === origin ? ' on' : '')); c.dot.style.cursor = k === origin ? 'default' : 'pointer'; });
   }
   function place(g, r, f, sc) {
+    if (!isFinite(f)) f = 0;
     var N = r.pts.length - 1, i = Math.max(0, Math.min(N - 1, Math.floor(f))), k = Math.max(0, Math.min(1, f - i));
     var a = r.pts[i], b = r.pts[i + 1], x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k, ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
     g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ang.toFixed(1) + ') scale(' + (planeScale * (sc || 1)).toFixed(3) + ')');
@@ -88,7 +89,7 @@
     var N = r.land.length, lo = 0, hi = N;
     if (h >= cum[N]) return N;
     while (hi - lo > 1) { var m = (lo + hi) >> 1; if (cum[m] <= h) lo = m; else hi = m; }
-    return lo + (h - cum[lo]) / (cum[lo + 1] - cum[lo]);
+    var d = cum[lo + 1] - cum[lo]; return d > 0 ? lo + (h - cum[lo]) / d : lo;
   }
 
   /* ----- one route ----- */
