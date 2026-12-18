@@ -386,6 +386,36 @@
     pill(`p₂/p₁ ${F(r.pr, 3)}   p₀₂/p₀₁ ${F(r.p0r, 3)}`, 12, H - 12, { c: C.mute });
   };
 
+  SC['rayleigh-flow-calculator'] = (o, r, t, dt) => {
+    S.dt = dt; const gm = clamp(o.g, 1.01, 2), M1 = clamp(o.M, 0.02, 8), sup = M1 > 1, T01 = Math.max(1, o.T01), cp = Math.max(1, o.cp), q = o.q || 0;
+    const R0 = m => 2 * (gm + 1) * m * m * (1 + (gm - 1) / 2 * m * m) / Math.pow(1 + gm * m * m, 2), Vs = m => (1 + gm) * m * m / (1 + gm * m * m);
+    const Ts = T01 / R0(M1), lim = (gm * gm - 1) / (gm * gm);
+    /* local Mach number after a fraction s of the heat has been added */
+    const Mat = s => { const tg = (T01 + s * q * 1000 / cp) / Ts; if (tg >= 1) return 1; if (sup && tg <= lim) return 8; let lo = sup ? 1 : 1e-6, hi = sup ? 8 : 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if ((R0(m) < tg) !== sup) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const x0 = 22, x1 = W - 22, cy = H * .47, hh = H * .16, N = 40, Ms = []; for (let k = 0; k <= N; k++) Ms.push(Mat(k / N));
+    const Mx = x => { const u = clamp((x - x0) / (x1 - x0), 0, 1) * N, k = Math.min(N - 1, Math.floor(u)); return Ms[k] + (Ms[k + 1] - Ms[k]) * (u - k); };
+    /* gas coloured by local Mach number */
+    const grd = g.createLinearGradient(x0, 0, x1, 0); for (let k = 0; k <= 10; k++) grd.addColorStop(k / 10, machCol(Mx(x0 + (x1 - x0) * k / 10)));
+    g.globalAlpha = .26; g.fillStyle = grd; g.fillRect(x0, cy - hh, x1 - x0, 2 * hh); g.globalAlpha = 1;
+    /* heat crossing the walls: warm arrows in when heating, cool arrows out when cooling */
+    const frac = r.qs > 0 ? clamp(Math.abs(q) / r.qs, 0, 1) : (q ? 1 : 0), hot = q >= 0, col = hot ? C.or : '#7DB8F0';
+    if (Math.abs(q) > 1e-6) {
+      const hg = g.createLinearGradient(0, cy + hh, 0, cy + hh + 26); hg.addColorStop(0, hot ? 'rgba(224,135,74,.35)' : 'rgba(125,184,240,.30)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalAlpha = .4 + .6 * frac; g.fillStyle = hg; g.fillRect(x0, cy + hh, x1 - x0, 26); g.globalAlpha = 1;
+      const ph = RM ? .5 : (t * .8) % 1, n = Math.max(5, Math.round((x1 - x0) / 46));
+      for (let k = 0; k < n; k++) { const x = x0 + (x1 - x0) * (k + .5) / n; [1, -1].forEach(sg => { const u = (ph + k * .37) % 1, d = hot ? 24 - 18 * u : 6 + 18 * u, y = cy + sg * (hh + d), a = Math.sin(Math.PI * u) * (.35 + .55 * frac);
+        g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath(); const dir = hot ? -sg : sg; g.moveTo(x - 5, y - dir * 4); g.lineTo(x, y); g.lineTo(x + 5, y - dir * 4); g.stroke(); }); }
+      g.globalAlpha = 1;
+    }
+    /* flow */
+    const lines = []; for (let k = 0; k < 7; k++) { const y = cy - hh + 2 * hh * (k + .5) / 7; lines.push([[x0, y], [x1, y]]); }
+    flowDots('ra', lines, (li, d) => 28 + 58 * Vs(Mx(x0 + d)), (li, d) => machCol(Mx(x0 + d)), 130);
+    line([[x0, cy - hh], [x1, cy - hh]], '#C9D7E5', 3); line([[x0, cy + hh], [x1, cy + hh]], '#C9D7E5', 3);
+    pill(`M₁ = ${F(M1, 2)}`, 12, 22, { c: '#fff' }); pill(`T₀₂ = ${F(r.T02, 0)} K`, W / 2, 22, { a: 'center', c: hot ? C.or : '#7DB8F0', bd: hot ? C.or : '#7DB8F0' }); pill(`M₂ = ${F(r.M2, 3)}`, W - 12, 22, { a: 'right', c: C.gold, bd: C.gold });
+    txt(r.qs > 0 ? `q/q* = ${F(q / r.qs, 2)}` : '', x1, cy + hh + 40, { a: 'right', c: C.mute, s: 11.5 });
+    pill(`p₂/p₁ ${F(r.pr, 3)}   p₀₂/p₀₁ ${F(r.p0r, 3)}`, 12, H - 12, { c: C.mute });
+  };
+
   function frame(ts) {
     if (!vis || document.hidden) { run = false; return; }
     const now = ts / 1000, dt = Math.min(.05, now - (last || now)); last = now;
