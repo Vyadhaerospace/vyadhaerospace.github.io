@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "jobs": [
     {
       "id": "bel-gad-te-2026-12",
@@ -111,7 +111,7 @@
       "freshers": true,
       "apply": "https://afcat.edcil.co.in/",
       "added": "2026-12-14",
-      "verified": "2026-12-17"
+      "verified": "2026-12-18"
     },
     {
       "id": "icg-ac-2028",
@@ -318,7 +318,7 @@
       "apply": "https://icandsr.iitm.ac.in/careers/current_openings.php",
       "notice": "https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1NDEucGRm",
       "added": "2026-12-16",
-      "verified": "2026-12-16"
+      "verified": "2026-12-18"
     },
     {
       "id": "midhani-srd-2026-12",
@@ -419,6 +419,29 @@
       "notice": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/nstl-visakhapatnam-invites-application-apprenticeship-training",
       "added": "2026-12-17",
       "verified": "2026-12-17"
+    },
+    {
+      "id": "iith-mae-pa1-uav-2026-12",
+      "org": "IIT Hyderabad, Department of Mechanical and Aerospace Engineering",
+      "title": "Project Associate-I: UAV payload damping (modelling, simulation and resonance studies)",
+      "cat": "research",
+      "posts": 2,
+      "who": "B.Tech with at least 60% in Mechanical, Aerospace or Aeronautical Engineering. Vibration analysis with FEM, modal testing or vibration isolation experience preferred.",
+      "branches": [
+        "Mechanical",
+        "Aerospace",
+        "Aeronautical"
+      ],
+      "location": "Kandi (Sangareddy), Telangana",
+      "opens": "2026-12-16",
+      "closes": "2026-12-30",
+      "event": "Walk-in on 30 December 2026: report by 10:00 am, written test at 10:30 am, then interview. 6-month on-site post; must join immediately.",
+      "pay": "Rs 30,000 per month + 30% HRA",
+      "freshers": true,
+      "apply": "https://iith.ac.in/assets/files/careers/staff/Project_Associate-I_MAE_UAV-Dec2026.pdf",
+      "notice": "https://iith.ac.in/assets/files/careers/staff/Project_Associate-I_MAE_UAV-Dec2026.pdf",
+      "added": "2026-12-18",
+      "verified": "2026-12-18"
     }
   ],
   "watch": [
