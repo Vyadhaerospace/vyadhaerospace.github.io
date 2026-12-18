@@ -67,10 +67,27 @@ function liveryTexture() {
   [[0.212, 0.73], [0.212, 0.27], [0.672, 0.73], [0.672, 0.27]].forEach(([s, u]) => { g.beginPath(); g.roundRect(X(u) - 22, Y(s) - 30, 44, 60, 8); g.stroke(); });
   g.strokeStyle = 'rgba(52,64,80,.12)'; g.lineWidth = 2;
   [0.18, 0.3, 0.42, 0.54, 0.66, 0.78].forEach(s => { g.beginPath(); g.moveTo(0, Y(s)); g.lineTo(W, Y(s)); g.stroke(); });
-  // flight deck windscreen and side windows
-  g.fillStyle = '#121a24';
-  g.beginPath(); g.moveTo(X(0.44), Y(0.118)); g.lineTo(X(0.56), Y(0.118)); g.lineTo(X(0.585), Y(0.136)); g.lineTo(X(0.415), Y(0.136)); g.closePath(); g.fill();
-  [[0.38, 0.62]].forEach(([a, b]) => [a, b].forEach(u => { g.beginPath(); g.moveTo(X(u) - 26, Y(0.137)); g.lineTo(X(u) + 26, Y(0.137)); g.lineTo(X(u) + 22, Y(0.152)); g.lineTo(X(u) - 22, Y(0.152)); g.closePath(); g.fill(); }));
+  // fine structure: frames, stringers and rivet rows, kept faint so the paint still reads clean
+  g.strokeStyle = 'rgba(52,64,80,.06)'; g.lineWidth = 1.5;
+  for (let s = 0.16; s < 0.86; s += 0.026) { g.beginPath(); g.moveTo(0, Y(s)); g.lineTo(W, Y(s)); g.stroke(); }
+  [0.08, 0.16, 0.36, 0.64, 0.84, 0.92].forEach(u => { g.beginPath(); g.moveTo(X(u), Y(0.15)); g.lineTo(X(u), Y(0.86)); g.stroke(); });
+  g.fillStyle = 'rgba(52,64,80,.16)';
+  [0.3, 0.42, 0.54].forEach(s => { for (let x = 0; x < W; x += 9) { g.beginPath(); g.arc(x, Y(s) + 4, 0.9, 0, 7); g.fill(); } });
+  // belly: antenna patches, drain masts and the main gear doors
+  g.fillStyle = 'rgba(60,70,84,.5)'; [[0.3, 0.012], [0.5, 0.988], [0.58, 0.012]].forEach(([s, u]) => g.fillRect(X(u) - 10, Y(s) - 14, 20, 28));
+  g.strokeStyle = 'rgba(52,64,80,.3)'; g.lineWidth = 2; [0.04, 0.96].forEach(u => { g.beginPath(); g.roundRect(X(u) - 34, Y(0.6), 68, Y(0.075), 10); g.stroke(); });
+  // soft occlusion where the wing meets the body
+  [0.18, 0.82].forEach(u => { const gr = g.createLinearGradient(X(u - 0.06), 0, X(u + 0.06), 0); gr.addColorStop(0, 'rgba(40,50,64,0)'); gr.addColorStop(0.5, 'rgba(40,50,64,.16)'); gr.addColorStop(1, 'rgba(40,50,64,0)'); g.fillStyle = gr; g.fillRect(X(u - 0.06), Y(0.3), X(0.12), Y(0.68)); });
+  // paint grain
+  for (let k = 0; k < 9000; k++) { const v = Math.random() < 0.5 ? '255,255,255' : '90,100,115'; g.fillStyle = `rgba(${v},.035)`; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+  // flight deck glazing: two front panes, two side panes each side and small eyebrow windows, glass with a sky reflection, painted frames
+  const pane = pts => { const gr = g.createLinearGradient(0, Y(0.115), 0, Y(0.134)); gr.addColorStop(0, '#3a536b'); gr.addColorStop(0.35, '#132130'); gr.addColorStop(1, '#0b131c');
+    g.beginPath(); pts.forEach(([u, s], i) => i ? g.lineTo(X(u), Y(s)) : g.moveTo(X(u), Y(s))); g.closePath(); g.fillStyle = gr; g.fill(); g.strokeStyle = '#05080c'; g.lineWidth = 2.5; g.stroke(); };
+  pane([[0.43, 0.1165], [0.496, 0.1165], [0.496, 0.1285], [0.418, 0.1285]]); pane([[0.504, 0.1165], [0.57, 0.1165], [0.582, 0.1285], [0.504, 0.1285]]);
+  [-1, 1].forEach(sd => { const m = u => 0.5 + sd * (u - 0.5);
+    pane([[m(0.424), 0.1172], [m(0.362), 0.1205], [m(0.352), 0.1315], [m(0.412), 0.1295]]);
+    pane([[m(0.356), 0.1215], [m(0.318), 0.1245], [m(0.316), 0.1335], [m(0.347), 0.1325]]); });
+  g.fillStyle = 'rgba(220,235,250,.28)'; [[0.45, 0.119], [0.52, 0.119]].forEach(([u, s]) => { g.beginPath(); g.ellipse(X(u), Y(s), 18, 6, 0, 0, 7); g.fill(); });
   // wordmark and registration; each side is drawn so it reads from tail to nose
   const words = (u, s, text, size, weight, color, spacing, side) => {
     g.save(); g.translate(X(u), Y(s)); g.rotate(side > 0 ? -Math.PI / 2 : Math.PI / 2);
@@ -90,6 +107,26 @@ function liveryTexture() {
   });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
+/* wing skin: spars, ribs, access panels, a bare leading-edge strip and three elevons per side with hinge gaps.
+   Canvas x = chord (LE 0 to TE 1), canvas y = span (tip at the top). */
+function wingTexture(top, lite) {
+  const W = lite ? 1024 : 2048, H = lite ? 512 : 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const X = xi => xi * W, Y = sp => (1 - sp) * H;
+  g.fillStyle = top ? '#F4F6F9' : '#DCE2E9'; g.fillRect(0, 0, W, H);
+  const le = g.createLinearGradient(0, 0, X(0.05), 0); le.addColorStop(0, top ? '#C9D0D8' : '#BCC4CD'); le.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = le; g.fillRect(0, 0, X(0.05), H);
+  g.fillStyle = top ? '#EDF0F4' : '#D3DAE2'; [[0.06, 0.36], [0.36, 0.66], [0.66, 0.96]].forEach(([a, b]) => g.fillRect(X(0.845), Y(b), X(1) - X(0.845), Y(a) - Y(b)));
+  g.strokeStyle = 'rgba(48,58,72,.11)'; g.lineWidth = 2;
+  [0.14, 0.32, 0.52, 0.7].forEach(xi => { g.beginPath(); g.moveTo(X(xi), Y(0.02)); g.lineTo(X(xi), Y(0.99)); g.stroke(); });
+  for (let sp = 0.08; sp < 1; sp += 0.09) { g.beginPath(); g.moveTo(X(0.03), Y(sp)); g.lineTo(X(0.84), Y(sp)); g.stroke(); }
+  g.strokeStyle = 'rgba(48,58,72,.22)'; [[0.22, 0.2], [0.42, 0.34], [0.6, 0.5], [0.42, 0.66], [0.26, 0.8]].forEach(([xi, sp]) => { g.beginPath(); g.roundRect(X(xi), Y(sp) - 16, 70, 32, 6); g.stroke(); });
+  g.strokeStyle = 'rgba(40,48,60,.55)'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(0.845), Y(0.06)); g.lineTo(X(0.845), Y(0.96)); g.stroke();
+  [0.06, 0.36, 0.66, 0.96].forEach(sp => { g.beginPath(); g.moveTo(X(0.845), Y(sp)); g.lineTo(X(1), Y(sp)); g.stroke(); });
+  g.fillStyle = 'rgba(48,58,72,.18)'; for (let sp = 0.08; sp < 0.96; sp += 0.06) { g.beginPath(); g.arc(X(0.86), Y(sp), 3, 0, 7); g.fill(); }
+  { const gr = g.createLinearGradient(0, Y(0), 0, Y(0.07)); gr.addColorStop(0, 'rgba(40,50,64,.18)'); gr.addColorStop(1, 'rgba(40,50,64,0)'); g.fillStyle = gr; g.fillRect(0, Y(0.07), W, Y(0) - Y(0.07)); }
+  if (!top) { [0.26, 0.45].forEach(sp => { const gr = g.createLinearGradient(X(0.7), 0, X(1), 0); gr.addColorStop(0, 'rgba(70,70,74,0)'); gr.addColorStop(1, 'rgba(70,70,74,.22)'); g.fillStyle = gr; g.fillRect(X(0.7), Y(sp + 0.05), X(0.3), Y(sp - 0.05) - Y(sp + 0.05)); }); }
+  for (let k = 0; k < (lite ? 3000 : 9000); k++) { const v = Math.random() < 0.5 ? '255,255,255' : '90,100,115'; g.fillStyle = `rgba(${v},.035)`; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
 /* fin livery: navy with the Vyadh mark and a saffron leading edge; u = chord (LE 0 to TE 1), v = height */
 function finTexture(mirror) {
   const S = 1024, c = document.createElement('canvas'); c.width = S; c.height = S; const g = c.getContext('2d');
@@ -97,6 +134,8 @@ function finTexture(mirror) {
   const gr = g.createLinearGradient(0, S, 0, 0); gr.addColorStop(0, 'rgba(255,255,255,.05)'); gr.addColorStop(1, 'rgba(0,0,0,.12)'); g.fillStyle = gr; g.fillRect(0, 0, S, S);
   g.fillStyle = SAFFRON; g.fillRect(0, 0, 46, S);
   g.fillStyle = PAINT; g.fillRect(0, S - 70, S, 70);
+  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 4; g.beginPath(); g.moveTo(S * 0.74, 40); g.lineTo(S * 0.74, S - 70); g.stroke(); g.beginPath(); g.moveTo(S * 0.74, S * 0.5); g.lineTo(S, S * 0.5); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 2; [0.3, 0.52].forEach(x => { g.beginPath(); g.moveTo(S * x, 30); g.lineTo(S * x, S - 70); g.stroke(); }); for (let y = 140; y < S - 80; y += 160) { g.beginPath(); g.moveTo(46, y); g.lineTo(S * 0.74, y); g.stroke(); }
   g.save(); if (mirror) { g.translate(S, 0); g.scale(-1, 1); }
   g.translate(S * 0.47, S * 0.44); g.scale(2.2, 2.2); g.translate(-138, -98); g.fillStyle = '#F4F6F9'; g.fill(new Path2D(MARK), 'evenodd');
   g.restore();
@@ -168,9 +207,9 @@ function liftingSurface({ le, te, span, tc, place, NS = 48, NC = 40, wantPlus })
 export function buildSST(opts = {}) {
   const clip = opts.clip || [];
   const root = new THREE.Group(); root.name = 'VSA-1';
-  const paint = (extra = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: 0xffffff, metalness: 0.05, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, clippingPlanes: clip, envMapIntensity: 1.1 }, extra));
+  const paint = (extra = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: 0xffffff, metalness: 0.05, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, clippingPlanes: clip, envMapIntensity: 0.85 }, extra));
   const skin = paint({ map: liveryTexture() });
-  const wingTop = paint({ color: 0xf4f6f9 }), wingBot = paint({ color: 0xdfe5ec, roughness: 0.4 });
+  const wingTop = paint({ map: wingTexture(true, opts.lite) }), wingBot = paint({ map: wingTexture(false, opts.lite), roughness: 0.42, clearcoat: 0.6 });
   const finA = paint({ map: finTexture(false), clearcoat: 0.6, roughness: 0.42, envMapIntensity: 0.7 }), finB = paint({ map: finTexture(true), clearcoat: 0.6, roughness: 0.42, envMapIntensity: 0.7 });
   const metal = new THREE.MeshPhysicalMaterial({ color: 0xc9ced6, metalness: 1, roughness: 0.22, clippingPlanes: clip, envMapIntensity: 1.2 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x0d1117, metalness: 0.4, roughness: 0.55, clippingPlanes: clip, side: THREE.DoubleSide });
@@ -250,6 +289,18 @@ export function buildSST(opts = {}) {
   const exhaust = engines.map(e => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('rgba(255,236,214,1)', 'rgba(255,150,80,.45)'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     s.position.copy(e.position).add(new THREE.Vector3(-0.1, 0, 0)); s.scale.set(0.3, 0.22, 1); root.add(s); return s; });
 
+  /* navigation lights, anti-collision beacons and strobes; blade antennas */
+  const lamp = (col, x, y, z, sz) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(col, col.replace(/[\d.]+\)$/, '0.35)')), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    sp.position.set(x, y, z); sp.scale.set(sz, sz, 1); root.add(sp); const b = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(col.replace(/rgba?\(([^)]*)\)/, (m, a) => 'rgb(' + a.split(',').slice(0, 3).join(',') + ')')) })); b.position.set(x, y, z); root.add(b); return sp; };
+  const navR = lamp('rgba(255,60,48,1)', -4.12, -0.2, -2.44, 0.34), navG = lamp('rgba(70,255,120,1)', -4.12, -0.2, 2.44, 0.34), tailW = lamp('rgba(255,255,255,1)', -4.92, 1.5, 0, 0.22);
+  const strobes = [lamp('rgba(255,255,255,1)', -4.2, -0.2, -2.45, 0.6), lamp('rgba(255,255,255,1)', -4.2, -0.2, 2.45, 0.6)];
+  const beacons = [lamp('rgba(255,40,30,1)', -0.6, centre(0.56) + radius(-0.6) * 1.06, 0, 0.42), lamp('rgba(255,40,30,1)', 0.4, centre(0.46) - radius(0.4) * 1.08, 0, 0.42)];
+  const antMat = new THREE.MeshStandardMaterial({ color: 0x3a414b, metalness: 0.5, roughness: 0.45, clippingPlanes: clip });
+  const ash = new THREE.Shape(); ash.moveTo(0, 0); ash.lineTo(0.16, 0); ash.lineTo(0.06, 0.1); ash.lineTo(0.02, 0.1); ash.closePath();
+  const ag = new THREE.ExtrudeGeometry(ash, { depth: 0.008, bevelEnabled: false }); ag.translate(0, 0, -0.004);
+  [[1.4, 1], [-1.6, 1], [0.9, -1]].forEach(([x, up]) => { const m = new THREE.Mesh(ag, antMat); const r = radius(x); m.position.set(x - 0.08, centre((5 - x) / 10) + up * r * 1.0, 0); if (up < 0) m.rotation.x = Math.PI; root.add(m); });
+  [strobes, beacons].forEach(a => a.forEach(sp => sp.material.opacity = 0));
+
   /* named points for callouts (model coordinates) */
   const anchors = {
     nose: new THREE.Vector3(4.3, 0.0, 0), cockpit: new THREE.Vector3(3.6, 0.17, 0),
@@ -263,6 +314,9 @@ export function buildSST(opts = {}) {
     trailI = Math.min(1, trailI + dt / 1.2);
     exhaust.forEach((s, i) => s.material.opacity = trailI * (0.7 + 0.3 * Math.sin(t * 24 + i * 1.7)));
     ribMat.uniforms.uI.value = trailI; ribMat.uniforms.uT.value = t;
+    const ph = t % 1.25, fl = ph < 0.045 || (ph > 0.16 && ph < 0.2) ? 1 : 0; strobes.forEach(sp => sp.material.opacity = fl);
+    const bp = (t + 0.4) % 1.0; beacons.forEach((sp, i) => sp.material.opacity = Math.max(0, 1 - Math.abs(((bp + i * 0.5) % 1) - 0.1) / 0.08));
+    navR.material.opacity = navG.material.opacity = 0.85; tailW.material.opacity = 0.7;
   }
   return { root, fuselage, wing, fin, engines, wire, wireMat, machCone, tailCone, coneMat, trails, anchors, update,
     setMach(M) { const k = Math.tan(Math.asin(1 / M)) / Math.tan(mu); machCone.scale.set(1, k, k); tailCone.scale.set(0.85, 0.85 * k, 0.85 * k); },

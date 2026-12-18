@@ -1,6 +1,6 @@
 /* Homepage hero: the Vyadh VSA-1 concept supersonic airliner at Mach 1.7, 17 km above a sea of clouds at twilight. */
 import * as THREE from './three.module.min.js?v=4d8e72af';
-import { buildSST, buildSky } from './sst3d.js?v=abddaa5e';
+import { buildSST, buildSky } from './sst3d.js?v=95ddefae';
 
 const canvas = document.getElementById('hero3d');
 const hero = document.getElementById('top');
@@ -25,8 +25,9 @@ const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 4000);
 const sky = buildSky({ palette: 'twilight', sunAz: -2.2, k: 4, cloudY: -46, speed: 1.4, lite });
 scene.add(sky.group);
 scene.environment = sky.envMap(renderer);
-const sun = new THREE.DirectionalLight(new THREE.Color().setRGB(...sky.palette.sun), 2.4); sun.position.copy(sky.sunDir).multiplyScalar(40).add(new THREE.Vector3(0, 12, 20)); scene.add(sun);
-scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x2a2430, 0.45));
+const sun = new THREE.DirectionalLight(new THREE.Color().setRGB(...sky.palette.sun), 3.3); sun.position.copy(sky.sunDir).multiplyScalar(40).add(new THREE.Vector3(0, 12, 20)); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x2a2430, 0.22));
+{ const rim = new THREE.DirectionalLight(0x9fc4ff, 0.7); rim.position.copy(sky.sunDir).multiplyScalar(-40).add(new THREE.Vector3(0, 8, 0)); scene.add(rim); }
 
 /* ---------- aircraft ---------- */
 const sst = buildSST({ coneLen: 9, lite, trailColor: 0xffd9bd });

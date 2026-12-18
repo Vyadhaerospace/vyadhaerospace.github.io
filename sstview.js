@@ -1,7 +1,7 @@
 /* Supersonic programme page: the Vyadh VSA-1 concept at 17 km above a sea of clouds, at dusk. Drag to turn, pick a view. */
 import * as THREE from './three.module.min.js?v=4d8e72af';
 import { OrbitControls } from './OrbitControls.js?v=d3108a6a';
-import { buildSST, buildSky } from './sst3d.js?v=abddaa5e';
+import { buildSST, buildSky } from './sst3d.js?v=95ddefae';
 
 const canvas = document.getElementById('sst');
 const stage = document.getElementById('stage');
@@ -28,8 +28,9 @@ const sky = buildSky({ palette: 'dusk', sunAz: 2.55, lite, cloudY: -9, speed: 1.
 scene.add(sky.group);
 scene.environment = sky.envMap(renderer);
 const sunC = new THREE.Color().setRGB(...sky.palette.sun);
-const sun = new THREE.DirectionalLight(sunC, 2.6); sun.position.copy(sky.sunDir).multiplyScalar(30); scene.add(sun);
-scene.add(new THREE.HemisphereLight(0x9cc0ff, 0xf0d6c0, 0.35));
+const sun = new THREE.DirectionalLight(sunC, 3.3); sun.position.copy(sky.sunDir).multiplyScalar(30); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0x9cc0ff, 0xf0d6c0, 0.2));
+{ const rim = new THREE.DirectionalLight(0x9fc4ff, 0.6); rim.position.copy(sky.sunDir).multiplyScalar(-30).add(new THREE.Vector3(0, 6, 0)); scene.add(rim); }
 
 const sst = buildSST({ coneLen: 10, lite, trailColor: 0xffe4c8 });
 const tilt = new THREE.Group(); tilt.add(sst.root); scene.add(tilt);
