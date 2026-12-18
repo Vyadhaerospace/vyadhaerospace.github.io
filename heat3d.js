@@ -56,6 +56,15 @@ function buildSink(V) {
   const pcbT = new THREE.Mesh(pcb.geometry, new THREE.MeshBasicMaterial({ color: new THREE.Color(...pal(IRON, 0.06)) })); pcbT.position.copy(pcb.position); grp.add(pcbT);
   const chip = new THREE.Mesh(new THREE.BoxGeometry(W * 0.7, 0.22, W * 0.7), new THREE.MeshStandardMaterial({ color: 0x1B1F24, roughness: 0.4, metalness: 0.3 })); chip.position.y = 0.27; grp.add(chip);
   const chipT = new THREE.Mesh(chip.geometry, new THREE.MeshBasicMaterial({ color: new THREE.Color(...pal(IRON, 1)) })); chipT.position.copy(chip.position); grp.add(chipT);
+  /* board parts: capacitors and chokes, warm in the thermal view but well below the chip */
+  const compsR = new THREE.Group(), compsT = new THREE.Group(), capM = new THREE.MeshPhysicalMaterial({ color: 0x23272E, roughness: 0.35, clearcoat: 0.8 }), capTop = new THREE.MeshStandardMaterial({ color: 0xB8C0C8, metalness: 0.9, roughness: 0.3 }), chokeM = new THREE.MeshStandardMaterial({ color: 0x3B3F45, roughness: 0.55, metalness: 0.4 });
+  const warm = k => new THREE.MeshBasicMaterial({ color: new THREE.Color(...pal(IRON, k)) }), R0 = W * 0.62;
+  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + 0.3, x = Math.cos(a) * W * 0.78, z = Math.sin(a) * W * 0.7; if (Math.abs(x) < W * 0.58 && Math.abs(z) < W * 0.58) continue;
+    const big = k % 2 === 0, h = big ? W * 0.16 : W * 0.06, r = big ? W * 0.05 : W * 0.05, cb = W * 0.1;
+    if (big) { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 20), capM); c.position.set(x, 0.16 + h / 2, z); c.castShadow = true; compsR.add(c); const t = new THREE.Mesh(new THREE.CircleGeometry(r * 0.95, 20), capTop); t.rotation.x = -Math.PI / 2; t.position.set(x, 0.161 + h, z); compsR.add(t); }
+    else { const c = new THREE.Mesh(new THREE.BoxGeometry(cb, h, cb), chokeM); c.position.set(x, 0.16 + h / 2, z); c.castShadow = true; compsR.add(c); }
+    const ct = new THREE.Mesh(big ? new THREE.CylinderGeometry(r, r, h, 20) : new THREE.BoxGeometry(cb, h, cb), warm(big ? 0.22 : 0.4)); ct.position.set(x, 0.16 + h / 2, z); compsT.add(ct); }
+  grp.add(compsR, compsT);
   const y0 = 0.38, base = new THREE.Mesh(new THREE.BoxGeometry(W, baseH, W, 1, 1, 1), real); base.position.y = y0 + baseH / 2; base.castShadow = true; grp.add(base);
   const bg = new THREE.BoxGeometry(W, baseH, W), bc = pal(IRON, 0.985), bcs = []; for (let i = 0; i < bg.attributes.position.count; i++) bcs.push(...bc); bg.setAttribute('color', new THREE.Float32BufferAttribute(bcs, 3)); const baseT = new THREE.Mesh(bg, therm); baseT.position.copy(base.position); grp.add(baseT);
   /* one fin geometry, coloured along its height by the computed temperature */
@@ -78,9 +87,9 @@ function buildSink(V) {
     rot.position.x = 0.2; fan.add(rot); fan.userData.rot = rot; fan.position.set(-W / 2 - 0.35, y0 + (L + baseH) / 2, 0); grp.add(fan);
   }
   G.scene.add(grp); G.floor.position.y = 0;
-  return { grp, finsR, finsT, base, baseT, pcb, pcbT, chip, chipT, W, L, y0, baseH, fan, forced, center: new THREE.Vector3(0, y0 + L * 0.45, 0), size: Math.max(W * 1.9, L * 1.8) };
+  return { grp, finsR, finsT, base, baseT, pcb, pcbT, chip, chipT, compsR, compsT, W, L, y0, baseH, fan, forced, center: new THREE.Vector3(0, y0 + L * 0.45, 0), size: Math.max(W * 1.9, L * 1.8) };
 }
-function setSinkView(o, thermal) { o.finsR.visible = o.base.visible = o.pcb.visible = o.chip.visible = !thermal; o.finsT.visible = o.baseT.visible = o.pcbT.visible = o.chipT.visible = thermal; if (o.fan) o.fan.visible = true; }
+function setSinkView(o, thermal) { o.compsR.visible = !thermal; o.compsT.visible = thermal; o.finsR.visible = o.base.visible = o.pcb.visible = o.chip.visible = !thermal; o.finsT.visible = o.baseT.visible = o.pcbT.visible = o.chipT.visible = thermal; if (o.fan) o.fan.visible = true; }
 /* thermal camera look: palette colour with a gentle shade so fins stay readable */
 function thermMat() { return new THREE.ShaderMaterial({ vertexColors: true,
   vertexShader: ['varying vec3 vC;', 'varying vec3 vN;', 'void main(){', ' vC = color;', ' mat4 m = modelMatrix;', '#ifdef USE_INSTANCING', ' m = modelMatrix * instanceMatrix;', '#endif', ' vN = normalize(mat3(m) * normal);', ' gl_Position = projectionMatrix * viewMatrix * m * vec4(position, 1.0);', '}'].join('\n'),
@@ -172,11 +181,18 @@ function update() {
   else setTags(G.obj, V);
   $('leg').innerHTML = S.mode === 'fin' ? (S.view === 'thermal' ? `<b>Thermal camera</b><i class="iron"></i><span><em>${S.Ta} °C</em><em>${S.Tb} °C</em></span>` : '<b>Real metal</b><span>Switch to the thermal camera to see the temperature.</span>') : `<b>Fluid temperature</b><i class="flow"></i><span><em>${S.Tci} °C</em><em>${S.Thi} °C</em></span>`;
 }
+function spots() {
+  const V = window.HeatView, o = G.obj, box = G.cv.parentNode; let el = G.spots;
+  if (!el) { el = G.spots = document.createElement('div'); el.className = 'tspots'; el.innerHTML = '<div class="sp"><i></i><b></b></div><div class="sp"><i></i><b></b></div><div class="cam">REC ● ε 0.95</div>'; box.appendChild(el); const st = document.createElement('style'); st.textContent = '.tspots{position:absolute;inset:0;pointer-events:none;z-index:3}.tspots .sp{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px}.tspots .sp i{width:22px;height:22px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.5);position:relative}.tspots .sp i:before,.tspots .sp i:after{content:"";position:absolute;background:#fff;left:50%;top:-7px;width:2px;height:34px;margin-left:-1px}.tspots .sp i:after{transform:rotate(90deg)}.tspots .sp b{font:600 12.5px Archivo,system-ui;color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:5px;transform:translateX(14px)}.tspots .cam{position:absolute;right:58px;top:12px;font:600 12px Archivo,system-ui;color:#FF6B5B;letter-spacing:.04em;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:5px}@media (max-width:640px){.tspots .cam{display:none}}'; document.head.appendChild(st); }
+  const on = V && V.S.mode === 'fin' && V.S.view === 'thermal' && o && o.finsT; el.style.display = on ? '' : 'none'; if (!on) return;
+  const r = G.cv.getBoundingClientRect(), b = box.getBoundingClientRect(), K0 = 273.15, pts = [[new THREE.Vector3(o.W * 0.5, o.y0 + o.baseH * 0.5, o.W * 0.5), V.S.Tb], [new THREE.Vector3(o.W * 0.3, o.y0 + o.baseH + o.L, o.W * 0.5), V.R.r.Ttip - K0]];
+  el.querySelectorAll('.sp').forEach((sp, k) => { const p = pts[k][0].clone().project(G.camera); sp.style.left = (r.left - b.left + (p.x + 1) / 2 * r.width) + 'px'; sp.style.top = (r.top - b.top + (1 - p.y) / 2 * r.height) + 'px'; sp.querySelector('b').textContent = (k ? 'Fin tip ' : 'Base ') + pts[k][1].toFixed(1) + ' °C'; sp.style.visibility = p.z < 1 ? 'visible' : 'hidden'; });
+}
 function loop(ts) {
   requestAnimationFrame(loop); if (!G || !visible || document.hidden) { if (G) G.last = ts; return; }
   const dt = Math.min(0.05, (ts - G.last) / 1000 || 0.016); G.last = ts; G.t += dt;
   if (!RM) { stepParticles(dt); if (G.obj && G.obj.fan) G.obj.fan.userData.rot.rotation.x += dt * (6 + (window.HeatView.S.h || 60) / 20); }
-  G.controls.update(); G.renderer.render(G.scene, G.camera);
+  G.controls.update(); G.renderer.render(G.scene, G.camera); spots();
 }
 function start() {
   if (G) return; if (!init()) return; update(); addEventListener('heat-change', update);

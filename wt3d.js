@@ -129,6 +129,12 @@ function buildModel(W) {
   const tapM = new THREE.MeshBasicMaterial({ color: 0x15191E }); T.taps = [];
   const N = geo.X.length - 1, half = N / 2; for (let k = 0; k < 20; k++) { const up = k >= 10, xc = [0.02, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.65, 0.8, 0.92][k % 10]; let best = 0, bd = 9; for (let i = up ? half : 0; i < (up ? N : half); i++) { const xm = (geo.X[i] + geo.X[i + 1]) / 2; if (Math.abs(xm - xc) < bd) { bd = Math.abs(xm - xc); best = i; } }
     const d = new THREE.Mesh(new THREE.CircleGeometry(0.012, 10), tapM), xm = (geo.X[best] + geo.X[best + 1]) / 2 - 0.25, ym = (geo.Y[best] + geo.Y[best + 1]) / 2; d.position.set(xm, ym + (up ? 0.002 : -0.002), 0.3); d.rotation.x = up ? -Math.PI / 2 : Math.PI / 2; T.model.add(d); T.taps.push(best); }
+  /* wool tufts on the upper surface, the oldest way to see separation in a tunnel */
+  T.tufts = []; const tg = new THREE.CylinderGeometry(0.007, 0.005, 0.1, 6); tg.rotateZ(-Math.PI / 2); tg.translate(0.05, 0, 0);
+  const tm = new THREE.MeshStandardMaterial({ color: 0xFF4A2E, roughness: 0.8, emissive: 0x3A0800 }), knot = new THREE.SphereGeometry(0.006, 8, 6);
+  [0.12, 0.25, 0.38, 0.5, 0.62, 0.74, 0.86].forEach(xc => { let bi = half, bd = 9; for (let i = half; i < N; i++) { const d = Math.abs(geo.X[i] - xc); if (d < bd) { bd = d; bi = i; } }
+    const sl = Math.atan2(geo.Y[bi + 1] - geo.Y[bi - 1], geo.X[bi + 1] - geo.X[bi - 1]);
+    [-0.85, -0.6, -0.1, 0.55, 0.8].forEach(z => { const pv = new THREE.Group(); pv.position.set(geo.X[bi] - 0.25, geo.Y[bi] + 0.004, z); const t = new THREE.Mesh(tg, tm); t.castShadow = true; pv.add(t); pv.add(new THREE.Mesh(knot, tm)); T.model.add(pv); T.tufts.push({ pv, x: xc, sl, ph: Math.random() * 6.28, f: 9 + Math.random() * 7 }); }); });
 }
 function buildSmoke(W) {
   const T = G.T; T.smoke.children.forEach(o => o.geometry.dispose()); T.smoke.clear(); const R = W.R, ca = Math.cos(R.a), sa = Math.sin(R.a);
@@ -173,6 +179,9 @@ function update() {
 function loop(ts) { requestAnimationFrame(loop); if (!G || !visible || document.hidden || G.cv.hidden) { if (G) G.last = ts; return; }
   const dt = Math.min(0.05, (ts - G.last) / 1000 || 0.016); G.last = ts; G.t += dt; const T = G.T;
   if (!RM) { T.smat.uniforms.t.value = T.hmat.uniforms.t.value = G.t; T.fan.userData.rot.rotation.x += dt * (4 + (window.WTView ? window.WTView.Vinf / 6 : 4)); stepWake(dt); }
+  if (T.tufts && window.WTView) { const W = window.WTView, sep = W.cl >= 0 && W.V && W.V.sepU != null ? W.V.sepU : 2; T.tufts.forEach(q => { const p = q.pv;
+      if (q.x < sep - 0.02) { const w = RM ? 0 : 0.04 * Math.sin(G.t * q.f + q.ph); p.rotation.set(0, w, q.sl + w * 0.5); }
+      else { const d = Math.min(1, (q.x - sep + 0.05) * 3), t = RM ? 0 : G.t; p.rotation.set(Math.sin(t * q.f * 0.6 + q.ph) * 0.9 * d, Math.sin(t * q.f + q.ph * 2) * 1.2 * d, q.sl + d * (0.6 + 0.9 * Math.sin(t * q.f * 0.8 + q.ph) + (Math.sin(t * 2.1 + q.ph) > 0.6 ? 1.6 : 0))); } }); }
   T.tubes.forEach(tb => { tb.cur += (tb.tgt - tb.cur) * Math.min(1, dt * 3); const h = Math.max(0.02, tb.cur * 1.8); tb.liq.scale.y = h; tb.liq.position.y = -0.97 + h / 2; });
   G.controls.update(); G.renderer.render(G.scene, G.camera); }
 function start() { if (G) { update(); return; } if (!init()) return; update(); addEventListener('wt-change', update); addEventListener('labfs', () => { size(); fit(true); });

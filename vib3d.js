@@ -91,6 +91,16 @@ function init() {
   scene.add(R.motor);
   R.absS = spring(0.1, 0.018, 6, 0x5A3A1E); scene.add(R.absS);
   R.absM = block(0.42, 0.24, 0.42, 0.03, new THREE.MeshPhysicalMaterial({ color: 0xC9A649, metalness: 0.9, roughness: 0.3 })); scene.add(R.absM);
+  /* oscilloscope on a cart: channel 1 the mass, channel 2 the excitation */
+  { const sc = document.createElement('canvas'); sc.width = 512; sc.height = 320; const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace; R.scope = { cv: sc, g: sc.getContext('2d'), tex: st, buf: new Float32Array(400), ex: new Float32Array(400), n: 0, acc: 0 };
+    const cart = new THREE.Group(), top = block(1.3, 0.06, 0.8, 0.02, dark); top.position.y = 1.1; cart.add(top); const shelf = block(1.3, 0.05, 0.8, 0.02, dark); shelf.position.y = 0.35; cart.add(shelf);
+    [[-0.6, -0.35], [0.6, -0.35], [-0.6, 0.35], [0.6, 0.35]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.1, 10), alu); l.position.set(x, 0.55, z); cart.add(l); const w = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), dark); w.rotation.x = Math.PI / 2; w.position.set(x, 0.06, z); cart.add(w); });
+    const body = block(1.15, 0.72, 0.5, 0.02, new THREE.MeshPhysicalMaterial({ color: 0xD9DEE4, roughness: 0.5, clearcoat: 0.3 })); body.position.y = 1.5; cart.add(body);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.46), new THREE.MeshBasicMaterial({ map: st, toneMapped: false })); scr.position.set(-0.15, 1.52, 0.285); cart.add(scr);
+    for (let k = 0; k < 6; k++) { const kn = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 16), dark); kn.rotation.x = Math.PI / 2; kn.position.set(0.36 + (k % 2) * 0.12, 1.7 - Math.floor(k / 2) * 0.14, 0.29); cart.add(kn); }
+    const amp = block(1.0, 0.3, 0.45, 0.02, dark); amp.position.y = 0.55; cart.add(amp); const led = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.08), new THREE.MeshBasicMaterial({ color: 0x39FF6A })); led.position.set(-0.25, 0.58, 0.252); cart.add(led);
+    cart.position.set(-2.35, 0, 0.35); cart.rotation.y = 0.55; scene.add(cart);
+    const acc = block(0.12, 0.1, 0.12, 0.02, new THREE.MeshStandardMaterial({ color: 0x2E6FA8, roughness: 0.4, metalness: 0.4 })); acc.position.set(-0.62, MH / 2 + 0.05, 0.36); R.mass.add(acc); }
   /* labels */
   R.tags = {}; if (!SMALL) [['mass', 'Mass m'], ['spring', 'Spring k'], ['damp', 'Damper c'], ['drum', 'Chart drum'], ['bed', 'Shaker'], ['abs', 'Absorber'], ['mot', 'Unbalanced motor'], ['frc', 'Force F(t)']].forEach(([k, t]) => { const s = tag(t); scene.add(s); R.tags[k] = s; });
   G = { renderer, scene, camera, controls, cv, R, q: [0, 0, 0, 0], phi: 0, simT: 0, last: 0, fitted: false };
@@ -100,7 +110,7 @@ function init() {
 }
 function size() { if (!G) return; const w = G.cv.parentNode.clientWidth; if (!w) return; const fs = document.querySelector('.lfx-fs'), h = fs ? Math.max(240, innerHeight - (innerWidth <= 900 ? 230 : 150)) : Math.round(w < 700 ? w * 1.05 : Math.min(560, w * 0.52)); G.cv.style.height = h + 'px'; G.renderer.setSize(w, h, false); G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); if (!G.fitted) fit(); }
 function fit(keep) {
-  const asp = G.camera.aspect, tv = Math.tan(G.camera.fov * Math.PI / 360), c = new THREE.Vector3(0.75, 2.25, 0), w = 4.6, h = 4.7, dist = Math.max(h / 2 / tv, w / 2 / (tv * asp)) * 1.12;
+  const asp = G.camera.aspect, tv = Math.tan(G.camera.fov * Math.PI / 360), c = new THREE.Vector3(0.15, 2.1, 0), w = 6.0, h = 4.6, dist = Math.max(h / 2 / tv, w / 2 / (tv * asp)) * 1.12;
   const dir = keep && G.fitted ? G.camera.position.clone().sub(G.controls.target).normalize() : new THREE.Vector3(0.42, 0.26, 1).normalize();
   G.controls.target.copy(c); G.camera.position.copy(c).add(dir.multiplyScalar(dist)); G.controls.minDistance = dist * 0.35; G.controls.maxDistance = dist * 2.2; G.controls.update(); G.fitted = true;
 }
@@ -147,6 +157,11 @@ function loop(ts) {
   if (P.last) { let c0 = P.last[0], dc = col - c0; if (dc > 512) dc -= 1024; if (dc < -512) dc += 1024; const ahead = Math.round(col - 10), from = Math.round(col - 1);
     clearPaper(Math.min(ahead, from) - 30, Math.min(ahead, from)); P.g.strokeStyle = '#1F3F8F'; P.g.lineWidth = 2.2; P.g.beginPath(); P.g.moveTo(c0, P.last[1]); P.g.lineTo(c0 + dc, yy); P.g.stroke(); if (c0 + dc < 0) { P.g.beginPath(); P.g.moveTo(c0 + 1024, P.last[1]); P.g.lineTo(c0 + dc + 1024, yy); P.g.stroke(); } P.tex.needsUpdate = true; }
   P.last = [col, yy];
+  const Sc = R.scope; if (Sc && !RM) { Sc.acc += dtR; const step = 6 / 400; while (Sc.acc >= step) { Sc.acc -= step; Sc.buf.copyWithin(0, 1); Sc.ex.copyWithin(0, 1); Sc.buf[399] = m; Sc.ex[399] = p.mode === 'base' ? e.y * 10 * (G.vis || 1) : p.mode === 'free' ? 0 : (p.F0 || p.me) ? Math.sin(G.phi) * 0.5 : 0; }
+    if ((Sc.n = (Sc.n + 1) % 2) === 0) { const g = Sc.g; g.fillStyle = '#061009'; g.fillRect(0, 0, 512, 320); g.strokeStyle = 'rgba(120,200,140,.18)'; g.lineWidth = 1; for (let x = 0; x <= 512; x += 51.2) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 320); g.stroke(); } for (let y = 0; y <= 320; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
+      const tr = (b, col) => { g.strokeStyle = col; g.lineWidth = 2.4; g.beginPath(); for (let i = 0; i < 400; i++) { const x = i / 399 * 512, y = 160 - b[i] / 0.95 * 140; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); };
+      if (p.mode !== 'free') tr(Sc.ex, '#F5D547'); tr(Sc.buf, '#5CFF8A'); g.fillStyle = '#5CFF8A'; g.font = '600 18px "Courier New", monospace'; g.fillText('CH1 mass', 10, 22); if (p.mode !== 'free') { g.fillStyle = '#F5D547'; g.fillText('CH2 drive', 130, 22); }
+      g.fillStyle = '#9FE8B4'; g.fillText((p.mode === 'free' ? s.fn : w / 6.2832).toFixed(2) + ' Hz', 380, 22); Sc.tex.needsUpdate = true; } }
   G.controls.update(); G.renderer.render(G.scene, G.camera);
 }
 function start() {
