@@ -150,7 +150,24 @@
   }
 
   /* ---------- the flying scene ---------- */
-  const clouds = Array.from({ length: 14 }, (_, i) => ({ x: Math.random(), y: 0.08 + Math.random() * 0.5, s: 0.5 + Math.random() * 0.9, d: 0.25 + Math.random() * 0.6 }));
+  /* sky textures made once: two cumulus layers and farmland from fractal value noise; they tile left to right */
+  function noiseTex(W, H, seed, fn) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H), d = im.data;
+    const rnd = (i, j, o) => { let n = (i * 374761393 + j * 668265263 + o * 1274126177 + seed * 144269) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
+    const vn = (i, j, cells, o) => { const X = i * cells / W, Y = j * cells / W, xi = Math.floor(X), yi = Math.floor(Y), fx = X - xi, fy = Y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy), g = (a, b) => rnd(((a % cells) + cells) % cells, b, o);
+      return (g(xi, yi) * (1 - sx) + g(xi + 1, yi) * sx) * (1 - sy) + (g(xi, yi + 1) * (1 - sx) + g(xi + 1, yi + 1) * sx) * sy; };
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let n = 0, a = 0.5, t = 0; for (let o = 0, cells = 6; o < 5; o++, cells *= 2) { n += a * vn(i, j, cells, o); t += a; a *= 0.5; } fn(d, (j * W + i) * 4, n / t, j / H); }
+    x.putImageData(im, 0, 0); return c;
+  }
+  let TEX = null;
+  function textures() {
+    if (TEX) return TEX;
+    const cloud = (cover) => (d, k, n, vy) => { const band = Math.sin(Math.PI * vy), a = Math.max(0, Math.min(1, (n * (0.55 + 0.45 * band) - cover) / 0.16)), sh = 0.8 + 0.2 * (1 - vy); d[k] = 250 * sh; d[k + 1] = 252 * sh; d[k + 2] = 255 * (0.95 + 0.05 * sh); d[k + 3] = a * 232; };
+    TEX = { far: noiseTex(1024, 110, 3, cloud(0.5)), near: noiseTex(1024, 190, 11, cloud(0.52)),
+      land: noiseTex(512, 96, 5, (d, k, n) => { const f = n > 0.55 ? [118, 128, 78] : n > 0.45 ? [92, 116, 70] : [140, 132, 96]; d[k] = f[0]; d[k + 1] = f[1]; d[k + 2] = f[2]; d[k + 3] = 255; }) };
+    return TEX;
+  }
+  function tile(g, img, off, y, w, sw, sh, alpha) { const W2 = sw; let x0 = -((off % W2) + W2) % W2; g.globalAlpha = alpha; for (; x0 < w; x0 += W2) g.drawImage(img, x0, y, W2, sh); g.globalAlpha = 1; }
   function interp(t) {
     if (!RUN.length) return null; const dt = RUN.length > 1 ? RUN[1].t - RUN[0].t : 1, i = Math.min(RUN.length - 2, Math.max(0, Math.floor(t / dt)));
     const a = RUN[i], b = RUN[i + 1] || a, f = Math.max(0, Math.min(1, (t - a.t) / dt)), o = {};
@@ -198,21 +215,23 @@
     const cv = $('sky'), { g, w, h } = fit(cv, 0.44, 280), t = simT, st = interp(t) || { th: 0, a: 0, u: 0, h: 0, q: 0, de: 0 };
     const EX = 3; /* angles drawn three times larger */
     const theta = st.th * EX, alpha = st.a * EX, gam = theta - alpha;
-    /* sky */
-    const sk = g.createLinearGradient(0, 0, 0, h); sk.addColorStop(0, '#0B2A4A'); sk.addColorStop(0.62, '#2E6FA8'); sk.addColorStop(1, '#9CC9EE');
-    g.fillStyle = sk; g.fillRect(0, 0, w, h);
-    const Ut = P.U + st.u, dist = U0dist(t);
+    const Ut = P.U + st.u, dist = U0dist(t), T = textures();
     /* height window: camera follows; vertical scale chosen from the flown path */
     const cx = w * 0.62, cy = h * 0.5, hist = S.win === 'sp' ? 12 : 120, pxm = (w * 0.58) / (P.U * hist);
     let maxDh = 1; for (const p of RUN) { if (p.t > t) break; if (p.t >= t - hist) maxDh = Math.max(maxDh, Math.abs(p.h - st.h)); }
     const vex = Math.max(1, Math.min(200, Math.floor((h * 0.34) / (maxDh * pxm)))); const vexN = vex >= 10 ? Math.floor(vex / 5) * 5 : vex;
-    /* horizon band moves with height */
     const hy = h * 0.9 + Math.max(-h * 0.25, Math.min(h * 0.3, st.h * pxm * vexN * 0.15));
-    g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, hy, w, h - hy);
-    g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, hy); g.lineTo(w, hy); g.stroke();
-    /* clouds drift past at the flight speed */
-    clouds.forEach(c => { const x = ((c.x * w * 1.6 - dist * pxm * c.d * 0.35) % (w * 1.6) + w * 1.6) % (w * 1.6) - w * 0.3, y = c.y * h + st.h * pxm * vexN * 0.08 * c.d;
-      g.fillStyle = `rgba(255,255,255,${0.10 + 0.12 * c.d})`; g.beginPath(); g.ellipse(x, y, 46 * c.s, 11 * c.s, 0, 0, 7); g.ellipse(x + 22 * c.s, y - 6 * c.s, 26 * c.s, 9 * c.s, 0, 0, 7); g.fill(); });
+    /* sky with haze toward the horizon and the Sun high on the right */
+    const sk = g.createLinearGradient(0, 0, 0, hy); sk.addColorStop(0, '#1C4F8C'); sk.addColorStop(0.55, '#4A85C4'); sk.addColorStop(0.92, '#9CC2E6'); sk.addColorStop(1, '#C9DDEE');
+    g.fillStyle = sk; g.fillRect(0, 0, w, hy + 1);
+    const sx = w * 0.86, sy = h * 0.1, sg = g.createRadialGradient(sx, sy, 0, sx, sy, h * 0.75); sg.addColorStop(0, 'rgba(255,250,232,.85)'); sg.addColorStop(0.08, 'rgba(255,244,214,.35)'); sg.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = sg; g.fillRect(0, 0, w, hy);
+    /* farmland far below, hazy near the horizon */
+    if (hy < h) { tile(g, T.land, dist * pxm * 0.05, hy, w, w * 0.9, h - hy, 1);
+      const gh = g.createLinearGradient(0, hy, 0, h); gh.addColorStop(0, 'rgba(190,210,222,.92)'); gh.addColorStop(0.35, 'rgba(150,175,180,.55)'); gh.addColorStop(1, 'rgba(60,80,70,.25)'); g.fillStyle = gh; g.fillRect(0, hy, w, h - hy); }
+    const hz = g.createLinearGradient(0, hy - h * 0.12, 0, hy); hz.addColorStop(0, 'rgba(225,236,246,0)'); hz.addColorStop(1, 'rgba(225,236,246,.55)'); g.fillStyle = hz; g.fillRect(0, hy - h * 0.12, w, h * 0.12);
+    /* two cloud decks moving past at different speeds */
+    tile(g, T.far, dist * pxm * 0.12, hy - h * 0.2 + st.h * pxm * vexN * 0.02, w, w * 1.1, h * 0.16, 0.85);
+    tile(g, T.near, dist * pxm * 0.45, h * 0.05 + st.h * pxm * vexN * 0.06, w, w * 1.6, h * 0.42, 0.55);
     /* flown path */
     g.strokeStyle = 'rgba(125,227,195,.9)'; g.lineWidth = 2.2; g.beginPath(); let k = 0;
     for (const p of RUN) { if (p.t > t) break; if (p.t < t - hist) continue; const x = cx - (dist - U0dist(p.t)) * pxm, y = cy - (p.h - st.h) * pxm * vexN; k++ ? g.lineTo(x, y) : g.moveTo(x, y); }
@@ -221,7 +240,10 @@
     g.strokeStyle = 'rgba(255,255,255,.35)'; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(cx - 150, cy); g.lineTo(cx + 170, cy); g.stroke(); g.setLineDash([]);
     const L = Math.min(230, w * 0.27);
     g.save(); g.translate(cx, cy); g.rotate(-theta * D2R);
-    g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 16; g.shadowOffsetY = 6; plane(g, S.ac, L, st.de); g.shadowColor = 'transparent';
+    const SP = window.ACSPR && window.ACSPR[S.ac];
+    if (SP) { const sc = L * 1.18 / SP.len; g.drawImage(SP.img, -SP.cg[0] * sc, -SP.cg[1] * sc, SP.w * sc, SP.h * sc);
+      if (st.de) { const ex = (SP.te[0] - SP.cg[0]) * sc, ey = (SP.te[1] - SP.cg[1]) * sc; g.save(); g.translate(ex, ey); g.rotate(st.de * 6 * D2R); g.fillStyle = 'rgba(232,130,111,.95)'; g.beginPath(); g.moveTo(0, -L * 0.012); g.lineTo(L * 0.07, 0); g.lineTo(0, L * 0.012); g.closePath(); g.fill(); g.restore(); } }
+    else { g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 16; g.shadowOffsetY = 6; plane(g, S.ac, L, st.de); g.shadowColor = 'transparent'; }
     g.restore();
     /* velocity vector and alpha arc */
     g.save(); g.translate(cx, cy);
@@ -282,6 +304,7 @@
   let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { drawSky(); drawResp(); drawLocus(); }, 120); });
 
   /* ---------- lab record (see labrecord.js) ---------- */
+  window.addEventListener('acspr', () => { if (!playing) drawSky(); });
   window.LabRecordData = function () {
     if (!B) return null;
     const p = P, a = F.isa(S.h), d = B.d, sp = MO.sp, ph = MO.ph, nm = preset().name.split(',')[0];

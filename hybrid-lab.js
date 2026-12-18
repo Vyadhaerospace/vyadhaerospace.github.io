@@ -435,6 +435,7 @@
         ['What limits the initial oxidizer flux?', 'Too high a flux can blow the flame off the surface or cause rough combustion, so the initial port is sized to keep it moderate.']] };
   };
 
+  window.HybridView = { S: () => S, R: () => R, at: x => at(x), t: () => tt, playing: () => playing, started: () => started };
   /* ---------- start ---------- */
   buildSliders($('sliders'), SL); buildSliders($('adv'), ADV);
   if (!fromURL()) setPreset('lab');

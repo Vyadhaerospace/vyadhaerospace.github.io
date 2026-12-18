@@ -60,7 +60,7 @@
     const md = model(); R = T.solve(md); R.md = md;
     R.J = R.det.degree === 0 && R.ok ? T.joints(md) : null;
     if (animate && !RM) { anim = 0; animT0 = performance.now(); requestAnimationFrame(tick); } else anim = 1;
-    outputs(); table(); checks(); selPanel(); draw();
+    outputs(); table(); checks(); selPanel(); draw(); window.dispatchEvent(new Event('truss-change'));
   }
 
   /* ---------- controls ---------- */
@@ -84,11 +84,11 @@
   seg('mat', v => { S.mat = v; toControls(); solve(false); });
   seg('mode', v => { mode = v; pend = null; toControls(); hint(); draw(); });
   $('showF').addEventListener('click', () => { showF = !showF; toControls(); draw(); });
-  $('ds').addEventListener('input', e => { dscale = +e.target.value; draw(); });
+  $('ds').addEventListener('input', e => { dscale = +e.target.value; draw(); window.dispatchEvent(new Event('truss-change')); });
   $('fit').addEventListener('click', () => { view = null; draw(); });
   function hint() {
     const H = { select: 'Drag a joint to move it. Click a joint or member to edit it.', node: 'Click empty space to add a joint. It snaps to a 0.25 m grid.', member: pend == null ? 'Click the first joint of the new member.' : 'Now click the second joint.', del: 'Click a joint or a member to delete it.' };
-    $('hint').textContent = H[mode];
+    $('hint').textContent = H[mode]; $('hint').dataset.h = H[mode];
   }
   function flash(tx) { const m = $('flash'); m.textContent = tx; m.classList.add('on'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('on'), 3800); }
 
@@ -252,7 +252,7 @@
     if (amp > 0 && dscale > 0 && !mob) { c.textAlign = 'right'; c.fillStyle = '#7F95AD'; c.fillText(`Deflection drawn ${n(amp, 0)}× larger`, W - 16, ly); }
     $('dsv').textContent = amp > 0 ? n(amp, 0) + '×' : '–';
   }
-  function tick(now) { if (anim < 1) { anim = Math.min(1, (now - animT0) / 900); draw(); requestAnimationFrame(tick); } }
+  function tick(now) { if (anim < 1) { anim = Math.min(1, (now - animT0) / 900); draw(); window.dispatchEvent(new Event('truss-anim')); requestAnimationFrame(tick); } }
 
   /* ---------- editing with the pointer ---------- */
   function toCanvas(ev) { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height]; }
@@ -334,6 +334,7 @@
         ['What is the effect of the section on buckling?', 'The Euler load is proportional to I, so a larger-diameter thin-walled tube resists buckling much better than a solid rod of the same area.']] };
   };
 
+  window.TrussView = { model: () => M, result: () => R, settings: () => S, mats: MATS, preset: () => preset, scale: () => dscale, anim: () => anim };
   /* ---------- start ---------- */
   layout(); load('pratt'); hint();
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { layout(); draw(); }, 120); });
