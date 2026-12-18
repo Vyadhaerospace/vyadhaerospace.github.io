@@ -1,5 +1,6 @@
 /* Vyadh Rocket Lab: 3D launch scene. The rocket is built from the design inputs; the flight follows the page's simulation (stateAt). */
 import { makeStage, glowTexture, disposeGroup } from './lab3d.js?v=8f6210c3';
+import { RoomEnvironment } from './RoomEnvironment.js?v=b5259152';
 const cv = document.getElementById('f3');
 try {
   const S = makeStage(cv, { cam: [1.3, 0.75, 1.6], fov: 40, ground: false, autoRotateSpeed: 0.5, maxPolar: Math.PI * 0.53, exposure: 1.0, shadowSize: 3 });
@@ -136,8 +137,30 @@ try {
     sg.attributes.a.needsUpdate = sg.attributes.s.needsUpdate = sg.attributes.position.needsUpdate = true;
     smoke.material.uniforms.scale.value = cv.clientHeight * 1.2;
   });
+  /* studio side view for the design drawing: the same model, lit like a product shot, drawn to the drawing's scale */
+  let studio = null;
+  function side(s, m) {
+    if (!rocket || !I0) return null;
+    const mm = .001, I = I0, Lt = (I.Ln + I.Lb) * mm, ext = I.d / 2 + I.span + m, W = Math.round((I.Ln + I.Lb + 2 * m) * s), H = Math.round(2 * ext * s);
+    if (W < 20 || H < 10 || W > 4096 || H > 2048) return null;
+    if (!studio) {
+      const c = document.createElement('canvas'), rr = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true });
+      rr.outputColorSpace = THREE.SRGBColorSpace; rr.toneMapping = THREE.ACESFilmicToneMapping; rr.toneMappingExposure = 1.05; rr.setClearColor(0x000000, 0);
+      const sc = new THREE.Scene(), pm = new THREE.PMREMGenerator(rr); sc.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; sc.environmentIntensity = 0.8;
+      sc.add(new THREE.HemisphereLight(0xffffff, 0x8a99ab, 0.7)); const k = new THREE.DirectionalLight(0xffffff, 1.7); k.position.set(0.2, 1, 1.1); sc.add(k);
+      const rim = new THREE.DirectionalLight(0xcfe2ff, 0.7); rim.position.set(-0.6, -0.5, -0.8); sc.add(rim);
+      studio = { rr, sc, c, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10), holder: new THREE.Group() }; studio.cam.position.set(0, 0, 5); sc.add(studio.holder);
+    }
+    const { rr, sc, cam, holder } = studio; holder.clear();
+    const body = rocket.clone(false); rocket.children.forEach(ch => { if (ch !== flame && ch !== flameCore && ch !== flameLight) body.add(ch.clone()); });
+    body.rotation.set(0, Math.PI - 0.3, 0); const tilt = new THREE.Group(); tilt.add(body); tilt.rotation.z = -Math.PI / 2; tilt.position.x = -Lt / 2; holder.add(tilt);
+    const ex = (Lt / 2 + m * mm), ey = ext * mm; cam.left = -ex; cam.right = ex; cam.top = ey; cam.bottom = -ey; cam.updateProjectionMatrix();
+    rr.setPixelRatio(1); rr.setSize(W, H, false); rr.render(sc, cam);
+    return { img: studio.c, x: -m * s, w: W, h: H };
+  }
   let key = '';
   window.Rocket3D = {
+    side,
     design(I, R) { const k = JSON.stringify([I.d, I.Ln, I.Lb, I.nose, I.N, I.Cr, I.Ct, I.span, I.sweep, I.rail, I.chute]); Rs = R; if (k !== key) { key = k; build(I, R); } clearSmoke(); place(0, { h: 0, x: 0, phase: 'pad' }, true); camera.position.set(1.0, .4, 1.3); },
     show(t, st, still) { if (!rocket) return; if (still) { clearSmoke(); lastT = 0; } place(t, st, still); },
     snapshot() { S.render(); return cv.toDataURL('image/jpeg', .9); }
