@@ -13,8 +13,8 @@ function run(m, id, done) {
     }
     var fin = s.converged || s.diverged || s.it >= m.max;
     if (fin || Date.now() - last > (m.quiet ? 400 : 90)) { last = Date.now(); var d = { type: 'progress', it: s.it, res: s.res.slice(-200), resAll: fin ? s.res : null, ms: Date.now() - t0, N: m.N, tag: m.tag };
-      if (!m.quiet || fin) { var sn = snap(s); d.psi = sn.psi; d.w = sn.w; } if (fin) { d.done = true; d.converged = !!s.converged; d.diverged = !!s.diverged; }
-      postMessage(d, d.psi ? [d.psi.buffer, d.w.buffer] : []); }
+      if (!m.quiet || fin) { var sn = snap(s); d.psi = sn.psi; d.w = sn.w; } if (fin) { d.done = true; d.converged = !!s.converged; d.diverged = !!s.diverged; if (!m.quiet && !s.diverged) d.p = new Float32Array(VCav.pressure(s)); }
+      postMessage(d, d.psi ? [d.psi.buffer, d.w.buffer].concat(d.p ? [d.p.buffer] : []) : []); }
     if (fin) { if (done) done(s); return; } setTimeout(chunk, 0);
   })();
 }

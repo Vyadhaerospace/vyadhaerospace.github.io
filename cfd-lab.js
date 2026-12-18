@@ -12,7 +12,8 @@
   seg('reP', [[100, 'Re 100'], [400, 'Re 400'], [1000, 'Re 1000']], S.Re, v => { S.Re = +v; $('re').value = S.Re; labels(); start(); });
   seg('grid', [[33, '33 × 33'], [65, '65 × 65'], [129, '129 × 129']], S.N, v => { S.N = +v; labels(); start(); });
   seg('sch', [[1, 'Central, 2nd order'], [0, 'Upwind, 1st order']], S.beta, v => { S.beta = +v; labels(); start(); });
-  seg('fld', [['speed', 'Speed'], ['vort', 'Vorticity'], ['psi', 'Streamlines']], S.field, v => { S.field = v; draw(); });
+  seg('fld', [['speed', 'Speed'], ['vort', 'Vorticity'], ['psi', 'Streamlines'], ['pres', 'Pressure']], S.field, v => { S.field = v; draw(); });
+  seg('viewS', [['2d', 'Flow field'], ['3d', '3D experiment']], '2d', v => { const d3 = v === '3d'; window.CfdView = Object.assign(window.CfdView || { S }, { v3: d3 }); cv.hidden = pcv.hidden = d3; $('cv3').hidden = !d3; $('fld').style.visibility = d3 ? 'hidden' : ''; ['tMesh', 'tVec', 'tPart'].forEach(id => $(id).hidden = d3); $('probe').hidden = true; if (d3) { dispatchEvent(new Event('cfd-3d')); setTimeout(() => window.Cav3D && Cav3D.size(), 60); } else size(); });
   [['tMesh', 'mesh'], ['tVec', 'vec'], ['tPart', 'parts']].forEach(([id, k]) => { const b = $(id); b.setAttribute('aria-pressed', S[k]); b.onclick = () => { S[k] = !S[k]; b.setAttribute('aria-pressed', S[k]); draw(); }; });
   $('re').oninput = () => { S.Re = +$('re').value; setSeg('reP', S.Re); labels(); clearTimeout(start.t); start.t = setTimeout(start, 350); };
   $('go').onclick = () => running ? stop() : start();
@@ -36,11 +37,11 @@
     if (d.type === 'studyStep') { $('studyMsg').textContent = `Solving grid ${d.k + 1} of ${d.n}: ${d.N} × ${d.N}…`; return; }
     if (d.type === 'study') { studyDone(d.rows); return; }
     if (d.type !== 'progress') return;
-    const N = d.N, sv = { N, h: 1 / (N - 1), psi: d.psi, w: d.w };
+    const N = d.N, sv = { N, h: 1 / (N - 1), psi: d.psi, w: d.w, p: d.p || null };
     if (d.tag === 'study') { if (d.psi) { F = field(sv); draw(); } return; }
     if (d.res) { const last = resHist.length ? resHist[resHist.length - 1][0] : -1; d.res.forEach(r => { if (r[0] > last) resHist.push(r); }); }
     if (d.resAll) resHist = d.resAll.slice();
-    if (d.psi) { F = field(sv); main = F; }
+    if (d.psi) { F = field(sv); main = F; window.CfdField = F; }
     $('hud').innerHTML = `<span class="k">${d.done ? (d.converged ? 'Converged' : d.diverged ? 'Diverged' : 'Stopped') : 'Iterating'}</span><span>iteration ${d.it.toLocaleString('en-IN')}</span><span>residual ${resHist.length ? resHist[resHist.length - 1][1].toExponential(1) : '–'}</span>`;
     drawRes(); draw();
     if (d.done) { running = false; $('go').textContent = 'Run again'; $('go').classList.remove('on'); report(d); }
@@ -49,7 +50,7 @@
   function field(s) {
     const N = s.N, h = s.h, psi = s.psi, u = new Float32Array(N * N), v = new Float32Array(N * N), sp = new Float32Array(N * N);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; u[k] = j === N - 1 ? 1 : j === 0 ? 0 : (psi[k + N] - psi[k - N]) / (2 * h); v[k] = i === 0 || i === N - 1 || j === 0 || j === N - 1 ? 0 : -(psi[k + 1] - psi[k - 1]) / (2 * h); sp[k] = Math.hypot(u[k], v[k]); }
-    return { N, h, psi, w: s.w, u, v, sp };
+    return { N, h, psi, w: s.w, u, v, sp, p: s.p || null };
   }
   function report(d) {
     const s = { N: F.N, h: F.h, psi: F.psi, w: F.w }, vx = C.vortex(s), c = C.centre(s), g = GH.u[S.Re], gv = GH.v[S.Re];
@@ -66,7 +67,7 @@
       ['Velocity at the centre', f(c.uc, 4), 'u at x = y = 0.5'],
       ['Grid', `${F.N} × ${F.N}`, `${((F.N - 2) ** 2).toLocaleString('en-IN')} unknowns each for ψ and ω`]
     ].map(x => `<div><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join('');
-    window.CfdView = { S, R, gci: window.CfdView ? window.CfdView.gci : null }; drawCL(); clearTimeout(report.sv); report.sv = setTimeout(save, 600);
+    window.CfdView = Object.assign(window.CfdView || {}, { S, R }); drawCL(); clearTimeout(report.sv); report.sv = setTimeout(save, 600);
   }
   function save() { try { localStorage.setItem('vyadh_lab_cfd', JSON.stringify({ t: 'Lid-driven cavity CFD', d: `Solved Re ${S.Re} on a ${F.N} × ${F.N} grid\nPrimary vortex ψ = ${f(R.vx.psi, 4)}`, at: new Date().toISOString().slice(0, 10) })); } catch (e) {} }
 
@@ -88,6 +89,7 @@
     const N = F.N, sm = (fl, x, y) => C.sample(fl, N, x, y);
     let lo = 0, hi = 1, P = TURBO, src = F.sp;
     if (S.field === 'vort') { src = F.w; P = DIV; const a = [...F.w].map(Math.abs).sort((a, b) => a - b), cap = a[Math.floor(a.length * 0.96)] || 1; lo = -cap; hi = cap; }
+    if (S.field === 'pres') { if (!F.p) { g.fillStyle = '#9FB6CC'; g.font = '14px Archivo, system-ui'; g.textAlign = 'center'; g.fillText('Pressure is computed when the run converges…', bx + bs / 2, by + bs / 2); return; } src = F.p; P = TURBO; const a = [...F.p].sort((a, b) => a - b); lo = a[Math.floor(a.length * 0.02)]; hi = a[Math.floor(a.length * 0.98)]; }
     if (S.field === 'psi') { src = F.psi; P = TURBO; lo = Math.min(...F.psi); hi = 0; if (hi - lo < 1e-9) lo = hi - 1; }
     const D = img.data; for (let j = 0; j < RES; j++) { const y = 1 - (j + 0.5) / RES; for (let i = 0; i < RES; i++) { const x = (i + 0.5) / RES, v = sm(src, x, y), c = pal(P, S.field === 'psi' ? 1 - (v - lo) / (hi - lo) : (v - lo) / (hi - lo)), k = (j * RES + i) * 4; D[k] = c[0]; D[k + 1] = c[1]; D[k + 2] = c[2]; D[k + 3] = 255; } }
     og.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(off, bx, by, bs, bs);
@@ -103,8 +105,8 @@
     g.fillStyle = '#DCE8F3'; g.font = '13px Archivo, system-ui'; g.textAlign = 'right'; g.fillText('Lid moves at U →', bx + bs, by - 22);
     /* colour bar */
     const cb = by + bs + 20, cw = Math.min(260, bs * 0.5); for (let i = 0; i < cw; i++) { const c = pal(P, S.field === 'psi' ? 1 - i / cw : i / cw); g.fillStyle = `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`; g.fillRect(bx + i, cb, 1, 10); }
-    g.fillStyle = '#9FB6CC'; g.font = '12px Archivo, system-ui'; g.textAlign = 'left'; g.fillText(S.field === 'speed' ? '0' : S.field === 'vort' ? f(lo, 1) : f(lo, 3), bx, cb + 26); g.textAlign = 'right'; g.fillText(S.field === 'speed' ? '1 (lid speed)' : S.field === 'vort' ? f(hi, 1) : '0', bx + cw, cb + 26);
-    g.textAlign = 'left'; g.fillStyle = '#DCE8F3'; g.fillText(S.field === 'speed' ? 'Speed |V| / U' : S.field === 'vort' ? 'Vorticity ω' : 'Stream function ψ', bx + cw + 12, cb + 10);
+    g.fillStyle = '#9FB6CC'; g.font = '12px Archivo, system-ui'; g.textAlign = 'left'; g.fillText(S.field === 'speed' ? '0' : S.field === 'vort' || S.field === 'pres' ? f(lo, 2) : f(lo, 3), bx, cb + 26); g.textAlign = 'right'; g.fillText(S.field === 'speed' ? '1 (lid speed)' : S.field === 'vort' || S.field === 'pres' ? f(hi, 2) : '0', bx + cw, cb + 26);
+    g.textAlign = 'left'; g.fillStyle = '#DCE8F3'; g.fillText(S.field === 'speed' ? 'Speed |V| / U' : S.field === 'vort' ? 'Vorticity ω' : S.field === 'pres' ? 'Pressure coefficient Cp (0 at the centre)' : 'Stream function ψ', bx + cw + 12, cb + 10);
     if (R && GH.vortex[S.Re] && main === F) { g.textAlign = 'right'; g.fillStyle = '#9FB6CC'; g.fillText('● this solution   + Ghia et al.', bx + bs, cb + 30); }
   }
   function lid(t) { const { x: bx, y: by, s: bs } = box; g.save(); g.beginPath(); g.rect(bx - 6, by - 16, bs + 12, 10); g.clip(); g.fillStyle = '#C9D4DF'; g.fillRect(bx - 6, by - 16, bs + 12, 10); g.fillStyle = '#5B6B7C'; for (let x = ((t * 60) % 24) - 24; x < bs + 12; x += 24) g.fillRect(bx - 6 + x, by - 16, 10, 10); g.restore(); }
@@ -151,12 +153,27 @@
   function drawCL() {
     const s = { N: F.N, h: F.h, psi: F.psi, w: F.w }, V = C.vel(s), N = F.N, ys = Array.from({ length: 101 }, (_, i) => i / 100);
     { const [X, Y, gg] = axes($('c2'), 54, 16, 14, 40, [-0.6, 1], [0, 1], 'u / U along the vertical centreline', 'y'); gg.beginPath(); ys.forEach((y, i) => { const u = C.sample(V.u, N, 0.5, y); i ? gg.lineTo(X(u), Y(y)) : gg.moveTo(X(u), Y(y)); }); gg.strokeStyle = '#1F5E99'; gg.lineWidth = 2.4; gg.stroke();
+      if (kept) { gg.beginPath(); kept.u.forEach((p, i) => i ? gg.lineTo(X(p[0]), Y(p[1])) : gg.moveTo(X(p[0]), Y(p[1]))); gg.strokeStyle = '#16A37F'; gg.lineWidth = 2; gg.setLineDash([6, 4]); gg.stroke(); gg.setLineDash([]); }
       if (GH.u[S.Re]) { gg.fillStyle = '#E0874A'; GH.y.forEach((y, i) => { gg.beginPath(); gg.arc(X(GH.u[S.Re][i]), Y(y), 4.5, 0, 7); gg.fill(); }); } legend(gg, $('c2').width - 200, 30); }
     { const [X, Y, gg] = axes($('c3'), 54, 16, 14, 40, [0, 1], [-0.6, 0.45], 'x along the horizontal centreline', 'v / U'); gg.beginPath(); ys.forEach((x, i) => { const v = C.sample(V.v, N, x, 0.5); i ? gg.lineTo(X(x), Y(v)) : gg.moveTo(X(x), Y(v)); }); gg.strokeStyle = '#1F5E99'; gg.lineWidth = 2.4; gg.stroke();
+      if (kept) { gg.beginPath(); kept.v.forEach((p, i) => i ? gg.lineTo(X(p[0]), Y(p[1])) : gg.moveTo(X(p[0]), Y(p[1]))); gg.strokeStyle = '#16A37F'; gg.lineWidth = 2; gg.setLineDash([6, 4]); gg.stroke(); gg.setLineDash([]); }
       if (GH.v[S.Re]) { gg.fillStyle = '#E0874A'; GH.x.forEach((x, i) => { gg.beginPath(); gg.arc(X(x), Y(GH.v[S.Re][i]), 4.5, 0, 7); gg.fill(); }); } legend(gg, $('c3').width - 200, 30); }
   }
-  function legend(gg, x, y) { gg.fillStyle = 'rgba(255,255,255,.9)'; gg.fillRect(x - 8, y - 14, 190, GH.u[S.Re] ? 44 : 24); gg.strokeStyle = '#1F5E99'; gg.lineWidth = 2.4; gg.beginPath(); gg.moveTo(x, y - 4); gg.lineTo(x + 18, y - 4); gg.stroke(); gg.fillStyle = '#334'; gg.textAlign = 'left'; gg.font = '12px Archivo, system-ui'; gg.fillText(`this solution, ${F.N} × ${F.N}`, x + 24, y); if (GH.u[S.Re]) { gg.fillStyle = '#E0874A'; gg.beginPath(); gg.arc(x + 9, y + 15, 4.5, 0, 7); gg.fill(); gg.fillStyle = '#334'; gg.fillText('Ghia et al. (1982)', x + 24, y + 19); } }
+  function legend(gg, x, y) { if (kept) { gg.fillStyle = 'rgba(255,255,255,.9)'; gg.fillRect(x - 8, y + 26, 190, 20); gg.strokeStyle = '#16A37F'; gg.lineWidth = 2; gg.setLineDash([6, 4]); gg.beginPath(); gg.moveTo(x, y + 36); gg.lineTo(x + 18, y + 36); gg.stroke(); gg.setLineDash([]); gg.fillStyle = '#334'; gg.font = '12px Archivo, system-ui'; gg.textAlign = 'left'; gg.fillText(kept.lab, x + 24, y + 40); } gg.fillStyle = 'rgba(255,255,255,.9)'; gg.fillRect(x - 8, y - 14, 190, GH.u[S.Re] ? 44 : 24); gg.strokeStyle = '#1F5E99'; gg.lineWidth = 2.4; gg.beginPath(); gg.moveTo(x, y - 4); gg.lineTo(x + 18, y - 4); gg.stroke(); gg.fillStyle = '#334'; gg.textAlign = 'left'; gg.font = '12px Archivo, system-ui'; gg.fillText(`this solution, ${F.N} × ${F.N}`, x + 24, y); if (GH.u[S.Re]) { gg.fillStyle = '#E0874A'; gg.beginPath(); gg.arc(x + 9, y + 15, 4.5, 0, 7); gg.fill(); gg.fillStyle = '#334'; gg.fillText('Ghia et al. (1982)', x + 24, y + 19); } }
 
+  /* ---------- probe: read the solution under the pointer ---------- */
+  cv.addEventListener('pointermove', e => { if (!F) return; const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) * (cv.width / r.width) / Math.min(2, devicePixelRatio || 1), py = (e.clientY - r.top) * (cv.height / r.height) / Math.min(2, devicePixelRatio || 1), x = (px - box.x) / box.s, y = 1 - (py - box.y) / box.s, pr = $('probe');
+    if (x < 0 || x > 1 || y < 0 || y > 1) { pr.hidden = true; return; } const N = F.N, sm = fl => C.sample(fl, N, x, y), u = sm(F.u), v = sm(F.v);
+    pr.innerHTML = `x ${f(x, 3)}, y ${f(y, 3)}<br>u ${f(u, 4)}, v ${f(v, 4)}<br>|V| ${f(Math.hypot(u, v), 4)}<br>ψ ${f(sm(F.psi), 5)}, ω ${f(sm(F.w), 3)}${F.p ? `<br>Cp ${f(sm(F.p), 4)}` : ''}`; pr.hidden = false;
+    pr.style.left = Math.min(px + 14, cv.clientWidth - 170) + 'px'; pr.style.top = Math.max(py - 10, 4) + 'px'; });
+  cv.addEventListener('pointerleave', () => { $('probe').hidden = true; });
+  /* ---------- keep a run for comparison, export the centrelines ---------- */
+  let kept = null;
+  $('keep').onclick = () => { if (!F) return; const s0 = { N: F.N, h: F.h, psi: F.psi, w: F.w }, V = C.vel(s0), ys = Array.from({ length: 101 }, (_, i) => i / 100); kept = { lab: `Re ${S.Re}, ${F.N}², ${S.beta ? 'central' : 'upwind'}`, u: ys.map(y => [C.sample(V.u, F.N, 0.5, y), y]), v: ys.map(x => [x, C.sample(V.v, F.N, x, 0.5)]) }; $('keep').textContent = 'Kept: ' + kept.lab; drawCL(); };
+  $('csvB').onclick = () => { if (!F) return; const s0 = { N: F.N, h: F.h, psi: F.psi, w: F.w }, V = C.vel(s0); let t = `# Vyadh CFD Lab, lid-driven cavity, Re ${S.Re}, grid ${F.N}x${F.N}, ${S.beta ? 'central' : 'upwind'} scheme\ny,u_at_x=0.5,u_Ghia\n`;
+    GH.y.slice().reverse().forEach((y, i) => { const gi = GH.y.length - 1 - i; t += `${y},${C.sample(V.u, F.N, 0.5, y).toFixed(6)},${GH.u[S.Re] ? GH.u[S.Re][gi] : ''}\n`; }); t += `\nx,v_at_y=0.5,v_Ghia\n`;
+    GH.x.slice().reverse().forEach((x, i) => { const gi = GH.x.length - 1 - i; t += `${x},${C.sample(V.v, F.N, x, 0.5).toFixed(6)},${GH.v[S.Re] ? GH.v[S.Re][gi] : ''}\n`; });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = `cavity-Re${S.Re}-${F.N}x${F.N}-centrelines.csv`; a.click(); };
   /* ---------- mesh study ---------- */
   $('study').onclick = () => { const w = worker(); if (!w) return; running = false; $('go').textContent = 'Run'; $('study').disabled = true; $('studyOut').innerHTML = ''; $('studyMsg').textContent = 'Starting…';
     w.postMessage({ cmd: 'study', grids: $('sset').value.split(',').map(Number), Re: S.Re, beta: S.beta, tol: 1e-7, max: 120000 }); };

@@ -78,5 +78,20 @@
   /* grid convergence index from three grids (Celik et al. 2008), r constant, fine = f1 */
   function gci(f1, f2, f3, r) { var e32 = f3 - f2, e21 = f2 - f1, p = Math.abs(Math.log(Math.abs(e32 / e21)) / Math.log(r)), ext = (Math.pow(r, p) * f1 - f2) / (Math.pow(r, p) - 1), ea = Math.abs((f1 - f2) / f1);
     return { p: p, ext: ext, ea: ea, gci: 1.25 * ea / (Math.pow(r, p) - 1), gci32: 1.25 * Math.abs((f2 - f3) / f2) / (Math.pow(r, p) - 1), oscill: e32 * e21 < 0 }; }
-  G.VCav = { GHIA: GHIA, create: create, iterate: iterate, solve: solve, vel: vel, sample: sample, vortex: vortex, eddy: eddy, centre: centre, gci: gci };
+  /* pressure by integrating the steady momentum equations from the cavity centre,
+     p_x = -(u u_x + v u_y) - (1/Re) w_y,  p_y = -(u v_x + v v_y) + (1/Re) w_x;  Cp = 2(p - p_centre).
+     The centre row is integrated along x, then every column along y (trapezoidal rule). */
+  function pressure(s) {
+    var N = s.N, h = s.h, V = vel(s), u = V.u, v = V.v, w = s.w, Re = s.Re, px = new Float64Array(N * N), py = new Float64Array(N * N), p = new Float64Array(N * N), i, j, k, m = (N - 1) / 2;
+    for (j = 1; j < N - 1; j++) for (i = 1; i < N - 1; i++) { k = j * N + i;
+      var ux = (u[k + 1] - u[k - 1]) / (2 * h), uy = (u[k + N] - u[k - N]) / (2 * h), vx = (v[k + 1] - v[k - 1]) / (2 * h), vy = (v[k + N] - v[k - N]) / (2 * h), wx = (w[k + 1] - w[k - 1]) / (2 * h), wy = (w[k + N] - w[k - N]) / (2 * h);
+      px[k] = -(u[k] * ux + v[k] * uy) - wy / Re; py[k] = -(u[k] * vx + v[k] * vy) + wx / Re; }
+    for (i = m + 1; i < N - 1; i++) { k = m * N + i; p[k] = p[k - 1] + 0.5 * h * (px[k] + px[k - 1]); }
+    for (i = m - 1; i > 0; i--) { k = m * N + i; p[k] = p[k + 1] - 0.5 * h * (px[k] + px[k + 1]); }
+    for (i = 1; i < N - 1; i++) { for (j = m + 1; j < N - 1; j++) { k = j * N + i; p[k] = p[k - N] + 0.5 * h * (py[k] + py[k - N]); } for (j = m - 1; j > 0; j--) { k = j * N + i; p[k] = p[k + N] - 0.5 * h * (py[k] + py[k + N]); } }
+    for (i = 0; i < N; i++) { p[i] = p[i + N]; p[(N - 1) * N + i] = p[(N - 2) * N + i]; } for (j = 0; j < N; j++) { p[j * N] = p[j * N + 1]; p[j * N + N - 1] = p[j * N + N - 2]; }
+    var c = p[m * N + m]; for (k = 0; k < N * N; k++) p[k] = 2 * (p[k] - c);
+    return p;
+  }
+  G.VCav = { GHIA: GHIA, pressure: pressure, create: create, iterate: iterate, solve: solve, vel: vel, sample: sample, vortex: vortex, eddy: eddy, centre: centre, gci: gci };
 })(typeof self !== 'undefined' ? self : this);
