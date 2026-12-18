@@ -271,7 +271,7 @@ function run(fast){let code=$('code').value.replace(/\D/g,'').padStart(4,'0').sl
   const VO={trip:TRIP?0.05:null,a0:A0*Math.PI/180};VS=VWT.viscous(R,Re,VO);const vk=code+'|'+Math.round(Re/1e3)+'|'+TRIP;
   if(vk!==curveVK){curveVK=vk;curveV=[];for(let x=-10;x<=24;x+=0.5){const r=panelAt(PR,x),v=VWT.viscous(r,Re,VO);curveV.push([x,v.cl,v.cd])}}
   const mx=curveV.reduce((m,p)=>p[1]>m[1]?p:m,[0,-9]),Cd=VS.cd,cl=VS.cl,q=0.5*rho*V*V,LpV=q*c*cl,Dp=q*c*Cd;
-  const th=2*Math.PI*(a-A0)*Math.PI/180,stall=VS.f<0.8;
+  const th=2*Math.PI*(a-A0)*Math.PI/180,stall=a>mx[0]+0.25&&VS.f<0.97;
   $('oCl').textContent=fmt(cl,4);$('oCm').textContent=fmt(R.cm,4);$('oTh').textContent=fmt(R.cl,2)+' / '+fmt(th,2);$('oA0').textContent=fmt(A0,2)+'°';
   $('oL').textContent=fmt(LpV,1)+' N';$('oRe').textContent=Re>=1e5?(Re/1e6).toFixed(2)+' ×10⁶':fmt(Re,0);$('oCd').textContent=fmt(Cd,4);$('oLD').textContent=fmt(cl/Cd,1);
   const xs=v=>v==null?'none':fmt(v*100,0)+'%';$('oTr').textContent=xs(VS.trU)+' / '+xs(VS.trL);$('oSep').textContent=VS.sepU==null||VS.sepU>0.97?'attached':fmt(VS.sepU*100,0)+'% chord';
