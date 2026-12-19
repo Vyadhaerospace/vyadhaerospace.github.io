@@ -36,7 +36,7 @@
     prof.push(Object.assign({ x: 0, lam: 0 }, state(0)));
     const L = [];
     for (let i = 0; i <= N; i++) { const f = i / N; L.push(f < 0.5 ? 0.5 * Math.pow(2 * f, 3) : 1 - 0.5 * Math.pow(2 * (1 - f), 3) * (1 - 1e-6)); }
-    for (let i = 1; i < L.length; i++) { const la = L[i - 1], lb = Math.min(L[i], 1 - 1e-6), lm = 0.5 * (la + lb), s = state(lm), om = k * (1 - lm) * Math.exp(-m.Ea / s.T); x += s.u / om * (lb - la); const sb = state(lb); prof.push({ x, lam: lb, p: sb.p, T: sb.T, u: sb.u, v: sb.v }); if (half == null && lb >= 0.5) half = x; }
+    for (let i = 1; i < L.length; i++) { const la = Math.min(L[i - 1], 1 - 1e-6), lb = Math.min(L[i], 1 - 1e-6); if (lb <= la) continue; const lm = 0.5 * (la + lb), s = state(lm), om = k * (1 - lm) * Math.exp(-m.Ea / s.T); x += s.u / om * (lb - la); const sb = state(lb); prof.push({ x, lam: lb, p: sb.p, T: sb.T, u: sb.u, v: sb.v }); if (half == null && lb >= 0.5) half = x; }
     return { cj: c, prof, half };
   }
   /* rate constant that makes the ZND half-reaction length of the unburnt mixture equal to 1 */
