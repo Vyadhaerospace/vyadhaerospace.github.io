@@ -311,6 +311,7 @@ function schedule() { if (pending) return; pending = true; requestAnimationFrame
 function update() {
   A = W.analyze(D); PARTS = W.build(D, false);
   tiles(); rebuildScene(); drawPlan(); drawSec();
+  window.dispatchEvent(new CustomEvent('cad:update', { detail: { D, A } }));
 }
 
 /* ---------- export ---------- */

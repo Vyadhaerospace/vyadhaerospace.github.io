@@ -285,11 +285,11 @@
       ctx.strokeStyle = '#7DE3C3'; ctx.lineWidth = 2.6; ctx.shadowColor = 'rgba(125,227,195,.6)'; ctx.shadowBlur = 10; ctx.stroke(); ctx.shadowBlur = 0;
       // pulses running down the front
       var ph = (t * 0.35) % 1;
-      for (var q = 0; q < 3; q++) {
-        var idx = Math.floor(((ph + q / 3) % 1) * (P.length - 1)), pp = P[idx];
+      for (var q = 0; q < 3 && P.length > 1; q++) {
+        var idx = Math.floor(((ph + q / 3) % 1) * (P.length - 1)), pp = P[idx]; if (!pp) continue;
         ctx.fillStyle = 'rgba(220,255,240,.9)'; ctx.beginPath(); ctx.arc(px(pp[0] - ray.V * pp[2]), py(pp[1]), 3, 0, 7); ctx.fill();
       }
-      if (ray.hit) {
+      if (ray.hit && P.length) {
         var hx = px(ray.hit[0] - ray.V * P[P.length - 1][2]), pulse = 0.5 + 0.5 * Math.sin(t * 5);
         ctx.fillStyle = 'rgba(245,177,76,' + (0.25 + 0.25 * pulse).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(hx, py(0), 12 + 6 * pulse, 0, 7); ctx.fill();
         ctx.fillStyle = '#F5B14C'; ctx.beginPath(); ctx.arc(hx, py(0), 4, 0, 7); ctx.fill();
@@ -304,7 +304,7 @@
       ctx.save(); ctx.translate(px(0), py(H)); ctx.scale(1.6, 1.6); ctx.fillStyle = '#fff'; ctx.fill(new Path2D(PLANE)); ctx.restore();
       ctx.fillStyle = '#C9DAEB'; ctx.font = '12.5px Archivo, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('15 km', px(0) - 22, py(H) + 4); ctx.textAlign = 'left';
     }
-    function loop(now) { if (!live) return; var dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; draw(); requestAnimationFrame(loop); }
+    function loop(now) { if (!live) return; var dt = Math.min(0.05, (now - last) / 1000); if (!(dt >= 0)) dt = 0.016; last = now; t += dt; draw(); requestAnimationFrame(loop); }
     onView(cv, function (v) { live = v && !reduce; if (live) { last = performance.now(); requestAnimationFrame(loop); } else draw(); });
     draw();
   })();

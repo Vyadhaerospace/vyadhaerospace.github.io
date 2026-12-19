@@ -14,14 +14,24 @@ vec4 prim(vec4 U){float r=max(U.x,1e-5);float u=U.y/r,v=U.z/r;float p=max((g-1.)
 vec4 cons(vec4 W){return vec4(W.x,W.x*W.y,W.x*W.z,W.w/(g-1.)+.5*W.x*(W.y*W.y+W.z*W.z));}
 `;
   const STEP = COMMON + `
-uniform sampler2D A,B,S;uniform float a0,b0,dt,pb;uniform vec4 Winf;uniform ivec2 N;uniform int exLo,exHi,top,bot,axi;uniform float shk,damp;
+uniform sampler2D A,B,S;uniform float a0,b0,dt,pb;uniform vec4 Winf;uniform ivec2 N;uniform int exLo,exHi,top,bot,axi,xin;uniform float shk,damp;
 out vec4 o;
 bool sol(ivec2 c){if(c.x<0||c.y<0||c.x>=N.x||c.y>=N.y)return false;return texelFetch(S,c,0).r>.5;}
 vec2 nrm(ivec2 c){return texelFetch(S,c,0).gb;}
+/* far-field boundary from Riemann invariants (used when the free stream is at incidence): inflow takes the free-stream
+   entropy and tangential velocity, outflow keeps the interior ones, and the outgoing wave leaves without reflecting */
+vec4 farfield(vec4 w,vec2 n){float ci=sqrt(g*w.w/w.x),cf=sqrt(g*Winf.w/Winf.x),vi=w.y*n.x+w.z*n.y,vf=Winf.y*n.x+Winf.z*n.y;
+  if(vf<=-cf)return Winf;if(vi>=ci)return w;
+  float Rp=vi+2.*ci/(g-1.),Rm=vf-2.*cf/(g-1.),vn=.5*(Rp+Rm),cb=max(.25*(g-1.)*(Rp-Rm),1e-3);
+  vec4 r=vn<0.?Winf:w;float s=r.w/pow(r.x,g),rho=pow(cb*cb/(g*s),1./(g-1.));vec2 t=vec2(-n.y,n.x);float ut=r.y*t.x+r.z*t.y;vec2 v=vn*n+ut*t;
+  return vec4(rho,v.x,v.y,rho*cb*cb/g);}
 vec4 Wat(ivec2 c){
   if(c.x<0)return Winf;
+  if(xin>0&&c.y>=N.y)return farfield(prim(texelFetch(A,ivec2(clamp(c.x,0,N.x-1),N.y-1),0)),vec2(0.,1.));
   if(c.y>=N.y&&top==1)return Winf;
   if(c.y<0&&bot==1)return Winf;
+  /* free stream at incidence: ahead of the body the lower edge is open, inflow or outflow by the sign of v */
+  if(c.y<0&&c.x<xin)return farfield(prim(texelFetch(A,ivec2(max(c.x,0),0),0)),vec2(0.,-1.));
   if(c.y<0&&bot==2)c.y=0;
   bool fv=false;if(c.y<0){c.y=-1-c.y;fv=true;}
   if(c.y>=N.y)c.y=N.y-1;
@@ -133,12 +143,12 @@ void main(){vec2 f=mix(view0,view1,uv)*vec2(N)-.5;ivec2 c=ivec2(floor(f));vec2 t
     const step = program(gl, STEP), show = program(gl, SHOW);
     const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    let tex = [], fbo = [], solidTex = null, cur = 0, M = 2, pb = 0, exit = [0, -1], top = 0, bot = 0, axi = 0, steps = 0, solidMask = null;
+    let tex = [], fbo = [], solidTex = null, cur = 0, M = 2, pb = 0, exit = [0, -1], top = 0, bot = 0, axi = 0, fa = 0, xin = 0, steps = 0, solidMask = null;
     const tx = (data) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, nx, ny, 0, gl.RGBA, gl.FLOAT, data); return t; };
     function alloc() { tex.forEach(t => gl.deleteTexture(t)); fbo.forEach(f => gl.deleteFramebuffer(f)); tex = []; fbo = [];
       for (let i = 0; i < 3; i++) { tex.push(tx(null)); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex[i], 0); fbo.push(f); } }
-    const Winf = () => [1, M, 0, 1 / g], Uinf = () => { const W = Winf(); return [W[0], W[0] * W[1], 0, W[3] / (g - 1) + 0.5 * W[0] * W[1] * W[1]]; };
+    const Winf = () => [1, M * Math.cos(fa), M * Math.sin(fa), 1 / g], Uinf = () => { const W = Winf(); return [W[0], W[0] * W[1], W[0] * W[2], W[3] / (g - 1) + 0.5 * W[0] * (W[1] * W[1] + W[2] * W[2])]; };
     const H = () => 1 / (g - 1) + 0.5 * M * M;
     function reset() { const U = Uinf(), d = new Float32Array(nx * ny * 4); for (let k = 0; k < nx * ny; k++) d.set(U, k * 4);
       gl.bindTexture(gl.TEXTURE_2D, tex[0]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, nx, ny, 0, gl.RGBA, gl.FLOAT, d); cur = 0; steps = 0; }
@@ -149,7 +159,7 @@ void main(){vec2 f=mix(view0,view1,uv)*vec2(N)-.5;ivec2 c=ivec2(floor(f));vec2 t
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[base]); gl.uniform1i(u.B, 1);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, solidTex); gl.uniform1i(u.S, 2);
       gl.uniform1f(u.g, g); gl.uniform1f(u.a0, a0); gl.uniform1f(u.b0, b0); gl.uniform1f(u.dt, dt); gl.uniform1f(u.pb, pb); gl.uniform4fv(u.Winf, Winf());
-      gl.uniform2i(u.N, nx, ny); gl.uniform1i(u.exLo, exit[0]); gl.uniform1i(u.exHi, exit[1]); gl.uniform1i(u.top, top); gl.uniform1i(u.bot, bot); gl.uniform1i(u.axi, axi); gl.uniform1f(u.shk, opt.shock == null ? 0.12 : opt.shock); gl.uniform1f(u.damp, opt.damp || 0);
+      gl.uniform2i(u.N, nx, ny); gl.uniform1i(u.exLo, exit[0]); gl.uniform1i(u.exHi, exit[1]); gl.uniform1i(u.top, top); gl.uniform1i(u.bot, bot); gl.uniform1i(u.xin, xin); gl.uniform1i(u.axi, axi); gl.uniform1f(u.shk, opt.shock == null ? 0.12 : opt.shock); gl.uniform1f(u.damp, opt.damp || 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     function run(n) { const dt = (opt.cfl || 0.8) / (2 * Math.sqrt(g * H()));
       for (let s = 0; s < n; s++) { const a = cur, b = (cur + 1) % 3, c = (cur + 2) % 3; pass(a, a, b, 0, 1, dt); pass(b, a, c, 0.5, 0.5, dt); cur = c; steps++; } }
@@ -163,7 +173,7 @@ void main(){vec2 f=mix(view0,view1,uv)*vec2(N)-.5;ivec2 c=ivec2(floor(f));vec2 t
     return {
       gl, get nx() { return nx; }, get ny() { return ny; }, get steps() { return steps; }, get M() { return M; }, gamma: g,
       setGeometry, reset, run, render, read, solid: () => solidMask,
-      setMach(m) { M = m; }, setAxi(a) { axi = a ? 1 : 0; }, setBack(p, lo, hi) { pb = p; exit = [lo, hi]; }, setEdges(t, b) { top = t; bot = b; },
+      setMach(m) { M = m; }, setAxi(a) { axi = a ? 1 : 0; }, setBack(p, lo, hi) { pb = p; exit = [lo, hi]; }, setEdges(t, b) { top = t; bot = b; }, setFlowAngle(a, x) { fa = a || 0; xin = fa ? Math.max(1, x | 0) : 0; },
       prim(U, k) { const r = U[k], u = U[k + 1] / r, v = U[k + 2] / r, p = (g - 1) * (U[k + 3] - 0.5 * r * (u * u + v * v)); return [r, u, v, p]; },
       lose() { const e = gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); }
     };

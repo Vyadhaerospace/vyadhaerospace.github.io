@@ -213,3 +213,6 @@ dialog.lrd{max-height:94vh;overflow:auto}
 .uth pre{background:#071426;border:1px solid rgba(160,205,255,.16);border-radius:8px;padding:12px 14px;margin:0;overflow:auto;max-height:340px;font:12.5px/1.65 Consolas,Menlo,monospace;color:#CFE0F1;white-space:pre-wrap;word-break:break-word}
 .uth .lim{color:#E9D7C2}
 @media (max-width:700px){.uth{padding:22px 20px}.uth dl{grid-template-columns:1fr;gap:2px}.uth dd{margin-bottom:12px}}
+
+/* lab-record strip: in the stacked (column) layout on phones the paragraph must not take its 240px basis as height */
+@media (max-width:560px){.lrp p{flex:0 1 auto}}
