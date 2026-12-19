@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "jobs": [
     {
       "id": "bel-gad-te-2026-12",
@@ -22,7 +22,7 @@
       "freshers": true,
       "apply": "https://bel-india.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-17"
+      "verified": "2026-12-19"
     },
     {
       "id": "bel-sae-2026-12",
@@ -88,7 +88,7 @@
       "freshers": true,
       "apply": "https://www.drdo.gov.in/drdo/careers",
       "added": "2026-12-13",
-      "verified": "2026-12-17"
+      "verified": "2026-12-19"
     },
     {
       "id": "iaf-afcat-01-2027",
@@ -111,7 +111,7 @@
       "freshers": true,
       "apply": "https://afcat.edcil.co.in/",
       "added": "2026-12-14",
-      "verified": "2026-12-18"
+      "verified": "2026-12-19"
     },
     {
       "id": "icg-ac-2028",
@@ -318,7 +318,32 @@
       "apply": "https://icandsr.iitm.ac.in/careers/current_openings.php",
       "notice": "https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1NDEucGRm",
       "added": "2026-12-16",
-      "verified": "2026-12-18"
+      "verified": "2026-12-19"
+    },
+    {
+      "id": "iitm-ae-pe-gnc-254-2026",
+      "org": "IIT Madras, Department of Aerospace Engineering",
+      "title": "Project Engineer (guidance and control for aerial vehicles)",
+      "cat": "research",
+      "posts": 2,
+      "who": "B.E./B.Tech, M.E./M.Tech/M.S. or Ph.D. in any discipline, with prior experience in navigation, guidance and control, preferably for aerial vehicles; MATLAB or Python is essential.",
+      "branches": [
+        "Aerospace",
+        "Mechanical",
+        "Electrical",
+        "Electronics",
+        "Any discipline"
+      ],
+      "location": "Chennai, Tamil Nadu",
+      "opens": "2026-12-15",
+      "closes": "2026-12-29",
+      "event": "Apply online only, one application per post. 2-year contract, can be extended by 1 year. Advt. ICSR/PR/Advt.254/2026",
+      "pay": "Rs 35,000 to 75,000 per month",
+      "freshers": false,
+      "apply": "https://icandsr.iitm.ac.in/careers/current_openings.php",
+      "notice": "https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1NDAucGRm",
+      "added": "2026-12-19",
+      "verified": "2026-12-19"
     },
     {
       "id": "midhani-srd-2026-12",
@@ -391,7 +416,7 @@
       "apply": "https://www.isro.gov.in/NESACRecruitment25.html",
       "notice": "https://www.isro.gov.in/media_isro/pdf/recruitmentNotice/2026/Dec/AdvertisementNESAC_15122026.pdf",
       "added": "2026-12-17",
-      "verified": "2026-12-17"
+      "verified": "2026-12-19"
     },
     {
       "id": "drdo-nstl-appr-2026-12",
@@ -441,7 +466,7 @@
       "apply": "https://iith.ac.in/assets/files/careers/staff/Project_Associate-I_MAE_UAV-Dec2026.pdf",
       "notice": "https://iith.ac.in/assets/files/careers/staff/Project_Associate-I_MAE_UAV-Dec2026.pdf",
       "added": "2026-12-18",
-      "verified": "2026-12-18"
+      "verified": "2026-12-19"
     }
   ],
   "watch": [
