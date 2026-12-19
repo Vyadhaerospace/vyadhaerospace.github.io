@@ -416,6 +416,48 @@
     pill(`p₂/p₁ ${F(r.pr, 3)}   p₀₂/p₀₁ ${F(r.p0r, 3)}`, 12, H - 12, { c: C.mute });
   };
 
+  SC['conical-shock-calculator'] = (o, r, t, dt) => {
+    S.dt = dt; const gm = clamp(o.g, 1.01, 2), M = clamp(o.M, 1.01, 12), tc = clamp(o.th, 0.05, 70) * Math.PI / 180, b = (r.b || 45) * Math.PI / 180, k1 = (gm - 1) / 2;
+    const x0 = W * .16, cy = H * .5, key = [M.toFixed(5), gm.toFixed(4), b.toFixed(7), tc.toFixed(6), W, H].join('|');
+    if (S.csKey !== key) { S.csKey = key;
+      /* Taylor-Maccoll solution on the rays between the shock (θ = β) and the cone (θ = θc): flow direction, Mach number and speed */
+      const Mn = M * Math.sin(b), dl = Math.atan(2 / Math.tan(b) * (Mn * Mn - 1) / (M * M * (gm + Math.cos(2 * b)) + 2)), M2 = Math.sqrt((1 + k1 * Mn * Mn) / (gm * Mn * Mn - k1)) / Math.sin(b - dl), Vp = 1 / Math.sqrt(1 / (k1 * M2 * M2) + 1);
+      const Fn = (th, V, U) => { const k = k1 * (1 - V * V - U * U); return (U * U * V - k * (2 * V + U / Math.tan(th))) / (k - U * U); };
+      const N = 300, h = -(b - tc) / N / 6, q1 = 1 / Math.sqrt(1 / (k1 * M * M) + 1), tab = []; let th = b, V = Vp * Math.cos(b - dl), U = -Vp * Math.sin(b - dl), ok = true;
+      for (let i = 0; i <= N; i++) { const q2 = V * V + U * U, ps = th + Math.atan2(U, V), mm = Math.sqrt(q2 / (k1 * (1 - q2)));
+        if (!isFinite(ps) || !isFinite(mm)) ok = false; tab.push([clamp(ps, 0, th), mm, Math.sqrt(q2) / q1]); if (i === N) break;
+        for (let s = 0; s < 6; s++) { const a1 = U, b1 = Fn(th, V, U), a2 = U + h / 2 * b1, b2 = Fn(th + h / 2, V + h / 2 * a1, U + h / 2 * b1), a3 = U + h / 2 * b2, b3 = Fn(th + h / 2, V + h / 2 * a2, U + h / 2 * b2), a4 = U + h * b3, b4 = Fn(th + h, V + h * a3, U + h * b3);
+          V += h / 6 * (a1 + 2 * a2 + 2 * a3 + a4); U += h / 6 * (b1 + 2 * b2 + 2 * b3 + b4); th += h; } }
+      /* if the integration ever misbehaves, fall back to a smooth blend between the shock and the wall (drawing only) */
+      if (!ok) for (let i = 0; i <= N; i++) { const u = i / N; tab[i] = [dl + (tc - dl) * u, (r.M2 || M) + ((r.Mc || M) - (r.M2 || M)) * u, 1]; }
+      const look = ph => { const u = clamp((b - ph) / Math.max(1e-9, b - tc), 0, 1) * N, i = Math.min(N - 1, Math.floor(u)), w = u - i, A = tab[i], B = tab[i + 1]; return [A[0] + (B[0] - A[0]) * w, A[1] + (B[1] - A[1]) * w, A[2] + (B[2] - A[2]) * w]; };
+      /* conical flow is self-similar: trace one streamline from a unit distance along the shock, then scale it for each line */
+      const n = 6, ys = []; for (let k = 1; k <= n; k++) ys.push(k * (cy - 12) / (n + .5));
+      const sMin = ys[0] / Math.sin(b), Xn = (W + 20 - x0) / sMin, base = []; let px = Math.cos(b), py = Math.sin(b);
+      for (let i = 0; i < 4000 && px < Xn; i++) { const ph = Math.max(tc, Math.atan2(py, px)), L = look(ph); base.push([px, py, L[1], L[2]]); const ds = .02 * Math.hypot(px, py); px += ds * Math.cos(L[0]); py += ds * Math.sin(L[0]); }
+      const lines = [], meta = [];
+      [-1, 1].forEach(sg => ys.forEach(yi => { const s = yi / Math.sin(b), P = [[-10, cy - sg * yi]], m = [[M, 1]];
+        base.forEach(q => { P.push([x0 + s * q[0], cy - sg * s * q[1]]); m.push([q[2], q[3]]); }); lines.push(P); meta.push({ L: cum(P), m }); }));
+      S.csLines = lines; S.csMeta = meta;
+    }
+    const lines = S.csLines, meta = S.csMeta, V1 = 70;
+    const at = (li, d) => { const A = meta[li], L = A.L; let lo = 0, hi = L.length - 1; while (hi - lo > 1) { const md = (lo + hi) >> 1; if (L[md] < d) lo = md; else hi = md; } return A.m[lo]; };
+    /* cone body and axis */
+    const Lx = W - x0 + 20, yR = Lx * Math.tan(tc);
+    g.fillStyle = 'rgba(201,215,229,.16)'; g.beginPath(); g.moveTo(x0, cy); g.lineTo(x0 + Lx, cy - yR); g.lineTo(x0 + Lx, cy + yR); g.closePath(); g.fill();
+    line([[0, cy], [x0 - 6, cy]], 'rgba(165,212,255,.22)', 1, [4, 6]);
+    lines.forEach(P => line(P, 'rgba(165,212,255,.11)', 1));
+    flowDots('cs', lines, (li, d) => V1 * at(li, d)[1], (li, d) => machCol(at(li, d)[0]), 220);
+    line([[x0 + Lx, cy - yR], [x0, cy], [x0 + Lx, cy + yR]], '#C9D7E5', 3);
+    /* the conical shock, top and bottom */
+    const Ls = Math.min((cy - 4) / Math.sin(b), (W - x0) / Math.cos(b)); g.shadowColor = 'rgba(255,197,110,.7)'; g.shadowBlur = 12;
+    line([[x0 + Ls * Math.cos(b), cy - Ls * Math.sin(b)], [x0, cy], [x0 + Ls * Math.cos(b), cy + Ls * Math.sin(b)]], C.gold, 2.6); g.shadowBlur = 0;
+    g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1; g.beginPath(); g.arc(x0, cy, 44, -b, 0); g.stroke(); g.beginPath(); g.arc(x0, cy, 68, -tc, 0); g.stroke();
+    txt('β', x0 + 48 * Math.cos(b / 2) + 4, cy - 48 * Math.sin(b / 2) + 4, { c: C.gold, s: 14, w: 600 }); txt('θc', x0 + 74, cy - 5, { c: '#fff', s: 13, w: 600 });
+    const nar = W < 520; pill(`M₁ = ${F(M, 2)}`, 12, 22, { c: '#fff' }); pill(`β = ${F(r.b, 2)}°`, nar ? 12 : W / 2, nar ? 50 : 22, { a: nar ? 'left' : 'center', c: C.gold, bd: C.gold }); pill(`Surface M = ${F(r.Mc, 3)}`, W - 12, 22, { a: 'right', c: '#fff' });
+    pill(`Surface p/p₁ ${F(r.pcr, 3)}   Cp ${F(r.Cp, 3)}`, W - 12, H - 12, { a: 'right', c: C.mute });
+  };
+
   function frame(ts) {
     if (!vis || document.hidden) { run = false; return; }
     const now = ts / 1000, dt = Math.min(.05, now - (last || now)); last = now;
