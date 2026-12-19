@@ -7,7 +7,7 @@
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const FUELS = ['LH2', 'LCH4', 'RP1', 'ETOH', 'MMH', 'N2H4'], OXS = ['LOX', 'N2O4', 'N2O', 'H2O2'];
   const DEF = { 'LH2/LOX': 6, 'LCH4/LOX': 3.4, 'RP1/LOX': 2.6, 'ETOH/LOX': 1.5, 'MMH/LOX': 1.4, 'N2H4/LOX': 0.9, 'MMH/N2O4': 2, 'N2H4/N2O4': 1.3, 'RP1/N2O4': 3.6, 'ETOH/N2O': 4.5, 'RP1/N2O': 7, 'RP1/H2O2': 7, 'ETOH/H2O2': 4 };
-  const S = { fuel: 'LH2', ox: 'LOX', of: 6, pc: 70, eps: 40, pa: 1.01325, mode: 'no', col: 'T' };
+  const S = { fuel: 'LH2', ox: 'LOX', of: 6, pc: 120, eps: 25, pa: 1.01325, mode: 'no', col: 'T' };
   const q = new URLSearchParams(location.search);
   if (FUELS.includes(q.get('f'))) S.fuel = q.get('f'); if (OXS.includes(q.get('ox'))) S.ox = q.get('ox');
   ['of', 'pc', 'eps', 'pa'].forEach(k => { const v = parseFloat(q.get(k)); if (isFinite(v)) S[k] = v; });
