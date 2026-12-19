@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trim Angle of Attack and Elevator Calculator | Free Online | Vyadh Aerospace</title>
-<meta name="description" content="Free trim angle of attack and elevator calculator: The angle of attack and elevator setting that give lift equal to weight and zero pitching moment. Formulas shown, instant results, works on mobile.">
+<meta name="description" content="Free Trim Angle of Attack and Elevator Calculator: The angle of attack and elevator setting that give lift equal to weight and zero pitching moment.">
 <link rel="canonical" href="https://vyadhaerospace.online/elevator-trim-calculator.html"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css?v=a81d4df6">
 <meta property="og:title" content="Trim Angle of Attack and Elevator Calculator | Vyadh Aerospace"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does the elevator move up as the aircraft slows?", "acceptedAnswer": {"@type": "Answer", "text": "Flying slower needs more lift coefficient, so a higher angle of attack. A stable aircraft resists that nose-up attitude, and the elevator has to deflect trailing edge up to hold it."}}, {"@type": "Question", "name": "What is the sign convention?", "acceptedAnswer": {"@type": "Answer", "text": "Positive elevator is trailing edge down, which pitches the nose down, so Cm\u03b4e is negative."}}]}</script>
@@ -31,6 +31,7 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .ex{font-size:15.5px;line-height:1.7}.ex ol{padding-left:20px;margin:10px 0}.ex li{margin-bottom:6px}.ex p{margin:0}.ex p+ol{margin-top:12px}
 .more{margin-top:22px}.more h2{font-size:20px;font-weight:500;margin-bottom:10px}
 details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:8px}summary{cursor:pointer;font-weight:500}details p{color:var(--mute);margin-top:8px;font-size:15px}
+.uth details.code{background:none;border:0;padding:0;margin:0}.uth details.code summary{color:#7DE3C3;font-size:14px;font-weight:500;padding:2px 0 10px}.uth details.code summary:hover{color:#fff}
 .rel{display:flex;flex-wrap:wrap;gap:8px}.rel a{font-size:14px;padding:8px 12px;border:1px solid var(--line2);border-radius:2px;text-decoration:none;color:var(--ink);background:#fff;border-radius:8px}.rel a:hover{border-color:var(--ink)}
 .cta{margin-top:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;border-radius:14px;padding:22px 26px}.cta p{color:#B8C8D8;font-size:15px;max-width:40em}
 @media (max-width:900px){.calc{grid-template-columns:1fr}.f{grid-template-columns:1fr 130px}}
@@ -50,14 +51,14 @@ return {CL,a:a*180/Math.PI,de:de*180/Math.PI}</code></pre></dd><dt>Checked</dt><
 <div class="cta"><p>Preparing for GATE ME? Take a free daily practice set in the real exam pattern, with worked solutions.</p><a class="btn btn-light" href="gate.html">Practise for GATE free</a></div>
 </main>
 <footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div></div></footer>
-<script src="calcviz.js?v=95a640ff"></script>
+<script src="calcviz.js?v=09e06dac"></script>
 <script>
 const $=id=>document.getElementById(id),DP={"CL": 5, "a": 4, "de": 4};
 function fmt(v,d){if(v==null||!isFinite(v))return '–';const a=Math.abs(v);if(a!==0&&(a>=1e7||a<1e-4))return v.toExponential(4);return v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function calc(m,V,rho,S,CL0,CLa,Cm0,Cma,CLde,Cmde){if(V<=0||rho<=0||S<=0||m<=0)return {err:'Mass, speed, density and area must be positive.'};const CL=m*9.80665/(0.5*rho*V*V*S),D=CLa*Cmde-CLde*Cma;if(Math.abs(D)<1e-9)return {err:'These derivatives give no unique trim.'};const a=((CL-CL0)*Cmde+CLde*Cm0)/D,de=(-Cm0*CLa-Cma*(CL-CL0))/D;return {CL,a:a*180/Math.PI,de:de*180/Math.PI}}
 function run(){const m=+$('i_m').value,V=+$('i_V').value,rho=+$('i_rho').value,S=+$('i_S').value,CL0=+$('i_CL0').value,CLa=+$('i_CLa').value,Cm0=+$('i_Cm0').value,Cma=+$('i_Cma').value,CLde=+$('i_CLde').value,Cmde=+$('i_Cmde').value;const RES_=calc(m,V,rho,S,CL0,CLa,Cm0,Cma,CLde,Cmde);const ME_=$('msg');
   if(RES_.err){Object.keys(DP).forEach(k=>$('o_'+k).textContent='–');ME_.textContent=RES_.err;ME_.className='msg show bad';window.CalcViz&&CalcViz.set('elevator-trim-calculator',cur(),calc,args);return}
-  Object.keys(DP).forEach(k=>tw(k,RES_[k]));if(RES_.note){ME_.textContent=RES_.note;ME_.className='msg show'}else ME_.className='msg';chart();window.CalcViz&&CalcViz.set('elevator-trim-calculator',cur(),calc,args)}
+  Object.keys(DP).forEach(k=>tw(k,RES_[k]));window.CalcExtra&&CalcExtra(cur(),RES_);if(RES_.note){ME_.textContent=RES_.note;ME_.className='msg show'}else ME_.className='msg';chart();window.CalcViz&&CalcViz.set('elevator-trim-calculator',cur(),calc,args)}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,TW={};
 function tw(k,to){const el=$('o_'+k),from=TW[k];TW[k]=to;if(to==null||!isFinite(to)||from==null||!isFinite(from)||RM||from===to||Math.abs(to)>=1e7||(to!==0&&Math.abs(to)<1e-4)){el.textContent=fmt(to,DP[k]);if(from!==to&&from!=null)pulse(el);return}
   const t0=performance.now(),d=380;pulse(el);(function step(t){const u=Math.min(1,(t-t0)/d),e=1-Math.pow(1-u,3);if(TW[k]!==to)return;el.textContent=fmt(from+(to-from)*e,DP[k]);if(u<1)requestAnimationFrame(step)})(t0)}

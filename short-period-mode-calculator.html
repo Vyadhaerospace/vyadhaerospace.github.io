@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Short-Period Mode Calculator | Free Online | Vyadh Aerospace</title>
-<meta name="description" content="Free short-period mode calculator: The fast pitch mode of an aircraft from its mass, inertia and stability derivatives. Formulas shown, instant results, works on mobile.">
+<meta name="description" content="Free Short-Period Mode Calculator: The fast pitch mode of an aircraft from its mass, inertia and stability derivatives. Formulas shown, instant results.">
 <link rel="canonical" href="https://vyadhaerospace.online/short-period-mode-calculator.html"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css?v=a81d4df6">
 <meta property="og:title" content="Short-Period Mode Calculator | Vyadh Aerospace"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the short-period mode?", "acceptedAnswer": {"@type": "Answer", "text": "A quick, usually well-damped pitching oscillation in which angle of attack and pitch rate change while airspeed stays almost constant. It lasts a few seconds and decides how crisp the aircraft feels in pitch."}}, {"@type": "Question", "name": "What is CAP?", "acceptedAnswer": {"@type": "Answer", "text": "The control anticipation parameter, \u03c9n\u00b2 divided by n/\u03b1. It relates the initial pitch acceleration a pilot feels to the final g that follows, and handling-quality standards set limits on it."}}, {"@type": "Question", "name": "Why do the results differ slightly from the full model?", "acceptedAnswer": {"@type": "Answer", "text": "The approximation holds airspeed constant and ignores drag. Our flight dynamics lab solves the complete four-state model and usually agrees within 1%."}}]}</script>
@@ -31,6 +31,7 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .ex{font-size:15.5px;line-height:1.7}.ex ol{padding-left:20px;margin:10px 0}.ex li{margin-bottom:6px}.ex p{margin:0}.ex p+ol{margin-top:12px}
 .more{margin-top:22px}.more h2{font-size:20px;font-weight:500;margin-bottom:10px}
 details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:8px}summary{cursor:pointer;font-weight:500}details p{color:var(--mute);margin-top:8px;font-size:15px}
+.uth details.code{background:none;border:0;padding:0;margin:0}.uth details.code summary{color:#7DE3C3;font-size:14px;font-weight:500;padding:2px 0 10px}.uth details.code summary:hover{color:#fff}
 .rel{display:flex;flex-wrap:wrap;gap:8px}.rel a{font-size:14px;padding:8px 12px;border:1px solid var(--line2);border-radius:2px;text-decoration:none;color:var(--ink);background:#fff;border-radius:8px}.rel a:hover{border-color:var(--ink)}
 .cta{margin-top:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;border-radius:14px;padding:22px 26px}.cta p{color:#B8C8D8;font-size:15px;max-width:40em}
 @media (max-width:900px){.calc{grid-template-columns:1fr}.f{grid-template-columns:1fr 130px}}
@@ -50,14 +51,14 @@ return {wn,z,T:z&lt;1?2*Math.PI/(wn*Math.sqrt(1-z*z)):null,na,CAP:wn*wn/na}</cod
 <div class="cta"><p>Preparing for GATE ME? Take a free daily practice set in the real exam pattern, with worked solutions.</p><a class="btn btn-light" href="gate.html">Practise for GATE free</a></div>
 </main>
 <footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div></div></footer>
-<script src="calcviz.js?v=95a640ff"></script>
+<script src="calcviz.js?v=09e06dac"></script>
 <script>
 const $=id=>document.getElementById(id),DP={"wn": 4, "z": 4, "T": 3, "na": 3, "CAP": 4};
 function fmt(v,d){if(v==null||!isFinite(v))return '–';const a=Math.abs(v);if(a!==0&&(a>=1e7||a<1e-4))return v.toExponential(4);return v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function calc(U,rho,S,c,m,I,CLa,Cma,Cmq,Cmad){if(U<=0||rho<=0||S<=0||c<=0||m<=0||I<=0)return {err:'Speed, density, area, chord, mass and inertia must be positive.'};const g=9.80665,q=0.5*rho*U*U,Za=-q*S*CLa/m,Ma=q*S*c*Cma/I,Mq=q*S*c*c*Cmq/(2*I*U),Mad=q*S*c*c*Cmad/(2*I*U),w2=Za*Mq/U-Ma;if(w2<=0)return {err:'With these numbers the pitch motion does not oscillate: the aircraft is statically unstable or on the edge. Make Cmα more negative.'};const wn=Math.sqrt(w2),z=-(Mq+Mad+Za/U)/(2*wn),na=q*S*CLa/(m*g);return {wn,z,T:z<1?2*Math.PI/(wn*Math.sqrt(1-z*z)):null,na,CAP:wn*wn/na}}
 function run(){const U=+$('i_U').value,rho=+$('i_rho').value,S=+$('i_S').value,c=+$('i_c').value,m=+$('i_m').value,I=+$('i_I').value,CLa=+$('i_CLa').value,Cma=+$('i_Cma').value,Cmq=+$('i_Cmq').value,Cmad=+$('i_Cmad').value;const RES_=calc(U,rho,S,c,m,I,CLa,Cma,Cmq,Cmad);const ME_=$('msg');
   if(RES_.err){Object.keys(DP).forEach(k=>$('o_'+k).textContent='–');ME_.textContent=RES_.err;ME_.className='msg show bad';window.CalcViz&&CalcViz.set('short-period-mode-calculator',cur(),calc,args);return}
-  Object.keys(DP).forEach(k=>tw(k,RES_[k]));if(RES_.note){ME_.textContent=RES_.note;ME_.className='msg show'}else ME_.className='msg';chart();window.CalcViz&&CalcViz.set('short-period-mode-calculator',cur(),calc,args)}
+  Object.keys(DP).forEach(k=>tw(k,RES_[k]));window.CalcExtra&&CalcExtra(cur(),RES_);if(RES_.note){ME_.textContent=RES_.note;ME_.className='msg show'}else ME_.className='msg';chart();window.CalcViz&&CalcViz.set('short-period-mode-calculator',cur(),calc,args)}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,TW={};
 function tw(k,to){const el=$('o_'+k),from=TW[k];TW[k]=to;if(to==null||!isFinite(to)||from==null||!isFinite(from)||RM||from===to||Math.abs(to)>=1e7||(to!==0&&Math.abs(to)<1e-4)){el.textContent=fmt(to,DP[k]);if(from!==to&&from!=null)pulse(el);return}
   const t0=performance.now(),d=380;pulse(el);(function step(t){const u=Math.min(1,(t-t0)/d),e=1-Math.pow(1-u,3);if(TW[k]!==to)return;el.textContent=fmt(from+(to-from)*e,DP[k]);if(u<1)requestAnimationFrame(step)})(t0)}

@@ -458,6 +458,38 @@
     pill(`Surface p/p₁ ${F(r.pcr, 3)}   Cp ${F(r.Cp, 3)}`, W - 12, H - 12, { a: 'right', c: C.mute });
   };
 
+  SC['nozzle-area-ratio-calculator'] = (o, r, t, dt) => {
+    S.dt = dt; const gm = clamp(o.g, 1.01, 2), k = (gm - 1) / 2, eps = clamp(o.eps, 1, 80), nar = W < 520, cy = H * (nar ? .57 : .5);
+    const A = m => Math.pow((1 + k * m * m) * 2 / (gm + 1), (gm + 1) / (4 * k)) / m;
+    const Mof = (ar, sup) => { if (ar <= 1.000001) return 1; let a = sup ? 1 : 1e-6, b = sup ? 2 : 1; if (sup) while (A(b) < ar) b *= 2; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if ((A(m) > ar) === sup) b = m; else a = m; } return (a + b) / 2; };
+    /* nozzle contour: chamber, converging cone, throat, diverging cone; sized to fit the panel */
+    const rt = H * (nar ? .29 : .34) / Math.max(Math.sqrt(eps), 2.2), rc = 2.2 * rt, re = rt * Math.sqrt(eps);
+    const xc0 = 10, xc1 = W * .14, xt = W * .27, xe = Math.min(W * .66, xt + Math.max(40, (re - rt) / Math.tan(15 * Math.PI / 180))), vac = !(o.pa > 1e-3), pr = r.pe && !vac ? r.pe / o.pa : 50;
+    const spread = !vac ? clamp(.25 * Math.log(pr), -.16, .55) : .55;
+    const R = x => x <= xc1 ? rc : x <= xt ? rc + (rt - rc) * (x - xc1) / (xt - xc1) : x <= xe ? rt + (re - rt) * (x - xt) / (xe - xt) : Math.max(re * .45, re + 120 * Math.tanh((x - xe) / 120) * Math.tan(spread));
+    const Mx = x => x <= xt ? Mof((R(x) / rt) ** 2, false) : x <= xe ? Mof((R(x) / rt) ** 2, true) : r.Msup || 1;
+    const key = [eps.toFixed(4), gm.toFixed(4), spread.toFixed(4), W, H].join('|');
+    if (S.nzKey !== key) { S.nzKey = key; const N = 90, xs = []; for (let i = 0; i <= N; i++) xs.push(xc0 + (W + 10 - xc0) * i / N);
+      S.nzM = xs.map(Mx); S.nzX = xs; const lines = [];
+      for (let j = -3; j <= 3; j++) { const f = j / 3.6; lines.push(xs.map(x => [x, cy + f * R(x)])); } S.nzLines = lines; }
+    const Ml = x => { const i = clamp(Math.round((x - xc0) / (W + 10 - xc0) * 90), 0, 90); return S.nzM[i]; };
+    const vel = m => 18 + 62 * m * Math.sqrt((1 + k) / (1 + k * m * m));
+    /* exhaust plume glow */
+    const pg = g.createLinearGradient(xe, 0, W, 0); pg.addColorStop(0, 'rgba(255,197,110,.30)'); pg.addColorStop(1, 'rgba(224,135,74,0)');
+    g.fillStyle = pg; g.beginPath(); for (let x = xe; x <= W + 10; x += 6) g.lineTo(x, cy - R(x)); for (let x = W + 10; x >= xe; x -= 6) g.lineTo(x, cy + R(x)); g.closePath(); g.fill();
+    /* gas inside the nozzle, coloured by Mach number */
+    const grd = g.createLinearGradient(xc0, 0, xe, 0); for (let i = 0; i <= 10; i++) grd.addColorStop(i / 10, machCol(Ml(xc0 + (xe - xc0) * i / 10)));
+    g.globalAlpha = .22; g.fillStyle = grd; g.beginPath(); for (let x = xc0; x <= xe; x += 4) g.lineTo(x, cy - R(x)); g.lineTo(xe, cy - re); g.lineTo(xe, cy + re); for (let x = xe; x >= xc0; x -= 4) g.lineTo(x, cy + R(x)); g.closePath(); g.fill(); g.globalAlpha = 1;
+    flowDots('nz', S.nzLines, (li, d) => vel(Ml(xc0 + d)), (li, d) => machCol(Ml(xc0 + d)), 170);
+    /* walls */
+    [-1, 1].forEach(sg => { g.fillStyle = 'rgba(201,215,229,.16)'; g.beginPath(); g.moveTo(xc0, cy + sg * (rc + 10)); for (let x = xc0; x <= xe; x += 4) g.lineTo(x, cy + sg * R(x)); g.lineTo(xe, cy + sg * re); g.lineTo(xe, cy + sg * (re + 8)); g.lineTo(xc0, cy + sg * (rc + 10)); g.closePath(); g.fill();
+      g.strokeStyle = '#C9D7E5'; g.lineWidth = 3; g.beginPath(); for (let x = xc0; x <= xe; x += 4) g.lineTo(x, cy + sg * R(x)); g.lineTo(xe, cy + sg * re); g.stroke(); });
+    line([[xt, cy - rt - 8], [xt, cy + rt + 8]], 'rgba(255,197,110,.55)', 1, [3, 4]); txt('M = 1', xt, cy + rt + 22, { a: 'center', c: C.gold, s: 11.5, w: 600 });
+    const st = !vac ? (r.pe > 1.02 * o.pa ? 'under-expanded' : r.pe < .98 * o.pa ? 'over-expanded' : 'ideal expansion') : 'vacuum';
+    pill(`Ae/At = ${F(o.eps, 1)}`, 12, 22, { c: '#fff' }); pill(`Exit M = ${F(r.Msup, 3)}`, nar ? 12 : W / 2, nar ? 50 : 22, { a: nar ? 'left' : 'center', c: C.gold, bd: C.gold }); pill(`CF = ${F(r.CF, 3)}`, W - 12, 22, { a: 'right', c: '#fff' });
+    pill(`pe ${F(r.pe, 3)} bar · ${st}`, W - 12, H - 12, { a: 'right', c: C.mute });
+  };
+
   function frame(ts) {
     if (!vis || document.hidden) { run = false; return; }
     const now = ts / 1000, dt = Math.min(.05, now - (last || now)); last = now;

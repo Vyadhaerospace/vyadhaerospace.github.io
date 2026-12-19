@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Neutral Point and Static Margin Calculator | Free Online | Vyadh Aerospace</title>
-<meta name="description" content="Free neutral point and static margin calculator: Stick-fixed neutral point of a wing and tail, and how far the centre of gravity sits ahead of it. Formulas shown, instant results, works on mobile.">
+<meta name="description" content="Free Neutral Point and Static Margin Calculator: Stick-fixed neutral point of a wing and tail, and how far the centre of gravity sits ahead of it.">
 <link rel="canonical" href="https://vyadhaerospace.online/static-margin-calculator.html"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css?v=a81d4df6">
 <meta property="og:title" content="Neutral Point and Static Margin Calculator | Vyadh Aerospace"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the neutral point?", "acceptedAnswer": {"@type": "Answer", "text": "The CG position at which the pitching moment no longer changes with angle of attack. With the CG ahead of it the aircraft returns to trim after a gust; behind it the aircraft diverges."}}, {"@type": "Question", "name": "What static margin is normal?", "acceptedAnswer": {"@type": "Answer", "text": "Typically 5 to 15% MAC for transport aircraft and up to 20 to 30% for trainers. Fly-by-wire fighters can fly with a small negative margin because the computer provides the stability."}}, {"@type": "Question", "name": "Is this stick-fixed or stick-free?", "acceptedAnswer": {"@type": "Answer", "text": "Stick-fixed: the elevator is held still. A free elevator floats with the flow and usually moves the neutral point forward by a few percent of MAC."}}]}</script>
@@ -31,6 +31,7 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .ex{font-size:15.5px;line-height:1.7}.ex ol{padding-left:20px;margin:10px 0}.ex li{margin-bottom:6px}.ex p{margin:0}.ex p+ol{margin-top:12px}
 .more{margin-top:22px}.more h2{font-size:20px;font-weight:500;margin-bottom:10px}
 details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:8px}summary{cursor:pointer;font-weight:500}details p{color:var(--mute);margin-top:8px;font-size:15px}
+.uth details.code{background:none;border:0;padding:0;margin:0}.uth details.code summary{color:#7DE3C3;font-size:14px;font-weight:500;padding:2px 0 10px}.uth details.code summary:hover{color:#fff}
 .rel{display:flex;flex-wrap:wrap;gap:8px}.rel a{font-size:14px;padding:8px 12px;border:1px solid var(--line2);border-radius:2px;text-decoration:none;color:var(--ink);background:#fff;border-radius:8px}.rel a:hover{border-color:var(--ink)}
 .cta{margin-top:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;border-radius:14px;padding:22px 26px}.cta p{color:#B8C8D8;font-size:15px;max-width:40em}
 @media (max-width:900px){.calc{grid-template-columns:1fr}.f{grid-template-columns:1fr 130px}}
@@ -49,14 +50,14 @@ return {hn,SM:SM*100,Cma:-aw*SM,aft:hn-0.05}</code></pre></dd><dt>Checked</dt><d
 <div class="cta"><p>Preparing for GATE ME? Take a free daily practice set in the real exam pattern, with worked solutions.</p><a class="btn btn-light" href="gate.html">Practise for GATE free</a></div>
 </main>
 <footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div></div></footer>
-<script src="calcviz.js?v=95a640ff"></script>
+<script src="calcviz.js?v=09e06dac"></script>
 <script>
 const $=id=>document.getElementById(id),DP={"hn": 4, "SM": 2, "Cma": 4, "aft": 4};
 function fmt(v,d){if(v==null||!isFinite(v))return '–';const a=Math.abs(v);if(a!==0&&(a>=1e7||a<1e-4))return v.toExponential(4);return v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function calc(hac,h,VH,at,aw,de,eta){if(aw<=0)return {err:'The wing lift-curve slope must be positive.'};if(de<0||de>=1)return {err:'The downwash gradient must be between 0 and 1.'};const hn=hac+eta*VH*(at/aw)*(1-de),SM=hn-h;return {hn,SM:SM*100,Cma:-aw*SM,aft:hn-0.05}}
 function run(){const hac=+$('i_hac').value,h=+$('i_h').value,VH=+$('i_VH').value,at=+$('i_at').value,aw=+$('i_aw').value,de=+$('i_de').value,eta=+$('i_eta').value;const RES_=calc(hac,h,VH,at,aw,de,eta);const ME_=$('msg');
   if(RES_.err){Object.keys(DP).forEach(k=>$('o_'+k).textContent='–');ME_.textContent=RES_.err;ME_.className='msg show bad';window.CalcViz&&CalcViz.set('static-margin-calculator',cur(),calc,args);return}
-  Object.keys(DP).forEach(k=>tw(k,RES_[k]));if(RES_.note){ME_.textContent=RES_.note;ME_.className='msg show'}else ME_.className='msg';chart();window.CalcViz&&CalcViz.set('static-margin-calculator',cur(),calc,args)}
+  Object.keys(DP).forEach(k=>tw(k,RES_[k]));window.CalcExtra&&CalcExtra(cur(),RES_);if(RES_.note){ME_.textContent=RES_.note;ME_.className='msg show'}else ME_.className='msg';chart();window.CalcViz&&CalcViz.set('static-margin-calculator',cur(),calc,args)}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,TW={};
 function tw(k,to){const el=$('o_'+k),from=TW[k];TW[k]=to;if(to==null||!isFinite(to)||from==null||!isFinite(from)||RM||from===to||Math.abs(to)>=1e7||(to!==0&&Math.abs(to)<1e-4)){el.textContent=fmt(to,DP[k]);if(from!==to&&from!=null)pulse(el);return}
   const t0=performance.now(),d=380;pulse(el);(function step(t){const u=Math.min(1,(t-t0)/d),e=1-Math.pow(1-u,3);if(TW[k]!==to)return;el.textContent=fmt(from+(to-from)*e,DP[k]);if(u<1)requestAnimationFrame(step)})(t0)}
