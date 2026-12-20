@@ -5,7 +5,7 @@ import * as THREE from './three.module.min.js?v=4d8e72af';
 import { RoundedBoxGeometry } from './RoundedBoxGeometry.js?v=e8211bd7';
 import { buildSST, radius } from './sst3d.js?v=9f4e087d';
 import { standing, peopleMaterials, PALETTE } from './people3d.js?v=ba4c25e5';
-import { makePost, loadSky } from './sstpost.js?v=e8f59586';
+import { makePost, loadSky } from './sstpost.js?v=d6a45d68';
 
 const $ = id => document.getElementById(id), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches, lite = innerWidth < 761 || coarse;

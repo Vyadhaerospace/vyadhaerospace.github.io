@@ -6,7 +6,8 @@
 import * as THREE from './three.module.min.js?v=4d8e72af';
 import { RoundedBoxGeometry } from './RoundedBoxGeometry.js?v=e8211bd7';
 import { seated, standing, peopleMaterials, PALETTE, rng } from './people3d.js?v=ba4c25e5';
-import { makePost } from './sstpost.js?v=e8f59586';
+import { makePost } from './sstpost.js?v=d6a45d68';
+import { passengers, standing as standingReal, hostess, PASSENGERS } from './realpeople.js?v=c4367431';
 
 const $ = id => document.getElementById(id), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ROWS = 16, PITCH = 0.97, Z0 = 2.4, L = Z0 + (ROWS - 1) * PITCH + 1.75, SEATX = { A: -1.05, B: -0.5, C: 0.5, D: 1.05 };
@@ -254,8 +255,9 @@ function init() {
   const PM = peopleMaterials(), rand = rng(17), STY = ['short', 'long', 'short', 'bun', 'short'], GEO = {}, PAX = {}, pick = a => a[Math.floor(rand() * a.length)];
   const seats = []; for (let r = 1; r <= ROWS; r++) for (const c of 'ABCD') if (`${r}${c}` !== '9D' && (rand() < 0.6 || ['8C', '8D', '9C', '10C', '10D'].includes(`${r}${c}`))) seats.push({ id: `${r}${c}`, r, c, st: pick(STY) });
   const byStyle = {}; seats.forEach(s => (byStyle[s.st] = byStyle[s.st] || []).push(s));
+  const figs = [];
   for (const st in byStyle) { GEO[st] = seated(st); const list = byStyle[st], parts = {};
-    for (const part in GEO[st]) { const im = new THREE.InstancedMesh(GEO[st][part], PM[part], list.length); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 3), 3); parts[part] = im; scene.add(im); }
+    for (const part in GEO[st]) { const im = new THREE.InstancedMesh(GEO[st][part], PM[part], list.length); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 3), 3); parts[part] = im; scene.add(im); figs.push(im); }
     list.forEach((s, i) => { const k = 0.94 + rand() * 0.1; e3.set(0, (rand() - 0.5) * 0.22, 0); q.setFromEuler(e3); v3.set(SEATX[s.c], 0, Z0 + (s.r - 1) * PITCH); m4.compose(v3, q, new THREE.Vector3(k, k, k));
       const col = { top: pick(PALETTE.top), legs: pick(PALETTE.legs), skin: pick(PALETTE.skin), hair: rand() < 0.15 ? 0x8C8780 : pick(PALETTE.hair.slice(0, 4)), shoes: pick(PALETTE.shoes) };
       for (const part in parts) { parts[part].setMatrixAt(i, m4); parts[part].setColorAt(i, new THREE.Color(col[part])); }
@@ -297,6 +299,15 @@ function init() {
   const patches = new THREE.Mesh(pg, patchM); patches.renderOrder = 2; scene.add(patches);
   const cab = []; for (let i = 0; i < 6; i++) { const pl = new THREE.PointLight(0xFFE8CC, 2.0, 7, 1.5); pl.position.set(0, 1.95, 1.6 + i * (L - 3.2) / 5); scene.add(pl); cab.push(pl); }
   G = { renderer, scene, camera, cv, sky, skyM, meter, mx, mt, cab, hemi, strip, pathM, sunL, patchM, scx, scrT, belt, beltOn: false, shades, handles, shadeAt, openRow: null, PAX, paxHidden: null, svc, keys: {}, walkZ: L - 2.2, bob: 0, yaw: 0, pitch: -0.06, pos: new THREE.Vector3(0, 1.62, L - 1.3), tgt: null, t: 0, play: false, view: 'aisle', seat: '9D', off: new THREE.Vector2(), last: 0 };
+  /* real people replace the figures as soon as their files arrive (Rocketbox avatars, baked offline); if anything fails the figures stay */
+  (async () => { try {
+    const types = innerWidth < 761 ? PASSENGERS.slice(0, 5) : PASSENGERS;
+    const RP = await passengers(scene, seats.map(s => ({ id: s.id, m: PAX[s.id].m.clone() })), types, (n, k) => (n * 5 + 2) % k);
+    figs.forEach(im => scene.remove(im)); G.PAX = RP; if (G.paxHidden) { const id = G.paxHidden; G.paxHidden = null; ownSeat(id); }
+    const H = await hostess(); fa.children.forEach(c => { c.visible = false; }); H.root.rotation.y = Math.PI; fa.add(H.root); G.host = H;
+    const st = await standingReal('Business_Male_02'); fa2.children.forEach(c => { c.visible = false; }); st.rotation.y = Math.PI; fa2.add(st);
+    G.dirty = true;
+  } catch (e) { console.warn('cabin people', e); } })();
   /* camera finish on laptops and desktops: contact shading where seats meet the floor and the bins meet the ceiling, a soft bloom on the windows */
   if (innerWidth >= 761 && !matchMedia('(pointer: coarse)').matches) { G.sky.traverse(o => { o.userData.noAO = true; }); G.post = makePost(renderer, scene, camera, { ao: true, aoParams: { radius: 0.32, thickness: 0.6, distanceFallOff: 1 }, aoAmount: 1, bloom: { strength: 0.22, radius: 0.45, threshold: 1.7 }, vignette: 0.26 }); }
   if (location.search.includes('dbg3d')) window.__cab = G; addEventListener('resize', size); size(); controls(); return true;
@@ -384,7 +395,7 @@ function frame(now) {
   { const S = G.svc, hold = 9, move = 3, cyc = hold + move, fz0 = Z0 + (S.row - 1) * PITCH - 0.32, near = G.view === 'walk' && Math.abs(G.pos.z - (fz0 + 0.5)) < 1.9;
     if (!RM && !near) S.t += dt; if (S.t >= cyc) { S.t -= cyc; S.row = S.row >= 14 ? 3 : S.row + 1; }
     const ph = S.t, u = ph < hold ? 0 : (ph - hold) / move, e = u * u * (3 - 2 * u), fz = Z0 + (S.row - 1) * PITCH - 0.32 + PITCH * e;
-    S.fa.position.set(0, u > 0 && u < 1 ? 0.008 * Math.abs(Math.sin(ph * 7)) : 0, fz); S.trolley.position.set(0, 0, fz + 0.8); S.fa.rotation.z = u > 0 ? 0 : 0.012 * Math.sin(now * 0.0011); }
+    S.fa.position.set(0, u > 0 && u < 1 ? 0.008 * Math.abs(Math.sin(ph * 7)) : 0, fz); S.trolley.position.set(0, 0, fz + 0.8); S.fa.rotation.z = u > 0 ? 0 : 0.012 * Math.sin(now * 0.0011); if (G.host) G.host.step(dt, u > 0 && u < 1); }
   /* walking the aisle: forward and back along it, turning on the spot; the trolley blocks the way */
   if (G.view === 'walk' && !G.tgt) { const k = G.keys, fw = (k.f ? 1 : 0) - (k.b ? 1 : 0), tw = (k.r ? 1 : 0) - (k.l ? 1 : 0);
     G.yaw -= tw * 1.7 * dt;

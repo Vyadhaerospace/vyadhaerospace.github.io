@@ -2,7 +2,7 @@
    bright highlights, filmic tone mapping, a gentle lens vignette and fine film grain. Also loads a real photographed sky
    (HDR panorama, CC0 from Poly Haven) for light and reflections. Quality drops itself on slow graphics chips. */
 import * as THREE from './three.module.min.js?v=4d8e72af';
-import { EffectComposer, RenderPass, ShaderPass, GTAOPass, UnrealBloomPass, OutputPass, RGBELoader } from './sstpp.js?v=5869fd83';
+import { EffectComposer, RenderPass, ShaderPass, GTAOPass, UnrealBloomPass, OutputPass, RGBELoader } from './sstpp.js?v=b511e4c8';
 
 const FILM = {
   uniforms: { tDiffuse: { value: null }, t: { value: 0 }, vig: { value: 0.22 }, grain: { value: 0.028 } },
