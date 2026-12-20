@@ -12,14 +12,49 @@ const WIN = { w: 0.2, h: 0.28, y: 1.06 }, WZ = -0.15; /* window centre, ahead of
 
 /* ---------- the flight: standard atmosphere, Mach and altitude along a typical VSA-1 sector over the sea ---------- */
 function isa(hkm) { const h = hkm * 1000, T = h < 11000 ? 288.15 - 0.0065 * h : 216.65, p = h < 11000 ? 101325 * Math.pow(T / 288.15, 5.2559) : 22632 * Math.exp(-(h - 11000) / 6341.6); return { T, p, a: Math.sqrt(1.4 * 287.05 * T) }; }
-const KEYS = [[0, 0, 0, 'At the gate'], [0.08, 0, 0.0, 'Take-off roll'], [0.12, 0.4, 0.3, 'Take-off'], [0.34, 9.5, 0.95, 'Subsonic climb'], [0.42, 11, 1.0, 'Through Mach 1 over the sea'], [0.5, 12, 1.25, 'Transonic acceleration'], [0.68, 17, 1.7, 'Supersonic climb'], [1, 17, 1.7, 'Cruise at Mach 1.7']];
+const KEYS = [[0, 0, 0, 'At the gate'], [0.07, 0, 0, 'Taxi to the runway'], [0.08, 0, 0.0, 'Take-off roll'], [0.12, 0.4, 0.3, 'Take-off'], [0.34, 9.5, 0.95, 'Subsonic climb'], [0.42, 11, 1.0, 'Through Mach 1 over the sea'], [0.5, 12, 1.25, 'Transonic acceleration'], [0.68, 17, 1.7, 'Supersonic climb'], [1, 17, 1.7, 'Cruise at Mach 1.7']];
 function flight(t) {
   let i = 1; while (i < KEYS.length - 1 && KEYS[i][0] < t) i++;
   const a = KEYS[i - 1], b = KEYS[i], f = Math.min(1, Math.max(0, (t - a[0]) / Math.max(1e-6, b[0] - a[0]))), s = f * f * (3 - 2 * f);
   const h = a[1] + (b[1] - a[1]) * s, M = a[2] + (b[2] - a[2]) * s, at = isa(h);
-  const ph = t < 0.04 ? KEYS[0][3] : t >= 0.995 ? KEYS[7][3] : b[3];
+  const ph = t < 0.03 ? KEYS[0][3] : t >= 0.995 ? KEYS[KEYS.length - 1][3] : b[3];
   return { t, h, M, T: at.T, p: at.p, V: M * at.a, Tw: at.T * (1 + 0.89 * 0.2 * M * M), hor: Math.sqrt(2 * 6371 * h + h * h), cab: h < 1.8 ? h : 1.8, ph };
 }
+
+/* attitude along the flight: level at the gate, the nose lifts at rotation, a steep initial climb, then a few degrees */
+const ATT = [[0, 0], [0.105, 0], [0.13, 11], [0.24, 8], [0.36, 5], [0.42, 3], [0.5, 4], [0.68, 3.5], [0.78, 2.5], [1, 2.5]];
+function attitude(t) { let i = 1; while (i < ATT.length - 1 && ATT[i][0] < t) i++; const a = ATT[i - 1], b = ATT[i], f = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))); return a[1] + (b[1] - a[1]) * f * f * (3 - 2 * f); }
+/* what the flight deck tells the cabin, shown as captions while the flight plays */
+const SAY = [[0, 0.075, 'Cabin crew, doors to automatic. Please fasten your seat belts.'], [0.075, 0.15, 'Take-off. The nose lifts at about 370 km/h.'],
+  [0.15, 0.34, 'Climbing out over the sea. The seat-belt sign stays on through the clouds.'], [0.34, 0.405, 'The seat-belt sign is off. We are accelerating towards the speed of sound.'],
+  [0.405, 0.5, 'Mach 1. There is no bang in here: the boom trails behind us, and over the sea it reaches no one.'], [0.5, 0.68, 'Supersonic climb to 17 km. Look up through the window: the sky is turning dark blue.'],
+  [0.68, 1.01, 'Cruising at Mach 1.7, about 1,800 km/h, twice as high as today\'s airliners. You can see the curve of the Earth.']];
+
+/* ---------- cabin sound, made in the browser (no audio files): engine rumble, air noise and the cabin chime ---------- */
+let AU = null;
+function soundStart() {
+  if (AU) { AU.ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  const ctx = new AC(), sr = ctx.sampleRate, noise = brown => { const b = ctx.createBuffer(1, sr * 4, sr), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; if (brown) { l = (l + 0.02 * w) / 1.02; d[i] = l * 3.5; } else d[i] = w * 0.5; } const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; return s; };
+  const master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+  const chain = (src, type, freq, q) => { const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 0.7; const g = ctx.createGain(); g.gain.value = 0; src.connect(f); f.connect(g); g.connect(master); src.start(); return { f, g }; };
+  const rumble = chain(noise(true), 'lowpass', 170), air = chain(noise(false), 'bandpass', 900, 0.5);
+  const eng = ctx.createOscillator(); eng.type = 'sawtooth'; eng.frequency.value = 60; const engC = chain(eng, 'lowpass', 320);
+  master.gain.setTargetAtTime(0.7, ctx.currentTime, 0.6);
+  AU = { ctx, master, rumble, air, eng, engC, bump: 0 };
+}
+function soundStop() { if (AU) AU.ctx.suspend(); }
+function soundLevels(f, now) {
+  if (!AU || AU.ctx.state !== 'running') return; const t = f.t, c = AU.ctx.currentTime;
+  let r = 0.08, a = 0.04, e = 0, ef = 60;
+  if (t >= 0.075 && t < 0.125) { const k = (t - 0.075) / 0.05; r = 0.5 + 0.12 * k; a = 0.12 + 0.12 * k; e = 0.09; ef = 70 + 50 * k; }
+  else if (t >= 0.125 && t < 0.42) { r = 0.4 - 0.12 * (t - 0.125) / 0.3; a = 0.22; e = 0.06; ef = 115; }
+  else if (t >= 0.42) { r = 0.22 - 0.06 * Math.min(1, (t - 0.42) / 0.3); a = 0.17 + 0.05 * Math.min(1, f.M / 1.7); e = 0.035; ef = 110; }
+  /* runway joints thump under the wheels on the take-off roll, faster as the speed builds */
+  if (t > 0.08 && t < 0.12) { AU.bump += f.V * 0.0016; if (AU.bump > 1) { AU.bump = 0; AU.rumble.g.gain.setValueAtTime(r + 0.3, c); } }
+  AU.rumble.g.gain.setTargetAtTime(r, c, 0.12); AU.air.g.gain.setTargetAtTime(a, c, 0.4); AU.engC.g.gain.setTargetAtTime(e, c, 0.5); AU.eng.frequency.setTargetAtTime(ef, c, 0.8);
+}
+function chime() { if (!AU || AU.ctx.state !== 'running') return; const c = AU.ctx.currentTime; [[1046.5, 0], [784, 0.42]].forEach(([fr, d]) => { const o = AU.ctx.createOscillator(), g = AU.ctx.createGain(); o.type = 'sine'; o.frequency.value = fr; g.gain.setValueAtTime(0, c + d); g.gain.linearRampToValueAtTime(0.22, c + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0008, c + d + 1.6); o.connect(g); g.connect(AU.master); o.start(c + d); o.stop(c + d + 1.7); }); }
 
 /* ---------- textures drawn once ---------- */
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
@@ -138,8 +173,10 @@ function init() {
   for (let r = 0; r < ROWS; r++) { const y = PZ(Z0 + r * PITCH - 0.1); px.fillStyle = 'rgba(0,0,0,.12)'; px.fillRect(0, PZ(Z0 + r * PITCH + 0.38), 128, 2);
     [34, 62].forEach(cx => { px.fillStyle = '#C8C4BC'; px.beginPath(); px.arc(cx, y, 7, 0, 7); px.fill(); pex.fillStyle = '#5A4A30'; pex.beginPath(); pex.arc(cx, y, 5, 0, 7); pex.fill(); });
     px.fillStyle = '#2B3B52'; px.font = '600 15px Archivo, system-ui, sans-serif'; px.textAlign = 'center'; px.fillText(String(r + 1), 96, y + 5);
-    px.fillStyle = '#1E2733'; px.fillRect(86, y + 12, 22, 10); pex.fillStyle = '#3A5A7A'; pex.fillRect(88, y + 14, 18, 6); }
+    px.fillStyle = '#1E2733'; px.fillRect(86, y + 12, 22, 10); }
   const pt = new THREE.CanvasTexture(pc), pet = new THREE.CanvasTexture(pe); pt.colorSpace = pet.colorSpace = THREE.SRGBColorSpace;
+  const beltY = Array.from({ length: ROWS }, (_, r) => PZ(Z0 + r * PITCH - 0.1));
+  const belt = on => { beltY.forEach(y => { pex.fillStyle = on ? '#FFB347' : '#16202C'; pex.fillRect(88, y + 14, 18, 6); }); pet.needsUpdate = true; }; belt(false);
   const psuM = new THREE.MeshStandardMaterial({ map: pt, emissiveMap: pet, emissive: 0xffffff, emissiveIntensity: 1.2, roughness: 0.6 });
   [-1, 1].forEach(sd => { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.42, psuLen), psuM); p.rotation.x = Math.PI / 2; p.position.set(sd * 1.1, 1.588, binZ0 + psuLen / 2); scene.add(p);
     const lip = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, binL), new THREE.MeshBasicMaterial({ color: 0xFFE7C4 })); lip.position.set(sd * 0.84, 1.6, binZ0 + binL / 2); scene.add(lip); });
@@ -215,7 +252,7 @@ function init() {
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pPos, 3)); pg.setAttribute('uv', new THREE.Float32BufferAttribute(pUv, 2)); pg.setIndex(pIdx);
   const patches = new THREE.Mesh(pg, patchM); patches.renderOrder = 2; scene.add(patches);
   const cab = []; for (let i = 0; i < 6; i++) { const pl = new THREE.PointLight(0xFFE8CC, 2.0, 7, 1.5); pl.position.set(0, 1.95, 1.6 + i * (L - 3.2) / 5); scene.add(pl); cab.push(pl); }
-  G = { renderer, scene, camera, cv, sky, skyM, meter, mx, mt, cab, hemi, strip, pathM, sunL, patchM, scx, scrT, yaw: 0, pitch: -0.06, pos: new THREE.Vector3(0, 1.62, L - 1.3), tgt: null, t: 0, play: false, view: 'aisle', seat: '9D', off: new THREE.Vector2(), last: 0 };
+  G = { renderer, scene, camera, cv, sky, skyM, meter, mx, mt, cab, hemi, strip, pathM, sunL, patchM, scx, scrT, belt, beltOn: false, yaw: 0, pitch: -0.06, pos: new THREE.Vector3(0, 1.62, L - 1.3), tgt: null, t: 0, play: false, view: 'aisle', seat: '9D', off: new THREE.Vector2(), last: 0 };
   if (location.search.includes('dbg3d')) window.__cab = G; addEventListener('resize', size); size(); controls(); return true;
 }
 function size() { if (!G) return; const w = G.cv.clientWidth || 900, h = Math.round(w * (innerWidth < 700 ? 0.8 : 0.5)); G.renderer.setSize(w, h, false); G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); }
@@ -244,6 +281,7 @@ function meterDraw(f) {
   x.fillStyle = '#7DE3C3'; x.font = '600 34px Archivo, system-ui, sans-serif'; x.textAlign = 'left'; x.fillText('MACH', 40, 80); x.font = '300 120px Archivo, system-ui, sans-serif'; x.fillText(f.M.toFixed(2), 34, 200);
   x.fillStyle = '#C9D7E5'; x.font = '500 34px Archivo, system-ui, sans-serif'; const col = (lab, v, X) => { x.fillStyle = '#7F94AA'; x.font = '500 26px Archivo, system-ui, sans-serif'; x.fillText(lab, X, 84); x.fillStyle = '#EAF2FA'; x.font = '400 54px Archivo, system-ui, sans-serif'; x.fillText(v, X, 160); };
   col('ALTITUDE', (Math.round(f.h * 100) * 10).toLocaleString('en-IN') + ' m', 390); col('OUTSIDE', Math.round(f.T - 273.15) + ' °C', 690); x.fillStyle = '#7F94AA'; x.font = '500 26px Archivo, system-ui, sans-serif'; x.fillText('GROUND SPEED ' + Math.round(f.V * 3.6).toLocaleString('en-IN') + ' km/h', 390, 222);
+  if (G.beltOn) { x.fillStyle = '#FFB347'; rr(x, 776, 186, 214, 50, 10); x.fill(); x.fillStyle = '#1A1206'; x.font = '600 26px Archivo, system-ui, sans-serif'; x.fillText('SEAT BELTS', 800, 221); }
   G.mt.needsUpdate = true;
 }
 /* the seat-back screen: the flight-information page, redrawn as the flight plays */
@@ -264,8 +302,11 @@ function apply(f) {
   const cruise = Math.min(1, Math.max(0, (f.t - 0.15) / 0.3)), day = 1 - 0.25 * Math.min(1, f.h / 17);
   /* boarding: warm white; cruise: dimmer, cooler mood lighting */
   const warm = new THREE.Color(0xFFE6C6), cool = new THREE.Color(0xC9D8FF), c = warm.clone().lerp(cool, cruise);
-  G.cab.forEach(l => { l.color.copy(c); l.intensity = 2.4 - 0.7 * cruise; }); G.strip.material.color.copy(c); G.hemi.intensity = 1.25 * day;
+  const dimTO = f.t > 0.06 && f.t < 0.16 ? 0.55 : 1; /* cabin lights are dimmed for take-off, so eyes are ready for the dark outside */
+  G.cab.forEach(l => { l.color.copy(c); l.intensity = (2.4 - 0.7 * cruise) * dimTO; }); G.strip.material.color.copy(c); G.hemi.intensity = 1.25 * day;
+  const beltOn = f.t >= 0.035 && f.t < 0.36; if (beltOn !== G.beltOn) { G.belt(beltOn); if (G.play) chime(); G.beltOn = beltOn; }
   meterDraw(f); screenDraw(f);
+  const cap = $('c3cap'); if (cap) { const line = G.play ? SAY.find(([a, b]) => f.t >= a && f.t < b) : null; const txt = line ? line[2] : ''; if (cap.dataset.t !== txt) { cap.dataset.t = txt; cap.hidden = !txt; if (txt) cap.querySelector('span').textContent = txt; } }
   G.sunL.intensity = 0.7 + 0.5 * Math.min(1, f.h / 17); G.patchM.opacity = 0.22 + 0.16 * Math.min(1, f.h / 17); /* thinner, clearer air above the weather: harder sunlight */
   const s = $('c3stats'); if (s) s.innerHTML = [['Flight', f.ph], ['Mach', f.M.toFixed(2)], ['Altitude', (Math.round(f.h * 100) * 10).toLocaleString('en-IN') + ' m'], ['Outside air', Math.round(f.T - 273.15) + ' °C, ' + (f.p / 1000).toFixed(f.p < 1e4 ? 1 : 0) + ' kPa'],
     ['Ground speed', Math.round(f.V * 3.6).toLocaleString('en-IN') + ' km/h'], ['Skin by the window', Math.round(f.Tw - 273.15) + ' °C'], ['Horizon', f.h > 0.05 ? Math.round(f.hor) + ' km away' : 'hidden by the terminal'], ['Cabin altitude', (Math.round(f.cab * 100) * 10).toLocaleString('en-IN') + ' m']]
@@ -275,13 +316,18 @@ function apply(f) {
 function frame(now) {
   requestAnimationFrame(frame); if (!G || document.hidden || !vis) return;
   const dt = G.last ? Math.min(0.05, (now - G.last) / 1000) : 0.016; G.last = now;
-  if (G.play) { G.t = Math.min(1, G.t + dt / 42); if (G.t >= 1) { G.play = false; $('c3play').textContent = 'Play the flight again'; } }
+  if (G.play) { G.t = Math.min(1, G.t + dt / 75); if (G.t >= 1) { G.play = false; $('c3play').textContent = 'Play the flight again'; } }
   const f = flight(G.t); if (G.play || G.dirty) { apply(f); G.dirty = false; }
   /* the ground slides past at the ground speed (km per second), seen from the cabin */
   G.off.y += (f.V / 1000) * dt * (RM ? 0 : 1) * (f.t < 0.08 ? 0 : 1); G.skyM.uniforms.off.value.set(G.off.x, G.off.y);
   if (G.tgt) { const k = 1 - Math.exp(-dt * 4); G.pos.lerp(G.tgt.pos, k); G.yaw += (G.tgt.yaw - G.yaw) * k; G.pitch += (G.tgt.pitch - G.pitch) * k; if (G.pos.distanceTo(G.tgt.pos) < 0.002 && Math.abs(G.tgt.yaw - G.yaw) < 0.002) G.tgt = null; }
-  /* slight vibration on the take-off roll only */
-  const shake = f.t > 0.08 && f.t < 0.12 && !RM ? 0.002 * Math.sin(now * 0.09) : 0;
+  /* the aircraft's attitude tilts the world outside the windows; light turbulence while climbing through the clouds,
+     glass-smooth above the weather; a rumble through the floor on the take-off roll */
+  const s1 = now * 0.001, bumpy = !RM && f.h > 0.3 && f.h < 7 ? 1 : 0, calm = RM ? 0 : 0.06;
+  const tp = (bumpy * 0.45 + calm) * (Math.sin(s1 * 1.7) * 0.6 + Math.sin(s1 * 4.1 + 1) * 0.3 + Math.sin(s1 * 9.3) * 0.1), tr = (bumpy * 0.6 + calm) * (Math.sin(s1 * 1.3 + 2) * 0.6 + Math.sin(s1 * 3.7) * 0.4);
+  G.sky.rotation.set(-(attitude(f.t) + tp) * Math.PI / 180, 0, tr * Math.PI / 180);
+  const roll = f.t > 0.08 && f.t < 0.12 && !RM, shake = roll ? 0.003 * Math.sin(now * 0.09) + 0.0015 * Math.sin(now * 0.23) : bumpy ? 0.0025 * tp : 0;
+  soundLevels(f, now);
   G.camera.position.set(G.pos.x, G.pos.y + shake, G.pos.z); const d = new THREE.Vector3(-Math.sin(G.yaw) * Math.cos(G.pitch), Math.sin(G.pitch), -Math.cos(G.yaw) * Math.cos(G.pitch));
   G.camera.lookAt(G.camera.position.clone().add(d)); G.sky.position.copy(G.camera.position);
   G.renderer.render(G.scene, G.camera);
@@ -290,12 +336,14 @@ let vis = false;
 function start() {
   if (G || !$('cab3')) return; if (!init()) { $('cab3').closest('.c3').hidden = true; return; }
   G.dirty = true; G.t = 0.9; G.view = 'window'; go('window');
-  $('c3play').onclick = () => { if (G.t >= 1) G.t = 0; G.play = !G.play; $('c3play').textContent = G.play ? 'Pause' : 'Play the flight'; };
+  $('c3play').onclick = () => { if (G.t >= 1) G.t = 0; G.play = !G.play; G.dirty = true; $('c3play').textContent = G.play ? 'Pause' : 'Play the flight'; };
   $('c3t').addEventListener('input', () => { G.t = +$('c3t').value / 1000; G.play = false; $('c3play').textContent = 'Play the flight'; G.dirty = true; });
   document.querySelectorAll('#c3view button').forEach(b => b.onclick = () => go(b.dataset.v));
+  const sb = $('c3snd'); if (sb) sb.onclick = () => { const on = sb.getAttribute('aria-pressed') !== 'true'; sb.setAttribute('aria-pressed', String(on)); sb.textContent = on ? 'Sound on' : 'Sound off'; G.sound = on; on ? soundStart() : soundStop(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) soundStop(); else if (G.sound && vis) soundStart(); });
   addEventListener('vy:seat', e => { G.seat = e.detail; go(G.view === 'aisle' ? 'seat' : G.view); });
   requestAnimationFrame(frame);
 }
 /* build only when the cabin comes near the screen */
-const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) start(); }, { rootMargin: '300px' }); if ($('cab3')) io.observe($('cab3'));
+const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) start(); if (G && G.sound) vis ? soundStart() : soundStop(); }, { rootMargin: '300px' }); if ($('cab3')) io.observe($('cab3'));
 window.vyCabin3D = true;
