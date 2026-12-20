@@ -6,7 +6,7 @@
 import * as THREE from './three.module.min.js?v=4d8e72af';
 import { RoundedBoxGeometry } from './RoundedBoxGeometry.js?v=e8211bd7';
 import { seated, standing, peopleMaterials, PALETTE, rng } from './people3d.js?v=ba4c25e5';
-import { makePost } from './sstpost.js?v=527fc1bb';
+import { makePost } from './sstpost.js?v=e8f59586';
 
 const $ = id => document.getElementById(id), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ROWS = 16, PITCH = 0.97, Z0 = 2.4, L = Z0 + (ROWS - 1) * PITCH + 1.75, SEATX = { A: -1.05, B: -0.5, C: 0.5, D: 1.05 };

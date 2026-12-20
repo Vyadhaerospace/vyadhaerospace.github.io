@@ -54,7 +54,6 @@ export function makePost(renderer, scene, camera, o = {}) {
       r.setRenderTarget(rt); r.autoClear = false; r.setClearColor(cc); r.setClearAlpha(ca); r.clear(); r.render(this.scene, this.camera); r.autoClear = ac; r.setClearColor(oc); r.setClearAlpha(oa);
       for (let i = 0; i < sw.length; i += 2) sw[i].material = sw[i + 1]; sw.length = 0;
     };
-    const dbg = /aoout=(\d)/.exec(Q); if (dbg) ao.output = +dbg[1];
     comp.addPass(ao);
   }
   if (o.bloom !== false) { const b = o.bloom || {}; bloom = new UnrealBloomPass(new THREE.Vector2(s.x / 2, s.y / 2), b.strength || 0.3, b.radius || 0.55, b.threshold || 1.3); comp.addPass(bloom); }
