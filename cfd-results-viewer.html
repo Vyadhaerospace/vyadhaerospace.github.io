@@ -38,6 +38,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .vstat[hidden]{display:none}.vstat.bad{color:#FFB4A8}
 .probe{position:absolute;right:12px;top:12px;background:rgba(6,16,30,.86);color:#E6EEF6;font-size:13px;padding:9px 12px;border-radius:10px;max-width:60%}.probe[hidden]{display:none}.probe b{display:block;font-weight:500;font-size:14px}.probe span{color:#9FB6CC}
 .hint{font-size:13px;color:var(--mute);margin:10px 2px 0}
+.lnc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}.lnc[hidden]{display:none}.lnc .lh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.lnc h3{font-size:15px;font-weight:500}.lnc canvas{width:100%;height:auto;display:block}.b3.sm{width:auto;margin:0;padding:6px 10px}
 .ib{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}.ib h3{font-size:15px;font-weight:500;margin-bottom:4px}.ib p{font-size:13.5px;color:var(--mute);line-height:1.55;margin-bottom:8px}
 .tw{overflow-x:auto}table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}table.t th,table.t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}table.t th:first-child,table.t td:first-child{text-align:left}table.t thead th{color:var(--mute);font-weight:500}
 .more{margin-top:26px}.more h2{font-size:22px;font-weight:500;margin-bottom:12px}
@@ -54,7 +55,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section class="pagehead"><div class="wrap">
   <p class="kicker">CFD results viewer · free</p>
   <h1>Open your CFD results in the browser</h1>
-  <p>Drop in the VTK files from OpenFOAM, SU2 or ParaView. Colour the surfaces by any field, cut slices through the volume, click to read a value and save a picture for your report. The files are read on your own device and never uploaded.</p>
+  <p>Drop in the VTK files from OpenFOAM, SU2 or ParaView. Colour the surfaces by any field, cut slices through the volume, plot a profile along a line, click to read a value and save a picture for your report. The files are read on your own device and never uploaded.</p>
 </div></section>
 <main class="wrap">
  <div class="lab">
@@ -81,6 +82,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
      <label class="ck"><input type="checkbox" id="outer" checked> Keep a faint outer surface</label>
      <small class="note" id="slmsg"></small>
     </div>
+    <h2>Plot over line</h2>
+    <label class="ck"><input type="checkbox" id="lnon"> Sample the field along a line</label>
+    <div id="lnx" hidden>
+     <div class="seg" id="lnax"><button type="button" data-v="0" aria-pressed="false">Along x</button><button type="button" data-v="1" aria-pressed="true">Along y</button><button type="button" data-v="2" aria-pressed="false">Along z</button></div>
+     <label class="note" for="lna" id="lnal">position</label><input id="lna" type="range" min="0" max="1" step="0.002" value="0.5">
+     <label class="note" for="lnb" id="lnbl">position</label><input id="lnb" type="range" min="0" max="1" step="0.002" value="0.5">
+    </div>
     <h2>Picture</h2>
     <button class="b3" type="button" id="shot">Save the view as PNG</button>
     <button class="b3" type="button" id="clear">Close all files</button>
@@ -95,6 +103,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
      <div class="vstat" id="vstat" role="status" hidden></div>
      <div class="probe" id="probe" hidden></div></div>
    </div>
+   <div class="lnc" id="lncard" hidden><div class="lh"><h3>Plot over line</h3><button type="button" class="b3 sm" id="lncsv">Download CSV</button></div><canvas id="chL" width="900" height="340" aria-label="Field values along the line"></canvas><p class="note" id="lninfo"></p></div>
    <p class="hint">Drag to turn, scroll or pinch to zoom, right-drag to move. Click on a surface or the slice to read the value there.</p>
    <div id="info"></div>
   </section>
@@ -105,7 +114,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
    <div><h3>OpenFOAM</h3><p>In the case folder, after the run:</p><p class="code">foamToVTK -latestTime</p><p>Open the files in <b>VTK/</b>: the internal mesh as .vtu and each boundary patch as .vtp. For a parallel run, use <b>reconstructPar</b> first. Add <b>-legacy</b> if you want one .vtk file instead.</p></div>
    <div><h3>SU2</h3><p>Ask for ParaView output in the configuration file:</p><p class="code">OUTPUT_FILES= (RESTART, PARAVIEW, SURFACE_PARAVIEW)</p><p>Open <b>flow.vtu</b> for the volume and <b>surface_flow.vtu</b> for the walls.</p></div>
    <div><h3>Other CFD software</h3><p>Most solvers can export VTK or have a converter. From ParaView, use <b>File › Save Data</b> and pick a .vtu or .vtk format. For EnSight or CGNS results, convert in ParaView first.</p></div>
-   <div><h3>What it reads</h3><ul><li>Legacy .vtk, ASCII or binary, versions 2 to 5.1</li><li>XML .vtu, .vtp and .vts: ascii, inline or appended binary, zlib or uncompressed</li><li>Hexahedra, prisms, pyramids, tetrahedra, polygons and quadratic cells (drawn by their corners)</li></ul></div>
+   <div><h3>What it reads</h3><ul><li>Legacy .vtk, ASCII or binary, versions 2 to 5.1</li><li>XML .vtu, .vtp and .vts: ascii, inline or appended binary, zlib or uncompressed</li><li>Hexahedra, prisms, pyramids, tetrahedra, polygons and quadratic cells (drawn by their corners)</li><li>Plot over line with CSV export, for velocity profiles and validation against experiments</li></ul></div>
   </div>
  </section>
  <section class="more">
@@ -119,11 +128,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
  </section>
 <!--UTH-->
 </main>
-
 <!--related--><section class="wrap related" aria-label="More labs"><h2>Keep exploring</h2><div><a href="cfd-lab.html"><b>CFD cavity lab</b><span>Navier-Stokes solver, Ghia validation, GCI</span></a><a href="vibration-lab.html"><b>Vibration lab</b><span>Spring-mass, resonance and absorbers</span></a><a href="heat-transfer-lab.html"><b>Heat transfer lab</b><span>Fins, heat sinks and heat exchangers</span></a><a class="more" href="labs.html"><b>All labs</b><span>See every lab and what it teaches</span></a></div></section><!--/related-->
 <footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a></div></div></footer>
-<script src="vtk-core.js?v=185fd778"></script>
-<script type="module" src="cfd-viewer.js?v=46e2ede6"></script>
+<script src="vtk-core.js?v=58f34089"></script>
+<script type="module" src="cfd-viewer.js?v=efd062b3"></script>
 <script src="anim.js?v=6120de46" defer></script>
 <script src="fx.js?v=1bfd2a92" defer></script>
 </body>

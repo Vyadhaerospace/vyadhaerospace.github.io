@@ -239,6 +239,34 @@
     }
     return { pos: Float32Array.from(pos), ia: Int32Array.from(ia), ib: Int32Array.from(ib), t: Float32Array.from(tt), cid: Int32Array.from(cid) };
   }
+  /* ---------- find the cell holding each of a set of points (for plot over line) ---------- */
+  function grid(B) {
+    if (B.grid) return B.grid; const P = B.pts, nc = B.types.length, bb = bounds(P), n = Math.max(1, Math.min(96, Math.round(Math.cbrt(nc) / 1.5)));
+    const ext = [0, 1, 2].map(k => Math.max(1e-30, bb[2 * k + 1] - bb[2 * k])), D = [n, n, n].map((v, k) => ext[k] < 1e-9 * Math.max(...ext) ? 1 : v);
+    const bin = (v, k) => Math.max(0, Math.min(D[k] - 1, Math.floor((v - bb[2 * k]) / ext[k] * D[k])));
+    const lo = new Int32Array(nc * 3), hi = new Int32Array(nc * 3), cnt = new Int32Array(D[0] * D[1] * D[2] + 1);
+    for (let c = 0; c < nc; c++) { const { t, a, n: m } = cellNodes(B, c); if (!TETS[t]) { lo[3 * c] = 1; hi[3 * c] = 0; continue; }
+      const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity]; for (let j = 0; j < m && j < 8; j++) { const q = B.conn[a + j] * 3; for (let k = 0; k < 3; k++) { const v = P[q + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; } }
+      for (let k = 0; k < 3; k++) { lo[3 * c + k] = bin(mn[k], k); hi[3 * c + k] = bin(mx[k], k); }
+      for (let z = lo[3 * c + 2]; z <= hi[3 * c + 2]; z++) for (let y = lo[3 * c + 1]; y <= hi[3 * c + 1]; y++) for (let x = lo[3 * c]; x <= hi[3 * c]; x++) cnt[x + D[0] * (y + D[1] * z) + 1]++; }
+    for (let i = 1; i < cnt.length; i++) cnt[i] += cnt[i - 1]; const list = new Int32Array(cnt[cnt.length - 1]), fill = cnt.slice(0, -1);
+    for (let c = 0; c < nc; c++) { if (lo[3 * c] > hi[3 * c]) continue; for (let z = lo[3 * c + 2]; z <= hi[3 * c + 2]; z++) for (let y = lo[3 * c + 1]; y <= hi[3 * c + 1]; y++) for (let x = lo[3 * c]; x <= hi[3 * c]; x++) list[fill[x + D[0] * (y + D[1] * z)]++] = c; }
+    return (B.grid = { bb, ext, D, cnt, list, bin });
+  }
+  function locate(B, pts) {
+    const g = grid(B), P = B.pts, n = pts.length / 3, cell = new Int32Array(n).fill(-1), ids = new Int32Array(4 * n), w = new Float32Array(4 * n);
+    for (let i = 0; i < n; i++) { const x = pts[3 * i], y = pts[3 * i + 1], z = pts[3 * i + 2], tol = 1e-6;
+      if (x < g.bb[0] - tol * g.ext[0] || x > g.bb[1] + tol * g.ext[0] || y < g.bb[2] - tol * g.ext[1] || y > g.bb[3] + tol * g.ext[1] || z < g.bb[4] - tol * g.ext[2] || z > g.bb[5] + tol * g.ext[2]) continue;
+      const b = g.bin(x, 0) + g.D[0] * (g.bin(y, 1) + g.D[1] * g.bin(z, 2));
+      search: for (let q = g.cnt[b]; q < g.cnt[b + 1]; q++) { const c = g.list[q], { t, a } = cellNodes(B, c);
+        for (const T4 of TETS[t]) { const v = T4.map(j => B.conn[a + j]), p0 = 3 * v[0];
+          const m = [0, 1, 2].map(r => [P[3 * v[1] + r] - P[p0 + r], P[3 * v[2] + r] - P[p0 + r], P[3 * v[3] + r] - P[p0 + r]]), rhs = [x - P[p0], y - P[p0 + 1], z - P[p0 + 2]];
+          const det = m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]); if (Math.abs(det) < 1e-300) continue;
+          const sol = [0, 1, 2].map(col => { const mm = m.map((row, r) => row.map((e, k) => k === col ? rhs[r] : e)); return (mm[0][0] * (mm[1][1] * mm[2][2] - mm[1][2] * mm[2][1]) - mm[0][1] * (mm[1][0] * mm[2][2] - mm[1][2] * mm[2][0]) + mm[0][2] * (mm[1][0] * mm[2][1] - mm[1][1] * mm[2][0])) / det; });
+          const l0 = 1 - sol[0] - sol[1] - sol[2], e = -1e-7; if (l0 < e || sol[0] < e || sol[1] < e || sol[2] < e) continue;
+          cell[i] = c; ids.set(v, 4 * i); w.set([l0, sol[0], sol[1], sol[2]], 4 * i); break search; } } }
+    return { cell, ids, w };
+  }
   function bounds(P) { const b = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity]; for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { const v = P[i + k]; if (v < b[2 * k]) b[2 * k] = v; if (v > b[2 * k + 1]) b[2 * k + 1] = v; } return b; }
   function typeCount(B) { const m = {}; B.types.forEach(t => { m[t] = (m[t] || 0) + 1; }); return m; }
 
@@ -280,5 +308,5 @@
     enc(`POINT_DATA ${wp.length / 3}\nFIELD attributes 2\np 1 ${wp.length / 3} float\n`); f32(wpp); enc(`U 3 ${wp.length / 3} float\n`); f32(wU);
     return [{ name: 'sphere-flow_internal.vtk', buf: vol }, { name: 'sphere-wall.vtk', buf: join(parts) }];
   }
-  G.VVTK = { parse, surface, slice, bounds, typeCount, demo };
+  G.VVTK = { parse, surface, slice, locate, bounds, typeCount, demo };
 })(typeof window !== 'undefined' ? window : self);

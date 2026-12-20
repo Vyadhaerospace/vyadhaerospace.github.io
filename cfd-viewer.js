@@ -20,9 +20,10 @@ onmessage = async e => { const m = e.data;
     postMessage({ op: 'loaded', blocks: out }, tr); }
   else if (m.op === 'slice') { const parts = []; m.ids.forEach(id => { const B = BL[id]; if (B) { const s = V.slice(B, m.n, m.d); parts.push({ id, s }); } });
     const tr = []; parts.forEach(p => tr.push(p.s.pos.buffer, p.s.ia.buffer, p.s.ib.buffer, p.s.t.buffer, p.s.cid.buffer)); postMessage({ op: 'slice', seq: m.seq, parts }, tr); }
+  else if (m.op === 'line') { const parts = []; m.ids.forEach(id => { const B = BL[id]; if (B) parts.push({ id, r: V.locate(B, m.pts) }); }); postMessage({ op: 'line', seq: m.seq, parts }); }
   else if (m.op === 'clear') BL.length = 0; };`;
 const W = new Worker(URL.createObjectURL(new Blob([wcode], { type: 'text/javascript' })));
-W.onmessage = e => { const m = e.data; if (m.op === 'progress') status(m.text); else if (m.op === 'loaded') loaded(m.blocks); else if (m.op === 'slice') sliced(m); };
+W.onmessage = e => { const m = e.data; if (m.op === 'progress') status(m.text); else if (m.op === 'loaded') loaded(m.blocks); else if (m.op === 'slice') sliced(m); else if (m.op === 'line') lined(m); };
 W.onerror = e => status('The reader stopped: ' + (e.message || 'out of memory?') + ' Try a smaller file.', true);
 
 /* ---------- three.js scene ---------- */
@@ -42,7 +43,7 @@ function frame() { requestAnimationFrame(frame); if (controls.enableDamping) con
 requestAnimationFrame(frame);
 
 /* ---------- state ---------- */
-const S = { blocks: [], field: null, comp: 'mag', cmap: 'cool', auto: true, lo: 0, hi: 1, mode: 'surf', opacity: 1, slice: false, axis: 2, sp: 0.5, sliceSeq: 0, outer: true };
+const S = { line: false, lax: 1, la: 0.5, lb: 0.5, lineSeq: 0, blocks: [], field: null, comp: 'mag', cmap: 'cool', auto: true, lo: 0, hi: 1, mode: 'surf', opacity: 1, slice: false, axis: 2, sp: 0.5, sliceSeq: 0, outer: true };
 const CM = { cool: ['#3B4CC0', '#6688EE', '#AAC7FD', '#DDDDDD', '#F7B89C', '#E7745B', '#B40426'], viridis: ['#440154', '#46327E', '#365C8D', '#277F8E', '#1FA187', '#4AC16D', '#A0DA39', '#FDE725'],
   jet: ['#00007F', '#0000FF', '#007FFF', '#00FFFF', '#7FFF7F', '#FFFF00', '#FF7F00', '#FF0000', '#7F0000'], hot: ['#000000', '#5C0B0B', '#B32C0B', '#E8740F', '#F6C343', '#FFFFFF'], gray: ['#111111', '#EEEEEE'] };
 let LUT = null; function buildLUT() { const st = CM[S.cmap].map(h => new THREE.Color(h)); LUT = new Float32Array(256 * 3); for (let i = 0; i < 256; i++) { const f = i / 255 * (st.length - 1), k = Math.min(st.length - 2, Math.floor(f)), t = f - k, c = st[k].clone().lerp(st[k + 1], t); LUT[i * 3] = c.r; LUT[i * 3 + 1] = c.g; LUT[i * 3 + 2] = c.b; } }
@@ -69,6 +70,7 @@ function loaded(bl) {
   panel(); recolor(); fit(); info();
   if (demoNext) { demoNext = false; camera.position.lerp(controls.target, 0.6); controls.update(); S.slice = true; S.axis = 2; S.sp = 0.5; $('slon').checked = true; $('slx').hidden = false; $('slp').value = 0.5; [...$('slax').children].forEach(c => c.setAttribute('aria-pressed', c.dataset.v === '2')); }
   if (S.slice) doSlice();
+  if (S.line) doLine();
   $('vtools').hidden = false;
 }
 function build(b) {
@@ -93,7 +95,7 @@ function recolor() {
     if (!isFinite(lo)) { lo = 0; hi = 1; } if (hi - lo < 1e-30 * Math.max(1, Math.abs(hi))) { hi = lo + (Math.abs(lo) || 1) * 1e-6; } S.lo = lo; S.hi = hi; $('rlo').value = fmt(lo); $('rhi').value = fmt(hi); }
   const paint = (scal, col) => { const k = 255 / (S.hi - S.lo); for (let i = 0; i < scal.length; i++) { const v = scal[i]; if (!isFinite(v)) { col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 0.72; continue; } const j = Math.max(0, Math.min(255, Math.round((v - S.lo) * k))) * 3; col[i * 3] = LUT[j]; col[i * 3 + 1] = LUT[j + 1]; col[i * 3 + 2] = LUT[j + 2]; } };
   S.blocks.forEach(b => { const ca = b.mesh.geometry.getAttribute('color'); paint(b.scal, ca.array); ca.needsUpdate = true; if (b.sm) { const c2 = b.sm.geometry.getAttribute('color'); paint(b.sl.scal, c2.array); c2.needsUpdate = true; } });
-  style(); kick();
+  style(); kick(); if (S.line) plotLine();
 }
 function style() {
   const slicing = S.slice && S.blocks.some(q => q.sl);
@@ -150,6 +152,33 @@ cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down
   marker.position.copy(p); marker.visible = true; $('probe').hidden = false;
   $('probe').innerHTML = `<b>${k ? k.name : 'value'}${k && k.nc > 1 ? (S.comp === 'mag' ? ' magnitude' : ' ' + 'XYZ'[+S.comp]) : ''} = ${fmt(v)}</b><span>at (${fmt(p.x)}, ${fmt(p.y)}, ${fmt(p.z)}) on ${hit.object.userData.kind === 'surf' ? 'the surface' : 'the slice'} of ${b.name}</span>`; kick(); });
 
+/* ---------- plot over line ---------- */
+let LN = null, lineBusy = false, linePending = false; const NL = 300;
+const lineObj = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xFFC56E, depthTest: false, transparent: true })); lineObj.renderOrder = 10; lineObj.visible = false; scene.add(lineObj);
+function linePts() { const b = bbox(), A = S.lax, o = [0, 1, 2].filter(k => k !== A), pts = new Float64Array(3 * NL), q = [0, 0, 0];
+  q[o[0]] = b[2 * o[0]] + (b[2 * o[0] + 1] - b[2 * o[0]]) * S.la; q[o[1]] = b[2 * o[1]] + (b[2 * o[1] + 1] - b[2 * o[1]]) * S.lb;
+  for (let i = 0; i < NL; i++) { const t = i / (NL - 1); q[A] = b[2 * A] + (b[2 * A + 1] - b[2 * A]) * t; pts.set(q, 3 * i); }
+  $('lnal').textContent = `${'xyz'[o[0]]} = ${fmt(q[o[0]])}`; $('lnbl').textContent = `${'xyz'[o[1]]} = ${fmt(q[o[1]])}`; return pts; }
+function doLine() { const ids = S.blocks.filter(b => b.visible && b.surf.d3).map(b => b.id); if (!ids.length) { $('lninfo').textContent = 'Plot over line needs volume cells; these files hold surfaces only.'; return; }
+  if (lineBusy) { linePending = true; return; } lineBusy = true; const pts = linePts(); LN = { pts, parts: null };
+  lineObj.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array([pts[0], pts[1], pts[2], pts[3 * NL - 3], pts[3 * NL - 2], pts[3 * NL - 1]]), 3)); lineObj.geometry.computeBoundingSphere(); lineObj.visible = true; kick();
+  W.postMessage({ op: 'line', ids, pts, seq: ++S.lineSeq }); }
+function lined(m) { lineBusy = false; if (LN) LN.parts = m.parts; plotLine(); if (linePending) { linePending = false; doLine(); } }
+function lineValues() { if (!LN || !LN.parts) return null; const out = new Float64Array(NL).fill(NaN);
+  for (const { id, r } of LN.parts) { const b = S.blocks.find(q => q.id === id); if (!b || !b.visible) continue; const A = arr(b); if (!A) continue;
+    for (let i = 0; i < NL; i++) { if (!isNaN(out[i]) || r.cell[i] < 0) continue; if (A.at === 'P') { let v = 0; for (let k = 0; k < 4; k++) v += comp(A.data, r.ids[4 * i + k], A.nc) * r.w[4 * i + k]; out[i] = v; } else out[i] = comp(A.data, r.cell[i], A.nc); } }
+  return out; }
+function plotLine() { const c = $('chL'), g = c.getContext('2d'), Wd = c.width, H = c.height; g.clearRect(0, 0, Wd, H); const v = lineValues(); if (!v) return;
+  const x = Array.from({ length: NL }, (_, i) => LN.pts[3 * i + S.lax]), ok = [...v].filter(isFinite); if (!ok.length) { $('lninfo').textContent = 'The line misses the mesh. Move it with the two sliders.'; return; }
+  let lo = Math.min(...ok), hi = Math.max(...ok); if (hi - lo < 1e-30) { lo -= 1; hi += 1; } const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+  const L = 64, R = 16, T = 14, B = 40, X = t => L + (t - x[0]) / (x[NL - 1] - x[0] || 1) * (Wd - L - R), Y = t => H - B - (t - lo) / (hi - lo) * (H - B - T);
+  g.font = `12px ${FONT}`; g.fillStyle = '#4E6277'; g.strokeStyle = 'rgba(24,52,77,.12)'; g.lineWidth = 1;
+  const ticks = (a, z, n) => { const raw = (z - a) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => (z - a) / k <= n + 1) || 10 * p, o = []; for (let t = Math.ceil(a / st) * st; t <= z + 1e-12 * Math.abs(z); t += st) o.push(+t.toPrecision(12)); return o; };
+  ticks(lo, hi, 5).forEach(t => { g.beginPath(); g.moveTo(L, Y(t)); g.lineTo(Wd - R, Y(t)); g.stroke(); g.textAlign = 'right'; g.fillText(fmt(t), L - 6, Y(t) + 4); });
+  ticks(Math.min(x[0], x[NL - 1]), Math.max(x[0], x[NL - 1]), 6).forEach(t => { g.textAlign = 'center'; g.fillText(fmt(t), X(t), H - B + 16); });
+  const f = fieldKeys().find(q => q.id === S.field); g.fillText(`${'xyz'[S.lax]}`, (L + Wd - R) / 2, H - 6);
+  g.strokeStyle = '#2F7FD0'; g.lineWidth = 2.4; g.beginPath(); let pen = false; for (let i = 0; i < NL; i++) { if (!isFinite(v[i])) { pen = false; continue; } if (pen) g.lineTo(X(x[i]), Y(v[i])); else { g.moveTo(X(x[i]), Y(v[i])); pen = true; } } g.stroke();
+  $('lninfo').textContent = `${f ? f.name : ''}${f && f.nc > 1 ? (S.comp === 'mag' ? ' magnitude' : ' ' + 'XYZ'[+S.comp]) : ''} along ${'xyz'[S.lax]}, ${ok.length} of ${NL} points inside the mesh. Range ${fmt(Math.min(...ok))} to ${fmt(Math.max(...ok))}.`; }
 /* ---------- panel ---------- */
 function panel() {
   const keys = fieldKeys(), sel = $('fld'); sel.innerHTML = keys.map(k => `<option value="${k.id}"${k.id === S.field ? ' selected' : ''}>${k.name} · ${k.at === 'P' ? 'point' : 'cell'}${k.nc > 1 ? ' · ' + k.nc + ' comp.' : ''}</option>`).join('') || '<option>No arrays</option>';
@@ -177,15 +206,21 @@ $('slon').onchange = e => { S.slice = e.target.checked; $('slx').hidden = !S.sli
 $('slax').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.axis = +b.dataset.v; [...$('slax').children].forEach(c => c.setAttribute('aria-pressed', c === b)); doSlice(); };
 $('slp').oninput = e => { S.sp = +e.target.value; doSlice(); };
 $('outer').onchange = e => { S.outer = e.target.checked; recolor(); };
-$('blk').onchange = e => { const id = +e.target.dataset.id, b = S.blocks.find(q => q.id === id); if (b) { b.visible = e.target.checked; recolor(); if (S.slice) doSlice(); } };
+$('blk').onchange = e => { const id = +e.target.dataset.id, b = S.blocks.find(q => q.id === id); if (b) { b.visible = e.target.checked; recolor(); if (S.slice) doSlice(); if (S.line) doLine(); } };
+$('lnon').onchange = e => { S.line = e.target.checked; $('lnx').hidden = !S.line; $('lncard').hidden = !S.line; lineObj.visible = S.line; kick(); if (S.line) doLine(); };
+$('lnax').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.lax = +b.dataset.v; [...$('lnax').children].forEach(c => c.setAttribute('aria-pressed', c === b)); doLine(); };
+$('lna').oninput = e => { S.la = +e.target.value; doLine(); }; $('lnb').oninput = e => { S.lb = +e.target.value; doLine(); };
+$('lncsv').onclick = () => { const v = lineValues(); if (!v) return; const f = fieldKeys().find(q => q.id === S.field), nm = (f ? f.name : 'value') + (f && f.nc > 1 ? (S.comp === 'mag' ? '_mag' : '_' + 'xyz'[+S.comp]) : '');
+  const rows = ['x,y,z,' + nm]; for (let i = 0; i < NL; i++) rows.push([LN.pts[3 * i], LN.pts[3 * i + 1], LN.pts[3 * i + 2], isFinite(v[i]) ? v[i] : ''].join(','));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' })); a.download = 'plot-over-line.csv'; a.click(); };
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => fit(b.dataset.view));
 $('shot').onclick = () => { renderer.render(scene, camera); const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.drawImage(cv, 0, 0); g.drawImage($('leg'), 0, 0, c.width, c.height);
   g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `${12 * c.width / cv.clientWidth}px ${FONT}`; g.textAlign = 'right'; g.fillText('vyadhaerospace.online', c.width - 12, c.height - 12);
   const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'cfd-result.png'; a.click(); };
-$('clear').onclick = () => { S.blocks.forEach(b => { root.remove(b.grp); b.mesh.geometry.dispose(); b.lines.geometry.dispose(); if (b.sm) b.sm.geometry.dispose(); }); S.blocks = []; S.field = null; W.postMessage({ op: 'clear' }); marker.visible = false; $('probe').hidden = true; $('info').innerHTML = ''; $('blk').innerHTML = ''; $('vtools').hidden = true; $('drop').hidden = false; status(''); kick(); };
+$('clear').onclick = () => { S.blocks.forEach(b => { root.remove(b.grp); b.mesh.geometry.dispose(); b.lines.geometry.dispose(); if (b.sm) b.sm.geometry.dispose(); }); S.blocks = []; S.field = null; W.postMessage({ op: 'clear' }); marker.visible = false; $('probe').hidden = true; $('info').innerHTML = ''; $('blk').innerHTML = ''; $('vtools').hidden = true; $('drop').hidden = false; LN = null; lineObj.visible = false; status(''); kick(); };
 const pick = $('file'); $('openf').onclick = () => pick.click(); $('open2').onclick = () => pick.click(); pick.onchange = () => { open(pick.files); pick.value = ''; };
 $('demo').onclick = () => { status('Writing the demo files…'); $('drop').hidden = true; const fs = window.VVTK.demo(); demoNext = true; W.postMessage({ op: 'load', files: fs }, fs.map(f => f.buf)); };
 const st = $('stage'); ['dragenter', 'dragover'].forEach(t => st.addEventListener(t, e => { e.preventDefault(); st.classList.add('over'); })); ['dragleave', 'drop'].forEach(t => st.addEventListener(t, e => { e.preventDefault(); st.classList.remove('over'); }));
 st.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) open(e.dataTransfer.files); });
 if (new URLSearchParams(location.search).get('demo') === '1') $('demo').click();
-window.VViewer = { S, fit, recolor, doSlice };
+window.VViewer = { S, fit, recolor, doSlice, doLine, lineValues: () => lineValues() };
