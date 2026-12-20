@@ -354,9 +354,9 @@ export function buildSky(opts = {}) {
       'float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }\n' +
       'float fbm(vec2 p){ float a=0.5, s=0.; for(int i=0;i<' + oct + ';i++){ s+=a*n(p); p=p*2.03+vec2(17.1,9.2); a*=0.5; } return s; }\n' +
       'float fb3(vec2 p){ float a=0.5, s=0.; for(int i=0;i<3;i++){ s+=a*n(p); p=p*2.03+vec2(17.1,9.2); a*=0.5; } return s*1.14; }\n' +
-      'void main(){ vec2 q=vW.xz*0.055/uK+vec2(uT*uSpeed*0.06,0.); q+=0.7*vec2(fb3(q*0.45),fb3(q*0.45+vec2(3.1,1.7))); float d=fbm(q); float d2=fb3(q+uSun.xz*0.14)+(d-fb3(q));\n' +
-      ' float cov=smoothstep(0.42,0.72,d); float lit=clamp(0.55+(d-d2)*4.,0.,1.);\n' +
-      ' vec3 c=mix(uShade,uLit,lit*0.85+0.15)*(0.72+0.38*cov); vec3 gap=uShade*0.55; c=mix(gap,c,cov);\n' +
+      'void main(){ vec2 q=vW.xz*0.055/uK+vec2(uT*uSpeed*0.06,0.); q+=0.7*vec2(fb3(q*0.45),fb3(q*0.45+vec2(3.1,1.7))); float d=fbm(q)+0.07*(n(q*7.3)-0.5); float d2=fb3(q+uSun.xz*0.14)+(d-fb3(q));\n' +
+      ' float cov=smoothstep(0.46,0.6,d); float lit=clamp(0.5+(d-d2)*6.,0.,1.); float top=smoothstep(0.55,0.8,d);\n' +
+      ' vec3 c=mix(uShade,uLit,lit*0.9+0.1)*(0.66+0.5*top); vec3 gap=uShade*0.42; c=mix(gap,c,cov);\n' +
       ' vec3 dir=normalize(vW-uCam); float dist=length(vW.xz-uCam.xz); float fog=smoothstep(35.*uK,240.*uK,dist);\n' +
       ' c=mix(c,skyCol(normalize(vec3(dir.x,-0.015,dir.z))),fog); float edge=1.-smoothstep(260.*uK,300.*uK,dist); gl_FragColor=vec4(c,edge); }' });
   const clouds = new THREE.Mesh(new THREE.PlaneGeometry(620 * K, 620 * K, 1, 1).rotateX(-Math.PI / 2), cloudMat);

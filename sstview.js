@@ -1,7 +1,7 @@
 /* Supersonic programme page: the Vyadh VSA-1 concept at 17 km above a sea of clouds, at dusk. Drag to turn, pick a view. */
 import * as THREE from './three.module.min.js?v=4d8e72af';
 import { OrbitControls } from './OrbitControls.js?v=d3108a6a';
-import { buildSST, buildSky } from './sst3d.js?v=95ddefae';
+import { buildSST, buildSky } from './sst3d.js?v=9f4e087d';
 
 const canvas = document.getElementById('sst');
 const stage = document.getElementById('stage');
@@ -20,11 +20,11 @@ renderer.toneMappingExposure = 0.95;
 
 const scene = new THREE.Scene();
 const look = new THREE.Vector3();
-const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 1200);
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 4000);
 const VIEWS = { cruise: [8.6, 8.8, 12.6], side: [0.3, 1.6, 18.5], top: [0.6, 19, 1.2], front: [15.5, 4.2, 8.5], rear: [-12, 6.5, 10.5] };
 camera.position.fromArray(VIEWS.cruise);
 
-const sky = buildSky({ palette: 'dusk', sunAz: 2.55, lite, cloudY: -9, speed: 1.1 });
+const sky = buildSky({ palette: 'dusk', sunAz: 2.55, lite, k: 3, cloudY: -260, speed: 1.1 }); /* the cloud deck far below, as it is from 17 km */
 scene.add(sky.group);
 scene.environment = sky.envMap(renderer);
 const sunC = new THREE.Color().setRGB(...sky.palette.sun);
@@ -34,6 +34,13 @@ scene.add(new THREE.HemisphereLight(0x9cc0ff, 0xf0d6c0, 0.2));
 
 const sst = buildSST({ coneLen: 10, lite, trailColor: 0xffe4c8 });
 const tilt = new THREE.Group(); tilt.add(sst.root); scene.add(tilt);
+/* self-shadowing from the low sun on larger screens: the wing shades the nacelles, the fin and wing shade the body */
+if (!lite) {
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6.5, right: 6.5, top: 6.5, bottom: -6.5, near: 10, far: 50 }); sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
+  sst.root.traverse(o => { if (o.isMesh && !o.material.transparent && !(o.material.isShaderMaterial)) { o.castShadow = true; o.receiveShadow = true; } });
+}
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableZoom = false; controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = 0.08;

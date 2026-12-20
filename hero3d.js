@@ -1,6 +1,6 @@
 /* Homepage hero: the Vyadh VSA-1 concept supersonic airliner at Mach 1.7, 17 km above a sea of clouds at twilight. */
 import * as THREE from './three.module.min.js?v=4d8e72af';
-import { buildSST, buildSky } from './sst3d.js?v=95ddefae';
+import { buildSST, buildSky } from './sst3d.js?v=9f4e087d';
 
 const canvas = document.getElementById('hero3d');
 const hero = document.getElementById('top');
