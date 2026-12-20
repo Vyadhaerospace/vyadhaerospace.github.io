@@ -5,6 +5,7 @@
    Play the flight: gate, subsonic climb, transonic acceleration over the sea, supersonic climb and Mach 1.7 cruise. */
 import * as THREE from './three.module.min.js?v=4d8e72af';
 import { RoundedBoxGeometry } from './RoundedBoxGeometry.js?v=e8211bd7';
+import { seated, standing, peopleMaterials, PALETTE, rng } from './people3d.js?v=ba4c25e5';
 
 const $ = id => document.getElementById(id), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ROWS = 16, PITCH = 0.97, Z0 = 2.4, L = Z0 + (ROWS - 1) * PITCH + 1.75, SEATX = { A: -1.05, B: -0.5, C: 0.5, D: 1.05 };
@@ -247,6 +248,35 @@ function init() {
     const cs = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.66, 0.95).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cc), transparent: true, opacity: 0.6, depthWrite: false }), N); let n = 0;
     for (let r = 1; r <= ROWS; r++) for (const c of 'ABCD') { m4.makeTranslation(SEATX[c], 0.003, Z0 + (r - 1) * PITCH - 0.1); cs.setMatrixAt(n++, m4); } cs.renderOrder = 1; scene.add(cs); }
   Object.values(I).forEach(o => { o.im.count = o.n; o.im.instanceMatrix.needsUpdate = true; if (o.im.instanceColor) o.im.instanceColor.needsUpdate = true; });
+  /* people: passengers in about six seats out of ten, and the cabin crew: one serving from a trolley in the aisle,
+     one in the front galley. Faceless figures with real proportions, as in architectural renderings. */
+  const PM = peopleMaterials(), rand = rng(17), STY = ['short', 'long', 'short', 'bun', 'short'], GEO = {}, PAX = {}, pick = a => a[Math.floor(rand() * a.length)];
+  const seats = []; for (let r = 1; r <= ROWS; r++) for (const c of 'ABCD') if (`${r}${c}` !== '9D' && (rand() < 0.6 || ['8C', '8D', '9C', '10C', '10D'].includes(`${r}${c}`))) seats.push({ id: `${r}${c}`, r, c, st: pick(STY) });
+  const byStyle = {}; seats.forEach(s => (byStyle[s.st] = byStyle[s.st] || []).push(s));
+  for (const st in byStyle) { GEO[st] = seated(st); const list = byStyle[st], parts = {};
+    for (const part in GEO[st]) { const im = new THREE.InstancedMesh(GEO[st][part], PM[part], list.length); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 3), 3); parts[part] = im; scene.add(im); }
+    list.forEach((s, i) => { const k = 0.94 + rand() * 0.1; e3.set(0, (rand() - 0.5) * 0.22, 0); q.setFromEuler(e3); v3.set(SEATX[s.c], 0, Z0 + (s.r - 1) * PITCH); m4.compose(v3, q, new THREE.Vector3(k, k, k));
+      const col = { top: pick(PALETTE.top), legs: pick(PALETTE.legs), skin: pick(PALETTE.skin), hair: rand() < 0.15 ? 0x8C8780 : pick(PALETTE.hair.slice(0, 4)), shoes: pick(PALETTE.shoes) };
+      for (const part in parts) { parts[part].setMatrixAt(i, m4); parts[part].setColorAt(i, new THREE.Color(col[part])); }
+      PAX[s.id] = { parts, i, m: m4.clone() }; }); }
+  /* crew uniform: navy with a saffron scarf */
+  const crew = (opts, colors) => { const g = new THREE.Group(), geo = standing(opts); for (const part in geo) { const m = PM[part].clone(); m.color.set(colors[part]); if (part === 'accent') { m.roughness = 0.35; m.metalness = 0.05; } g.add(new THREE.Mesh(geo[part], m)); }
+    if (!geo.accent) { const sc = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.018, 8, 18), new THREE.MeshStandardMaterial({ color: 0xF28C28, roughness: 0.5 })); sc.rotation.x = Math.PI / 2; sc.position.set(0, 1.42, -0.01); g.add(sc); } return g; };
+  const NAVYU = 0x1B2742;
+  /* the cabin crew: a tailored navy uniform with a saffron silk scarf and hat band */
+  const fa = crew({ arms: 'push', dress: 'skirt', hairStyle: 'bun', crew: true, h: 1.02 }, { top: NAVYU, legs: NAVYU, skin: 0xB98663, hair: 0x120D0A, shoes: 0x0E0E10, accent: 0xF28C28, hat: NAVYU }); fa.rotation.y = Math.PI; scene.add(fa);
+  const fa2 = crew({ arms: 'side', dress: 'trousers', hairStyle: 'short' }, { top: NAVYU, legs: NAVYU, skin: 0x8D5A3B, hair: 0x1E1714, shoes: 0x141414 }); fa2.position.set(0.62, 0, 1.15); fa2.rotation.y = Math.PI + 0.5; scene.add(fa2);
+  /* the service trolley: brushed aluminium, drawers, a handle bar, cups and a bottle on top */
+  const [tc, tx] = canvas(256, 512); tx.fillStyle = '#B9BEC5'; tx.fillRect(0, 0, 256, 512); for (let i = 0; i < 4; i++) { tx.strokeStyle = 'rgba(40,45,52,.45)'; tx.lineWidth = 3; tx.strokeRect(14, 40 + i * 112, 228, 100); tx.fillStyle = '#4A5059'; tx.fillRect(108, 80 + i * 112, 40, 10); }
+  for (let i = 0; i < 4000; i++) { tx.fillStyle = `rgba(255,255,255,${Math.random() * 0.06})`; tx.fillRect(Math.random() * 256, Math.random() * 512, 1 + Math.random() * 6, 1); }
+  const tT = new THREE.CanvasTexture(tc); tT.colorSpace = THREE.SRGBColorSpace;
+  const trolley = new THREE.Group(), alu = new THREE.MeshStandardMaterial({ map: tT, metalness: 0.55, roughness: 0.35 });
+  const tb = new THREE.Mesh(new RoundedBoxGeometry(0.3, 0.98, 0.76, 3, 0.02), alu); tb.position.y = 0.52; trolley.add(tb);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.32, 10), new THREE.MeshStandardMaterial({ color: 0x2B3038, metalness: 0.4, roughness: 0.4 })); bar.rotation.z = Math.PI / 2; bar.position.set(0, 0.98, -0.4); trolley.add(bar);
+  const cupM = new THREE.MeshStandardMaterial({ color: 0xF5F3EE, roughness: 0.5 }); for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.028, 0.09, 14), cupM); c.position.set(-0.08 + (i % 2) * 0.16, 1.06, -0.25 + Math.floor(i / 2) * 0.12); trolley.add(c); }
+  const bot = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.26, 14), new THREE.MeshPhysicalMaterial({ color: 0xA9D3F0, roughness: 0.1, transmission: 0, transparent: true, opacity: 0.7 })); bot.position.set(0.05, 1.14, 0.2); trolley.add(bot);
+  scene.add(trolley);
+  const svc = { row: 3, t: 0, fa, trolley };
   /* Machmeter on the front bulkhead */
   const [mc, mx] = canvas(1024, 256), mt = new THREE.CanvasTexture(mc); mt.colorSpace = THREE.SRGBColorSpace;
   const meter = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.275), new THREE.MeshBasicMaterial({ map: mt, toneMapped: false })); meter.position.set(0, 1.7, 0.01); scene.add(meter);
@@ -265,7 +295,7 @@ function init() {
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pPos, 3)); pg.setAttribute('uv', new THREE.Float32BufferAttribute(pUv, 2)); pg.setIndex(pIdx);
   const patches = new THREE.Mesh(pg, patchM); patches.renderOrder = 2; scene.add(patches);
   const cab = []; for (let i = 0; i < 6; i++) { const pl = new THREE.PointLight(0xFFE8CC, 2.0, 7, 1.5); pl.position.set(0, 1.95, 1.6 + i * (L - 3.2) / 5); scene.add(pl); cab.push(pl); }
-  G = { renderer, scene, camera, cv, sky, skyM, meter, mx, mt, cab, hemi, strip, pathM, sunL, patchM, scx, scrT, belt, beltOn: false, shades, handles, shadeAt, openRow: null, yaw: 0, pitch: -0.06, pos: new THREE.Vector3(0, 1.62, L - 1.3), tgt: null, t: 0, play: false, view: 'aisle', seat: '9D', off: new THREE.Vector2(), last: 0 };
+  G = { renderer, scene, camera, cv, sky, skyM, meter, mx, mt, cab, hemi, strip, pathM, sunL, patchM, scx, scrT, belt, beltOn: false, shades, handles, shadeAt, openRow: null, PAX, paxHidden: null, svc, keys: {}, walkZ: L - 2.2, bob: 0, yaw: 0, pitch: -0.06, pos: new THREE.Vector3(0, 1.62, L - 1.3), tgt: null, t: 0, play: false, view: 'aisle', seat: '9D', off: new THREE.Vector2(), last: 0 };
   if (location.search.includes('dbg3d')) window.__cab = G; addEventListener('resize', size); size(); controls(); return true;
 }
 function size() { if (!G) return; const w = G.cv.clientWidth || 900, h = Math.round(w * (innerWidth < 700 ? 0.8 : 0.5)); G.renderer.setSize(w, h, false); G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); }
@@ -289,8 +319,15 @@ function ownBlind(id) {
   if (n) { const z = new THREE.Matrix4().makeScale(0, 0, 0); G.shades.setMatrixAt(n.i, z); G.handles.setMatrixAt(n.i, z); }
   G.openRow = key; G.shades.instanceMatrix.needsUpdate = G.handles.instanceMatrix.needsUpdate = true;
 }
+function ownSeat(id) {
+  const o = G.paxHidden && G.PAX[G.paxHidden]; if (o) for (const p in o.parts) { o.parts[p].setMatrixAt(o.i, o.m); o.parts[p].instanceMatrix.needsUpdate = true; }
+  const n = G.PAX[id]; if (n) { const z = new THREE.Matrix4().makeScale(0, 0, 0); for (const p in n.parts) { n.parts[p].setMatrixAt(n.i, z); n.parts[p].instanceMatrix.needsUpdate = true; } }
+  G.paxHidden = id;
+}
 function go(view) {
-  if (!G) return; G.view = view; if (view !== 'aisle') ownBlind(G.seat);
+  if (!G) return; G.view = view; if (view !== 'aisle' && view !== 'walk') { ownBlind(G.seat); ownSeat(G.seat); }
+  const pad = document.getElementById('c3pad'); if (pad) pad.hidden = view !== 'walk'; const hint = document.querySelector('.c3-hint'); if (hint) hint.textContent = view === 'walk' ? 'W/S or ↑/↓ to walk, A/D to turn, drag to look' : 'Drag to look around'; G.cv.parentNode.classList.toggle('walking', view === 'walk');
+  if (view === 'walk') { G.tgt = { pos: new THREE.Vector3(0, 1.62, G.walkZ), yaw: 0, pitch: -0.04 }; document.querySelectorAll('#c3view button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === view))); return; }
   const v = view === 'aisle' ? { pos: new THREE.Vector3(0, 1.62, L - 1.3), yaw: 0, pitch: -0.06 } : seatEye(G.seat, view === 'window');
   G.tgt = v; document.querySelectorAll('#c3view button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === view)));
 }
@@ -340,6 +377,16 @@ function frame(now) {
   /* the ground slides past at the ground speed (km per second), seen from the cabin */
   G.off.y += (f.V / 1000) * dt * (RM ? 0 : 1) * (f.t < 0.08 ? 0 : 1); G.skyM.uniforms.off.value.set(G.off.x, G.off.y);
   if (G.tgt) { const k = 1 - Math.exp(-dt * 4); G.pos.lerp(G.tgt.pos, k); G.yaw += (G.tgt.yaw - G.yaw) * k; G.pitch += (G.tgt.pitch - G.pitch) * k; if (G.pos.distanceTo(G.tgt.pos) < 0.002 && Math.abs(G.tgt.yaw - G.yaw) < 0.002) G.tgt = null; }
+  /* cabin service: the trolley stops at a row for a few seconds, then rolls on to the next; it waits if you are close */
+  { const S = G.svc, hold = 9, move = 3, cyc = hold + move, fz0 = Z0 + (S.row - 1) * PITCH - 0.32, near = G.view === 'walk' && Math.abs(G.pos.z - (fz0 + 0.5)) < 1.9;
+    if (!RM && !near) S.t += dt; if (S.t >= cyc) { S.t -= cyc; S.row = S.row >= 14 ? 3 : S.row + 1; }
+    const ph = S.t, u = ph < hold ? 0 : (ph - hold) / move, e = u * u * (3 - 2 * u), fz = Z0 + (S.row - 1) * PITCH - 0.32 + PITCH * e;
+    S.fa.position.set(0, u > 0 && u < 1 ? 0.008 * Math.abs(Math.sin(ph * 7)) : 0, fz); S.trolley.position.set(0, 0, fz + 0.8); S.fa.rotation.z = u > 0 ? 0 : 0.012 * Math.sin(now * 0.0011); }
+  /* walking the aisle: forward and back along it, turning on the spot; the trolley blocks the way */
+  if (G.view === 'walk' && !G.tgt) { const k = G.keys, fw = (k.f ? 1 : 0) - (k.b ? 1 : 0), tw = (k.r ? 1 : 0) - (k.l ? 1 : 0);
+    G.yaw -= tw * 1.7 * dt;
+    if (fw) { const tz = G.svc.trolley.position.z, nz = Math.min(L - 0.7, Math.max(1.5, G.pos.z - Math.cos(G.yaw) * fw * 1.25 * dt)); if (!(nz > tz - 1.35 && nz < tz + 0.62)) G.pos.z = nz; G.bob += dt * 8.5; G.walkZ = G.pos.z; }
+    G.pos.x = 0; G.pos.y = 1.62 + (RM ? 0 : 0.014 * Math.sin(G.bob)); }
   /* the aircraft's attitude tilts the world outside the windows; light turbulence while climbing through the clouds,
      glass-smooth above the weather; a rumble through the floor on the take-off roll */
   const s1 = now * 0.001, bumpy = !RM && f.h > 0.3 && f.h < 7 ? 1 : 0, calm = RM ? 0 : 0.06;
@@ -358,6 +405,10 @@ function start() {
   $('c3play').onclick = () => { if (G.t >= 1) G.t = 0; G.play = !G.play; G.dirty = true; $('c3play').textContent = G.play ? 'Pause' : 'Play the flight'; };
   $('c3t').addEventListener('input', () => { G.t = +$('c3t').value / 1000; G.play = false; $('c3play').textContent = 'Play the flight'; G.dirty = true; });
   document.querySelectorAll('#c3view button').forEach(b => b.onclick = () => go(b.dataset.v));
+  const KM = { ArrowUp: 'f', KeyW: 'f', ArrowDown: 'b', KeyS: 'b', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
+  addEventListener('keydown', e => { const a = document.activeElement; if (!G || G.view !== 'walk' || !vis || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return; const k = KM[e.code]; if (k) { G.keys[k] = true; e.preventDefault(); } });
+  addEventListener('keyup', e => { const k = KM[e.code]; if (k && G) G.keys[k] = false; });
+  document.querySelectorAll('#c3pad button').forEach(b => { const k = b.dataset.k, on = v => e => { e.preventDefault(); G.keys[k] = v; }; b.addEventListener('pointerdown', on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, on(false))); });
   const sb = $('c3snd'); if (sb) sb.onclick = () => { const on = sb.getAttribute('aria-pressed') !== 'true'; sb.setAttribute('aria-pressed', String(on)); sb.textContent = on ? 'Sound on' : 'Sound off'; G.sound = on; on ? soundStart() : soundStop(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) soundStop(); else if (G.sound && vis) soundStart(); });
   addEventListener('vy:seat', e => { G.seat = e.detail; go(G.view === 'aisle' ? 'seat' : G.view); });
