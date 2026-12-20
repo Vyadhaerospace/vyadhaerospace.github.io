@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "jobs": [
     {
       "id": "bel-gad-te-2026-12",
@@ -22,7 +22,7 @@
       "freshers": true,
       "apply": "https://bel-india.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-19"
+      "verified": "2026-12-20"
     },
     {
       "id": "bel-sae-2026-12",
@@ -42,7 +42,7 @@
       "freshers": false,
       "apply": "https://bel-india.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-17"
+      "verified": "2026-12-20"
     },
     {
       "id": "hal-lko-appr-2026-12",
@@ -88,7 +88,7 @@
       "freshers": true,
       "apply": "https://www.drdo.gov.in/drdo/careers",
       "added": "2026-12-13",
-      "verified": "2026-12-19"
+      "verified": "2026-12-20"
     },
     {
       "id": "iaf-afcat-01-2027",
@@ -178,7 +178,7 @@
       "freshers": true,
       "apply": "https://www.isro.gov.in/Callfor_Registration_ISRO_START_2027.html",
       "added": "2026-12-13",
-      "verified": "2026-12-13"
+      "verified": "2026-12-20"
     },
     {
       "id": "drdo-arde-appr-2027",
@@ -204,7 +204,7 @@
       "apply": "https://nats.education.gov.in/",
       "notice": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/arde-pune-invites-online-applications-eligible-graduate-diploma-holders",
       "added": "2026-12-15",
-      "verified": "2026-12-17"
+      "verified": "2026-12-20"
     },
     {
       "id": "drdo-chess-appr-2026-12",
@@ -228,7 +228,7 @@
       "apply": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/chess-hyderabad-invite-applications-engagement-diploma-and-graduate-engineers",
       "notice": "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/advtCHESS10122026.pdf",
       "added": "2026-12-15",
-      "verified": "2026-12-17"
+      "verified": "2026-12-20"
     },
     {
       "id": "iitk-me-pe-vibro-2026-12",
@@ -249,7 +249,7 @@
       "freshers": true,
       "apply": "https://www.iitk.ac.in/dord/project/me-pe-v-04-12-26.html",
       "added": "2026-12-15",
-      "verified": "2026-12-15"
+      "verified": "2026-12-20"
     },
     {
       "id": "iitk-me-pe-robotics-2026-12",
@@ -272,7 +272,7 @@
       "freshers": false,
       "apply": "https://www.iitk.ac.in/dord/project/me-pe-r-04-12-26.html",
       "added": "2026-12-15",
-      "verified": "2026-12-15"
+      "verified": "2026-12-20"
     },
     {
       "id": "skyroot-get",
@@ -315,10 +315,10 @@
       "event": "Apply online only. 2-year contract, can be extended by 1 year. Advt. ICSR/PR/Advt.255/2026",
       "pay": "Rs 35,000 to 75,000 per month",
       "freshers": false,
-      "apply": "https://icandsr.iitm.ac.in/careers/current_openings.php",
+      "apply": "https://icandsr.iitm.ac.in/careers/current-openings",
       "notice": "https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1NDEucGRm",
       "added": "2026-12-16",
-      "verified": "2026-12-19"
+      "verified": "2026-12-20"
     },
     {
       "id": "iitm-ae-pe-gnc-254-2026",
@@ -340,10 +340,10 @@
       "event": "Apply online only, one application per post. 2-year contract, can be extended by 1 year. Advt. ICSR/PR/Advt.254/2026",
       "pay": "Rs 35,000 to 75,000 per month",
       "freshers": false,
-      "apply": "https://icandsr.iitm.ac.in/careers/current_openings.php",
+      "apply": "https://icandsr.iitm.ac.in/careers/current-openings",
       "notice": "https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1NDAucGRm",
       "added": "2026-12-19",
-      "verified": "2026-12-19"
+      "verified": "2026-12-20"
     },
     {
       "id": "midhani-srd-2026-12",
@@ -416,7 +416,7 @@
       "apply": "https://www.isro.gov.in/NESACRecruitment25.html",
       "notice": "https://www.isro.gov.in/media_isro/pdf/recruitmentNotice/2026/Dec/AdvertisementNESAC_15122026.pdf",
       "added": "2026-12-17",
-      "verified": "2026-12-19"
+      "verified": "2026-12-20"
     },
     {
       "id": "drdo-nstl-appr-2026-12",
@@ -466,7 +466,76 @@
       "apply": "https://iith.ac.in/assets/files/careers/staff/Project_Associate-I_MAE_UAV-Dec2026.pdf",
       "notice": "https://iith.ac.in/assets/files/careers/staff/Project_Associate-I_MAE_UAV-Dec2026.pdf",
       "added": "2026-12-18",
-      "verified": "2026-12-19"
+      "verified": "2026-12-20"
+    },
+    {
+      "id": "drdo-hemrl-intern-2026-12",
+      "org": "DRDO High Energy Materials Research Laboratory (HEMRL), Pune",
+      "title": "Paid internship for final-year engineering and science students (incl. Aerospace and Mechanical)",
+      "cat": "internship",
+      "posts": 40,
+      "who": "Final-year B.E./B.Tech (7th/8th semester) or final-year PG students with at least 70% or 7.5 CGPA, under 28, with a request letter from the principal. Not for those who already did a DRDO paid internship.",
+      "branches": [
+        "Aerospace",
+        "Mechanical",
+        "Chemical",
+        "Electrical",
+        "Electronics",
+        "Computer Science"
+      ],
+      "location": "Pune, Maharashtra",
+      "opens": "2026-12-17",
+      "closes": "2026-12-27",
+      "event": "Apply offline by Speed Post to the Director, HEMRL (Attn: HRD). Seats: Aerospace 2, Mechanical 10. 6-month internship.",
+      "pay": "₹5,000 per month",
+      "freshers": true,
+      "apply": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/hemrl-pune-invites-application-paid-internships-pursuing-engineering-science",
+      "notice": "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/advtHEMRL17122026.pdf",
+      "added": "2026-12-20",
+      "verified": "2026-12-20"
+    },
+    {
+      "id": "barc-oces-dgfs-2027",
+      "org": "Bhabha Atomic Research Centre (BARC), Department of Atomic Energy",
+      "title": "OCES/DGFS-2027: Scientific Officer training (engineering and science)",
+      "cat": "research",
+      "posts": 0,
+      "who": "B.E./B.Tech or 5-year integrated M.Tech with at least 60% (Mechanical and other notified branches); age up to 26 for General on 1 Aug 2027. Shortlisting by BARC online exam or GATE 2025/26/27 score.",
+      "branches": [
+        "Mechanical",
+        "See notice"
+      ],
+      "location": "BARC and other DAE units (training in Mumbai and other centres)",
+      "opens": "2026-12-21",
+      "closes": "2027-01-12",
+      "event": "Application portal opens 21 Dec 2026 afternoon. Online exam 13-14 Mar 2027 (tentative); GATE score upload 26-31 Mar 2027.",
+      "pay": "₹74,000 per month during training; Level 10 after appointment",
+      "freshers": true,
+      "apply": "https://www.barcocesexam.in/",
+      "notice": "https://www.barc.gov.in/careers/barc_ts_OCES_DGFS_brochure.pdf",
+      "added": "2026-12-20",
+      "verified": "2026-12-20"
+    },
+    {
+      "id": "btsl-dy-engr-mech-2026-12",
+      "org": "BEL-Thales Systems Limited (BEL joint venture), Bengaluru",
+      "title": "Deputy Engineer (E-I), Mechanical, fixed tenure",
+      "cat": "psu",
+      "posts": 4,
+      "who": "First-class B.E./B.Tech in Mechanical with 4 years of industrial experience after the degree. Mechanical posts are reserved OBC (3) and SC (1); age up to 32 (OBC) or 34 (SC) on 1 Nov 2026.",
+      "branches": [
+        "Mechanical"
+      ],
+      "location": "Bengaluru, Karnataka",
+      "opens": "2026-11-25",
+      "closes": "2026-12-30",
+      "event": "Apply by speed or registered post with documents. 3-year tenure, extendable by 2 years. Last date extended to 30 Dec 2026. Advt. 10006/BTSL/HR/2026/FTE/02",
+      "pay": "₹40,000–1,40,000 pay scale plus allowances",
+      "freshers": false,
+      "apply": "https://bel-india.in/job-notifications/",
+      "notice": "https://bel-india.in/wp-content/uploads/2026/12/Deputy_Engineers_Manager_Supply_chain-FTE-2026-web-advertisement_last_date_extended_30.12.2026.pdf",
+      "added": "2026-12-20",
+      "verified": "2026-12-20"
     }
   ],
   "watch": [
