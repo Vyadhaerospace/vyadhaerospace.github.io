@@ -1,4 +1,4 @@
-/* Vyadh Discussion: technical-only live chat. Supabase for sign-in, data and live updates; Razorpay for the Rs 9/week membership. */
+/* Vyadh Discussion: technical-only live chat. Supabase for sign-in, data and live updates; Razorpay code for a paid membership stays in place but is off while C.free is true. */
 (function () {
   'use strict';
   const C = window.VY_DISC || {};
@@ -11,7 +11,7 @@
     VY_CONTACT: 'Phone numbers, e-mail addresses and social media handles are not allowed. Keep the talk here and technical.',
     VY_WORDS: 'That message has words that are not allowed here. Please keep it respectful and technical.',
     VY_SLOW: 'You are posting too fast. Wait a few seconds and try again.',
-    VY_ACCESS: 'Your free week has ended. Join for Rs 9 a week to post again.'
+    VY_ACCESS: C.free ? 'Your account cannot post right now. Write to info@vyadhaerospace.online if you think this is a mistake.' : 'Your free week has ended. Join for Rs 9 a week to post again.'
   };
   // same rules as the database (public.vy_check), so most problems show before sending
   function check(t) {
@@ -81,6 +81,7 @@
     const now = Date.now(), tr = new Date(prof.trial_until), pd = prof.paid_until ? new Date(prof.paid_until) : null;
     const el = $('dplan'), join = $('djoin');
     if (prof.banned) { el.textContent = 'Your account cannot post.'; join.hidden = true; return false; }
+    if (C.free) { el.textContent = ''; join.hidden = true; $('dcancel').hidden = true; return true; }
     if (pd && pd > now) { el.textContent = 'Member until ' + pd.toLocaleDateString([], { day: 'numeric', month: 'short' }); join.hidden = true; $('dcancel').hidden = !prof.sub_id; return true; }
     if (tr > now) {
       const d = Math.ceil((tr - now) / 864e5);
