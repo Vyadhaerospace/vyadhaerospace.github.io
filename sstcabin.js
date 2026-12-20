@@ -301,7 +301,7 @@ function init() {
   if (innerWidth >= 761 && !matchMedia('(pointer: coarse)').matches) { G.sky.traverse(o => { o.userData.noAO = true; }); G.post = makePost(renderer, scene, camera, { ao: true, aoParams: { radius: 0.32, thickness: 0.6, distanceFallOff: 1 }, aoAmount: 1, bloom: { strength: 0.22, radius: 0.45, threshold: 1.7 }, vignette: 0.26 }); }
   if (location.search.includes('dbg3d')) window.__cab = G; addEventListener('resize', size); size(); controls(); return true;
 }
-function size() { if (!G) return; const w = G.cv.clientWidth || 900, h = Math.round(w * (innerWidth < 700 ? 0.8 : 0.5)); G.renderer.setSize(w, h, false); if (G.post) G.post.setSize(w, h); G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); }
+function size() { if (!G) return; const fs = G.cv.closest('.vfs-on'), w = G.cv.clientWidth || 900, h = fs ? Math.max(200, G.cv.clientHeight) : Math.round(w * (innerWidth < 700 ? 0.8 : 0.5)); G.renderer.setSize(w, h, false); if (G.post) G.post.setSize(w, h); G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); }
 
 /* look around by dragging; views move the eye smoothly */
 function controls() {

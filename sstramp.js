@@ -174,7 +174,7 @@ function init() {
   if (!lite) G.post = makePost(renderer, scene, camera, { ao: true, aoParams: { radius: 1.4, distanceFallOff: 1, thickness: 2 }, bloom: { strength: 0.32, radius: 0.6, threshold: 1.5 } });
   addEventListener('resize', size); size(); controls(); return true;
 }
-function size() { if (!G) return; const w = G.cv.clientWidth || 900, h = Math.round(w * (innerWidth < 700 ? 0.95 : 0.52)); G.renderer.setSize(w, h, false); if (G.post) G.post.setSize(w, h); G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); }
+function size() { if (!G) return; const fs = G.cv.closest('.vfs-on'), w = G.cv.clientWidth || 900, h = fs ? Math.max(200, G.cv.clientHeight) : Math.round(w * (innerWidth < 700 ? 0.95 : 0.52)); G.renderer.setSize(w, h, false); if (G.post) G.post.setSize(w, h); G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); }
 /* yaw and pitch that look from the current position (or a given one) at a point */
 function aim(p, now, from) { const o = from || G.pos, d = p.clone().sub(o), yaw = Math.atan2(-d.x, -d.z), pitch = Math.asin(d.y / d.length()); if (now) { G.yaw = yaw; G.pitch = pitch; } return { yaw, pitch }; }
 /* places you cannot walk through: under the fuselage, the gear legs, the engines, the tug, the terminal */
