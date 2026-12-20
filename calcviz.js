@@ -490,6 +490,36 @@
     pill(`pe ${F(r.pe, 3)} bar · ${st}`, W - 12, H - 12, { a: 'right', c: C.mute });
   };
 
+  SC['breguet-range-calculator'] = (o, r, t, dt) => {
+    sky('#0C2340', '#0A1C33');
+    const nar = W < 520, R = Math.max(1, r.R || 1), RF = Math.max(1, r.RF || 1), m0 = Math.max(1, o.m0 || 1), m1 = m0 - clamp(o.wf || 0, 0, m0 * .99);
+    /* distance scale with great-circle distances between airports (haversine, mean Earth radius) for a sense of scale */
+    const nice = [1000, 2000, 3000, 5000, 8000, 10000, 15000, 20000, 30000, 50000], Dm = nice.find(v => v >= R * 1.12) || R * 1.2;
+    const x0 = 26, x1 = W - 26, ay = H * (nar ? .62 : .6), X = d => x0 + (x1 - x0) * clamp(d / Dm, 0, 1.05);
+    line([[x0, ay], [x1, ay]], 'rgba(165,212,255,.3)', 1);
+    const step = [250, 500, 1000, 2000, 2500, 5000, 10000, 20000].find(v => Dm / v <= (nar ? 4 : 5)) || Dm / 4; for (let d = 0; d <= Dm + 1; d += step) { line([[X(d), ay - 4], [X(d), ay + 4]], 'rgba(165,212,255,.45)', 1); if (!nar || d > 0) txt(F(d, 0), X(d), ay + 17, { a: 'center', c: C.mute, s: 10.5 }); }
+    txt('km', x1, ay - 8, { a: 'right', c: C.mute, s: 10.5 });
+    const REF = [[755, 'Ahmedabad–Delhi'], [1926, 'Mumbai–Dubai'], [3921, 'Mumbai–Singapore'], [6731, 'Delhi–London'], [12382, 'Delhi–San Francisco']];
+    let lastR = -1e9; g.font = '400 10.5px Archivo, system-ui, sans-serif'; REF.forEach(([d, n]) => { if (d > Dm) return; const x = X(d), ok = d <= R, w = g.measureText(n).width;
+      const a = x - w / 2 < 6 ? 'left' : x + w / 2 > W - 6 ? 'right' : 'center', l = a === 'left' ? x : a === 'right' ? x - w : x - w / 2; if (l < lastR + 16) return; lastR = l + w;
+      g.fillStyle = ok ? C.grn : 'rgba(165,212,255,.45)'; g.beginPath(); g.arc(x, ay, 3.2, 0, 7); g.fill();
+      txt(n, a === 'left' ? Math.max(4, x - 4) : x, ay + 33, { a, c: ok ? C.grn : C.mute, s: 10.5 }); g.font = '400 10.5px Archivo, system-ui, sans-serif'; });
+    /* the flight: plane climbs an arc from the start of cruise to the end of the range, then the loop restarts */
+    const per = 7, u = RM ? 1 : clamp(((t % per) / (per - 1.2)), 0, 1), d = R * u, xp = X(d), hA = H * (nar ? .3 : .34);
+    const Y = dd => ay - 10 - Math.sin(Math.PI * clamp(dd / R, 0, 1)) * hA * clamp(R / Dm * 1.4, .45, 1);
+    const tr = []; for (let k = 0; k <= 40; k++) { const dd = d * k / 40; tr.push([X(dd), Y(dd)]); } line(tr, 'rgba(255,197,110,.75)', 2);
+    const tg = []; for (let k = 0; k <= 30; k++) { const dd = d + (R - d) * k / 30; tg.push([X(dd), Y(dd)]); } if (u < 1) line(tg, 'rgba(165,212,255,.25)', 1.2, [4, 5]);
+    g.fillStyle = C.or; g.beginPath(); g.arc(X(R), ay, 5, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
+    const ang = Math.atan2(Y(Math.min(R, d + R * .01)) - Y(d), X(Math.min(R, d + R * .01)) - xp + 1e-6); plane(xp, Y(d), nar ? 1.05 : 1.25, d >= R * .999 ? 0 : ang);
+    /* fuel gauge: Breguet mass after distance d is m0·exp(−d/RF) */
+    const m = m0 * Math.exp(-d / RF), fl = clamp((m - m1) / Math.max(1, m0 - m1), 0, 1), gw = Math.min(150, W * .3), gx = 14, gy = 14;
+    txt('Fuel', gx, gy + 11, { c: C.mute, s: 11 }); g.fillStyle = 'rgba(165,212,255,.14)'; rr(gx + 30, gy + 2, gw, 12, 6); g.fill();
+    g.fillStyle = fl > .15 ? C.gold : C.red; rr(gx + 30, gy + 2, Math.max(6, gw * fl), 12, 6); g.fill();
+    if (!nar) txt(`${F(m - m1, 0)} kg left`, gx + 38 + gw, gy + 12, { c: C.mute, s: 11 });
+    pill(`Range ${F(r.R, 0)} km`, W - 12, 22, { a: 'right', c: '#fff', bd: C.or });
+    pill(`ln(W₀/W₁) ${F(Math.log(m0 / m1), 3)}  ·  ${F(r.E, 1)} h  ·  ${F(r.burn, 2)} kg/km`, W / 2, H - 12, { a: 'center', c: C.mute, s: nar ? 11 : 12.5 });
+  };
+
   function frame(ts) {
     if (!vis || document.hidden) { run = false; return; }
     const now = ts / 1000, dt = Math.min(.05, now - (last || now)); last = now;
