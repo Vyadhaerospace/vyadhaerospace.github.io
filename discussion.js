@@ -50,13 +50,14 @@
   async function loadRoom(r) {
     room = r; oldest = null; list.innerHTML = ''; $('dempty').hidden = true;
     document.querySelectorAll('#drooms button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r ? 'true' : 'false'));
-    const ro = rooms.find(x => x.id === r); $('dtitle').textContent = ro ? ro.title : ''; $('dblurb').textContent = ro ? ro.blurb : '';
+    /* one chat for every subject: older posts from the former subject rooms show here too */
+    $('dtitle').textContent = 'Vyadh Discussion'; $('dblurb').textContent = 'Aerodynamics, propulsion, structures, flight mechanics, space, CFD, GATE: ask anything technical.';
     if (!me) return;
     await older(true);
     if (chan) sb.removeChannel(chan);
-    chan = sb.channel('room-' + r)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'room=eq.' + r }, p => add(p.new))
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: 'room=eq.' + r }, p => {
+    chan = sb.channel('chat-all')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, p => add(p.new))
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, p => {
         const el = $('m' + p.new.id); if (!el) return;
         if (p.new.hidden && !(prof && prof.is_admin)) el.remove(); else el.outerHTML = msgHtml(p.new);
       })
@@ -64,7 +65,7 @@
       .subscribe();
   }
   async function older(first) {
-    let q = sb.from('messages').select('*').eq('room', room).order('created_at', { ascending: false }).limit(50);
+    let q = sb.from('messages').select('*').order('created_at', { ascending: false }).limit(50);
     if (oldest) q = q.lt('created_at', oldest);
     const { data, error } = await q;
     if (error) { toast('Could not load messages. Check your connection.'); return; }
@@ -162,7 +163,7 @@
     if (act === 'hide') { const hid = b.textContent === 'Hide'; await sb.from('messages').update({ hidden: hid }).eq('id', id); }
   });
   $('dmore').onclick = () => older(false);
-  $('drooms').addEventListener('click', e => { const b = e.target.closest('button[data-r]'); if (b && b.dataset.r !== room) { loadRoom(b.dataset.r); if (innerWidth < 760) list.scrollIntoView({ block: 'nearest' }); } });
+  if ($('drooms')) $('drooms').addEventListener('click', e => { const b = e.target.closest('button[data-r]'); if (b && b.dataset.r !== room) { loadRoom(b.dataset.r); if (innerWidth < 760) list.scrollIntoView({ block: 'nearest' }); } });
 
   // ---------- name, sign out ----------
   $('dname').addEventListener('change', async () => {
@@ -208,7 +209,6 @@
     const { data, error } = await sb.from('rooms').select('*').order('sort');
     rooms = data && data.length ? data : DEF;
     if (error) $('dstate').textContent = 'The discussion server is not reachable right now. Check your connection and reload.';
-    $('drooms').innerHTML = rooms.map(r => `<button type="button" data-r="${esc(r.id)}" aria-pressed="false"><b>${esc(r.title)}</b><span>${esc(r.blurb)}</span></button>`).join('');
     await loadMe();
     if (!me) { loadRoom(room); googleButton(); }
     sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { document.body.classList.remove('in'); googleButton(); } });
