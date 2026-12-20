@@ -37,8 +37,8 @@ main.wrap{margin-top:-30px;position:relative;z-index:2}
 #dtext{flex:1;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;resize:vertical;min-height:46px;max-height:200px;background:#fff;color:var(--ink)}
 #dtext:focus{outline:2px solid var(--accent);outline-offset:1px}
 #dcount{font-size:11.5px;color:var(--dim);margin-top:4px}
-.gate{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:40px 20px;flex:1}
-body.in .gate{display:none}body:not(.in) #dlist,body:not(.in) #dmore{display:none}
+.gate{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:22px 20px 26px;border-top:1px solid var(--line);background:var(--bg)}#dguest{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:460px}.grow{display:flex;gap:8px;width:100%}.grow input{flex:1;min-width:0;font:inherit;font-size:15px;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink)}.grow input:focus{outline:2px solid var(--blue,#2F6FDB);outline-offset:1px}.grow .btn{white-space:nowrap}.gor{display:flex;align-items:center;gap:10px;width:100%;max-width:460px;color:var(--dim);font-size:12.5px}.gor:before,.gor:after{content:"";flex:1;height:1px;background:var(--line)}.gate .gsmall{font-size:12.5px;color:var(--dim)}#dguestnote{font-size:12.5px;color:var(--dim)}
+body.in .gate{display:none}
 .gate h3{font-size:20px;font-weight:500}.gate p{color:var(--mute);max-width:520px;line-height:1.6}
 #dgoogle{min-height:44px}
 #dtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0B1F33;color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;max-width:min(560px,92vw);z-index:60;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
@@ -53,7 +53,7 @@ body.in .gate{display:none}body:not(.in) #dlist,body:not(.in) #dmore{display:non
 <section class="pagehead"><div class="wrap">
   <p class="kicker">Vyadh Discussion · free</p>
   <h1>Talk through the hard parts with other engineers</h1>
-  <p>One live chat for aerospace and mechanical students, for every subject. Technical questions only: no links, phone numbers or contact details, so the chat stays useful and safe. Free to join with your Google account.</p>
+  <p>One live chat for aerospace and mechanical students, for every subject. Technical questions only: no links, phone numbers or contact details, so the chat stays useful and safe. Free, and no sign-up needed: chat with just a name, or create a profile with Google.</p>
   <p id="dstate" role="status"></p>
 </div></section>
 <main class="wrap">
@@ -61,8 +61,7 @@ body.in .gate{display:none}body:not(.in) #dlist,body:not(.in) #dmore{display:non
   <div class="dmain">
    <div class="dhead"><div><h2 id="dtitle">Vyadh Discussion</h2><p id="dblurb"></p></div>
     <div class="who"><label for="dname">Your name</label><input id="dname" maxlength="32"><span id="dplan"></span>
-     <button type="button" class="btn btn-primary" id="djoin" hidden style="padding:7px 14px;font-size:13.5px">Join</button><button type="button" class="b3" id="dcancel" hidden>Cancel membership</button><button type="button" class="b3" id="dout">Sign out</button></div></div>
-   <div class="gate"><h3>Sign in to join the discussion</h3><p>Use your Google account. It is free, with no payment details.</p><div id="dgoogle"></div><p style="font-size:13px">Only your first name is shown, and you can change it. We never show your e-mail.</p></div>
+     <button type="button" class="btn btn-primary" id="djoin" hidden style="padding:7px 14px;font-size:13.5px">Join</button><button type="button" class="b3" id="dcancel" hidden>Cancel membership</button><span id="dguestnote" hidden>Guest on this browser</span><button type="button" class="b3" id="dprofile" hidden>Create profile</button><button type="button" class="b3" id="dout">Sign out</button></div></div>
    <button type="button" class="b3" id="dmore" hidden>Load earlier messages</button>
    <div id="dlist" aria-live="polite"></div>
    <p id="dempty" hidden>No messages yet. Start with a clear technical question.</p>
@@ -71,6 +70,12 @@ body.in .gate{display:none}body:not(.in) #dlist,body:not(.in) #dmore{display:non
     <div class="row"><textarea id="dtext" rows="2" maxlength="1000" aria-label="Your message"></textarea><button type="submit" class="btn btn-primary" id="dsend">Send</button></div>
     <div id="dcount">0/1000 · Ctrl+Enter to send</div>
    </form>
+   <div class="gate" id="dgate">
+    <form id="dguest" autocomplete="off"><h3>Join the chat</h3><p>No sign-up needed: pick a name and start.</p>
+     <div class="grow"><input id="dgname" maxlength="32" placeholder="Your name" aria-label="Your name" required><button type="submit" class="btn btn-primary" id="dgo">Start chatting</button></div></form>
+    <div class="gor"><span>or create a profile</span></div>
+    <div id="dgoogle"></div><p class="gsmall">A profile keeps your name on every device. Only your first name is shown, never your e-mail.</p>
+   </div>
   </div>
  </section>
  <section class="rules" aria-label="Rules">
@@ -83,7 +88,7 @@ body.in .gate{display:none}body:not(.in) #dlist,body:not(.in) #dmore{display:non
 <footer class="bot"><div class="wrap"><div>© Vyadh Aerospace Private Limited · <a href="tel:+918160242331">+91 81602 42331</a></div><div><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a></div></div></footer>
 <script>window.VY_DISC={url:'https://xoeeabgjfxynmimniqss.supabase.co',key:'sb_publishable_4tBbJ7gipB7Gr8KqP7yUlg_qWgcZ8yX',google:'801250871130-l1iuo314rjv8vha0elh3esj6sqqqepo9.apps.googleusercontent.com',free:true};</script>
 <script src="supabase.min.js?v=a43eae34"></script>
-<script src="discussion.js?v=83380e07"></script>
+<script src="discussion.js?v=d496a07a"></script>
 <script src="anim.js?v=6120de46" defer></script>
 <script src="fx.js?v=1bfd2a92" defer></script>
 </body>

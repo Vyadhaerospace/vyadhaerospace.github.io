@@ -52,7 +52,6 @@
     document.querySelectorAll('#drooms button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r ? 'true' : 'false'));
     /* one chat for every subject: older posts from the former subject rooms show here too */
     $('dtitle').textContent = 'Vyadh Discussion'; $('dblurb').textContent = 'Aerodynamics, propulsion, structures, flight mechanics, space, CFD, GATE: ask anything technical.';
-    if (!me) return;
     await older(true);
     if (chan) sb.removeChannel(chan);
     chan = sb.channel('chat-all')
@@ -101,6 +100,7 @@
     if (!prof) { await new Promise(r => setTimeout(r, 1200)); const r2 = await sb.from('profiles').select('*').eq('id', me.id).single(); prof = r2.data; }
     if (!prof) { $('dstate').textContent = 'Your profile is being set up. Reload in a moment.'; return; }
     $('dname').value = prof.name;
+    $('dguestnote').hidden = !me.is_anonymous; $('dprofile').hidden = !me.is_anonymous;
     const can = status();
     $('dsend').disabled = !can; $('dtext').disabled = !can;
     $('dtext').placeholder = can ? 'Ask or answer a technical question. No links, numbers or contact details.' : 'Join to post. You can still read the discussion.';
@@ -172,7 +172,23 @@
     const { error } = await sb.from('profiles').update({ name: v }).eq('id', me.id);
     if (!error) { prof.name = v; toast('Name saved. New messages will show it.'); }
   });
-  $('dout').onclick = async () => { await sb.auth.signOut(); if (chan) sb.removeChannel(chan); me = prof = null; list.innerHTML = ''; document.body.classList.remove('in'); };
+  $('dout').onclick = async () => { await sb.auth.signOut(); me = prof = null; document.body.classList.remove('in'); loadRoom(room); };
+  /* chat without signing up: a guest account on this browser, with the name the person picks */
+  const cleanName = v => v.trim().replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 32);
+  $('dguest').addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = cleanName($('dgname').value);
+    if (v.length < 2 || check(v)) { toast('Use 2 to 32 letters or numbers for your name.'); return; }
+    const b = $('dgo'); b.disabled = true;
+    try {
+      const { data, error } = await sb.auth.signInAnonymously();
+      if (error) { toast('Could not start the chat: ' + error.message); return; }
+      for (let i = 0; i < 4; i++) { const r = await sb.from('profiles').update({ name: v }).eq('id', data.user.id).select('id'); if (!r.error && r.data && r.data.length) break; await new Promise(r => setTimeout(r, 600)); }
+      await loadMe(); $('dtext').focus();
+    } finally { b.disabled = false; }
+  });
+  /* a guest who wants a lasting profile: sign out the guest and show Google */
+  $('dprofile').onclick = async () => { await sb.auth.signOut(); me = prof = null; document.body.classList.remove('in'); loadRoom(room); googleButton(); $('dgate').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
 
   // ---------- membership ----------
   async function callFn(action) {
