@@ -57,6 +57,7 @@ function soundLevels(f, now) {
 function chime() { if (!AU || AU.ctx.state !== 'running') return; const c = AU.ctx.currentTime; [[1046.5, 0], [784, 0.42]].forEach(([fr, d]) => { const o = AU.ctx.createOscillator(), g = AU.ctx.createGain(); o.type = 'sine'; o.frequency.value = fr; g.gain.setValueAtTime(0, c + d); g.gain.linearRampToValueAtTime(0.22, c + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0008, c + d + 1.6); o.connect(g); g.connect(AU.master); o.start(c + d); o.stop(c + d + 1.7); }); }
 
 /* ---------- textures drawn once ---------- */
+function glowTex() { const [c, g] = canvas(128, 128), r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(0.3, 'rgba(255,255,255,0)'); r.addColorStop(0.42, 'rgba(255,255,255,.7)'); r.addColorStop(0.62, 'rgba(255,255,255,.28)'); r.addColorStop(1, 'rgba(255,255,255,0)'); /* a ring, so the glow sits on the lining and not over the view */ g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
@@ -127,10 +128,10 @@ function skyMaterial() {
       float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
       float fbm(vec2 p){float s=0.,a=.5;for(int k=0;k<5;k++){s+=a*ns(p);p*=2.03;a*=.5;}return s;}
       void main(){vec3 d=normalize(vD);float e=asin(clamp(d.y,-1.,1.)),R=6371.,dip=acos(R/(R+max(h,.001)));
-        float th=clamp(h/17.,0.,1.);vec3 zen=mix(vec3(.18,.42,.86),vec3(.02,.06,.24),pow(th,.8)),hor=mix(vec3(.80,.87,.95),vec3(.58,.72,.90),th);
+        float th=clamp(h/17.,0.,1.);vec3 zen=mix(vec3(.18,.42,.86),vec3(.01,.03,.15),pow(th,.7)),hor=mix(vec3(.80,.87,.95),vec3(.60,.75,.93),th);
         float sg=pow(max(dot(d,sun),0.),400.)*3.+pow(max(dot(d,sun),0.),8.)*.25;
         vec3 c;
-        if(e>-dip){float t=clamp((e+dip)/(1.5708+dip),0.,1.);c=mix(hor,zen,pow(t,mix(.55,.35,th)));
+        if(e>-dip){float t=clamp((e+dip)/(1.5708+dip),0.,1.);c=mix(hor,zen,pow(t,mix(.55,.2,th)));c+=vec3(.22,.27,.32)*exp(-(e+dip)*70.)*th; /* the bright haze along the Earth's limb */
           if(h<2.5&&d.y>.02){float dc=(2.5-h)/d.y;vec2 p=d.xz*dc*.35+off*.35;float cl=smoothstep(.5,.75,fbm(p));c=mix(c,vec3(.96),cl*.85*exp(-dc/40.));}
           c+=vec3(1.,.95,.85)*sg;}
         else{float sd=max(sin(-e-dip*.92),.0008),dist=h/sd;vec2 p=d.xz*dist+off;
@@ -147,6 +148,12 @@ function init() {
   const cv = $('cab3'); let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); } catch (e) { return false; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 760 ? 1.5 : 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, 2, 0.02, 2000);
+  /* soft light and reflections from a simple model of the cabin (ceiling light, bright windows, dark floor), turned into an
+     environment map once: leather, plastics and screens pick up the windows and the light strip as they do in a real cabin */
+  { const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(), B = (w, h, d, x, y, z, col, k, side) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: side || THREE.FrontSide })); m.position.set(x, y, z); es.add(m); };
+    B(3.2, 2.3, 20, 0, 1.1, 0, 0xB9B1A4, 0.55, THREE.BackSide); B(3.0, 0.02, 20, 0, -0.04, 0, 0x2A3040, 1); B(0.5, 0.02, 17, 0, 2.2, 0, 0xFFF1DC, 2.6);
+    for (let z = -8; z <= 8; z += 1) { B(0.02, 0.28, 0.2, 1.58, 1.06, z, 0xCFE2FF, 7); B(0.02, 0.28, 0.2, -1.58, 1.06, z, 0xCFE2FF, 5); }
+    scene.environment = pm.fromScene(es, 0.02).texture; pm.dispose(); }
   const P = profile(26);
   const skyM = skyMaterial(), sky = new THREE.Mesh(new THREE.SphereGeometry(800, 48, 24), skyM); sky.renderOrder = -1; scene.add(sky);
   const wall = lining(P); scene.add(wall); scene.add(bulkhead(P, 0.001, true)); scene.add(bulkhead(P, L - 0.001, false));
@@ -198,9 +205,12 @@ function init() {
   const frames = new THREE.InstancedMesh(ringG, frameM, ROWS * 2), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(1, 1, 1);
   const shadeM = new THREE.MeshStandardMaterial({ color: 0xF4ECDF, emissive: 0x40362A, roughness: 0.75, side: THREE.DoubleSide }), shades = new THREE.InstancedMesh(new THREE.PlaneGeometry(WIN.w - 0.006, 1), shadeM, ROWS * 2);
   const BLIND = { '1': [0.55, 0, 1, 0.35, 0, 0.6, 0, 0, 0.45, 1, 0, 0.3, 0, 0, 0.7, 0], '-1': [0, 0, 0.3, 0, 0, 0, 0.5, 0, 0, 0, 0.25, 0, 0, 0, 0, 0.4] };
+  const shadeAt = {}, glowM = new THREE.SpriteMaterial({ map: glowTex(), color: 0xDCEBFF, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending });
   let k = 0, ks = 0; [-1, 1].forEach(sd => { const xw = 1.528 * sd; for (let r = 0; r < ROWS; r++) { const zc = Z0 + r * PITCH + WZ; e3.set(0, sd * Math.PI / 2, 0); q.setFromEuler(e3); v3.set(xw - sd * 0.02, WIN.y, zc); m4.compose(v3, q, s3); frames.setMatrixAt(k++, m4);
     v3.set(sd * 1.506, WIN.y, zc); m4.compose(v3, q, s3); bezels.setMatrixAt(k - 1, m4); v3.set(sd * 1.582, WIN.y, zc); m4.compose(v3, q, s3); panes.setMatrixAt(k - 1, m4);
-    const f = BLIND[sd][r]; if (f > 0) { e3.set(0, -sd * Math.PI / 2, 0); q.setFromEuler(e3); const hgt = f * (WIN.h - 0.01); v3.set(sd * 1.547, WIN.y + WIN.h / 2 - 0.005 - hgt / 2, zc); m4.compose(v3, q, new THREE.Vector3(1, hgt, 1)); shades.setMatrixAt(ks, m4); m4.makeTranslation(sd * 1.54, WIN.y + WIN.h / 2 - 0.005 - hgt, zc); handles.setMatrixAt(ks++, m4); } } });
+    const f = BLIND[sd][r]; if (f > 0) { e3.set(0, -sd * Math.PI / 2, 0); q.setFromEuler(e3); const hgt = f * (WIN.h - 0.01); v3.set(sd * 1.547, WIN.y + WIN.h / 2 - 0.005 - hgt / 2, zc); m4.compose(v3, q, new THREE.Vector3(1, hgt, 1)); const sm = m4.clone(); shades.setMatrixAt(ks, sm); m4.makeTranslation(sd * 1.54, WIN.y + WIN.h / 2 - 0.005 - hgt, zc); handles.setMatrixAt(ks, m4); shadeAt[sd + '_' + (r + 1)] = { i: ks, s: sm, h: m4.clone() }; ks++; }
+    /* daylight blooming round each window on the lining */
+    const gl = new THREE.Sprite(glowM); gl.position.set(sd * 1.47, WIN.y, zc); const gs = 0.62 * (1 - 0.6 * f); gl.scale.set(gs, gs * 1.15, 1); scene.add(gl); } });
   shades.count = handles.count = ks; panes.renderOrder = 1; scene.add(frames, shades, bezels, panes, handles);
   /* seats: a sculpted leather back (side profile extruded across the seat, with rounded edges), cushion and armrests,
      a composite back shell with tray table and seat pocket, a flight-information screen and a linen headrest cover */
@@ -233,6 +243,9 @@ function init() {
     put(I.back, x, 0, z, 0, cl); put(I.cush, x, 0.46, z - 0.21, 0.07, cl); put(I.cover, x, 0, z, 0);
     put(I.arm, x - 0.255, 0.66, z - 0.16, 0, cl); put(I.arm, x + 0.255, 0.66, z - 0.16, 0, cl); put(I.leg, x - 0.17, 0.2, z - 0.12, 0); put(I.leg, x + 0.17, 0.2, z - 0.12, 0);
     put(I.shell, x, 0.88, z + zFace(0.88) + 0.002, slope); put(I.screen, x, 1.04, z + zFace(1.04) + 0.006, slope); }
+  { const [cc, cx] = canvas(128, 192), r = cx.createRadialGradient(64, 96, 10, 64, 96, 92); r.addColorStop(0, 'rgba(0,0,0,.85)'); r.addColorStop(0.6, 'rgba(0,0,0,.45)'); r.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = r; cx.fillRect(0, 0, 128, 192);
+    const cs = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.66, 0.95).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cc), transparent: true, opacity: 0.6, depthWrite: false }), N); let n = 0;
+    for (let r = 1; r <= ROWS; r++) for (const c of 'ABCD') { m4.makeTranslation(SEATX[c], 0.003, Z0 + (r - 1) * PITCH - 0.1); cs.setMatrixAt(n++, m4); } cs.renderOrder = 1; scene.add(cs); }
   Object.values(I).forEach(o => { o.im.count = o.n; o.im.instanceMatrix.needsUpdate = true; if (o.im.instanceColor) o.im.instanceColor.needsUpdate = true; });
   /* Machmeter on the front bulkhead */
   const [mc, mx] = canvas(1024, 256), mt = new THREE.CanvasTexture(mc); mt.colorSpace = THREE.SRGBColorSpace;
@@ -240,7 +253,7 @@ function init() {
   /* light: warm cabin lighting under the bins, sky light, and daylight from the windows on the right. Each open window
      throws a soft patch of sunlight on the carpet: the window outline projected along the sun direction to the floor
      (drawn as a glow, which is cheaper and works on every phone, unlike real shadow maps) */
-  const hemi = new THREE.HemisphereLight(0xDDE8FF, 0x4A4E58, 1.05); scene.add(hemi);
+  const hemi = new THREE.HemisphereLight(0xDDE8FF, 0x4A4E58, 0.55); scene.add(hemi);
   const sdir = new THREE.Vector3(-0.8, -0.54, -0.3).normalize(), sunL = new THREE.DirectionalLight(0xFFF2DE, 0.9); sunL.position.copy(sdir).multiplyScalar(-10); scene.add(sunL);
   const [gc, gx] = canvas(128, 128); { const g = gx.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.55, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)'); gx.fillStyle = g; gx.fillRect(0, 0, 128, 128); }
   const patchT = new THREE.CanvasTexture(gc), patchM = new THREE.MeshBasicMaterial({ map: patchT, color: 0xFFD9A6, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
@@ -252,7 +265,7 @@ function init() {
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pPos, 3)); pg.setAttribute('uv', new THREE.Float32BufferAttribute(pUv, 2)); pg.setIndex(pIdx);
   const patches = new THREE.Mesh(pg, patchM); patches.renderOrder = 2; scene.add(patches);
   const cab = []; for (let i = 0; i < 6; i++) { const pl = new THREE.PointLight(0xFFE8CC, 2.0, 7, 1.5); pl.position.set(0, 1.95, 1.6 + i * (L - 3.2) / 5); scene.add(pl); cab.push(pl); }
-  G = { renderer, scene, camera, cv, sky, skyM, meter, mx, mt, cab, hemi, strip, pathM, sunL, patchM, scx, scrT, belt, beltOn: false, yaw: 0, pitch: -0.06, pos: new THREE.Vector3(0, 1.62, L - 1.3), tgt: null, t: 0, play: false, view: 'aisle', seat: '9D', off: new THREE.Vector2(), last: 0 };
+  G = { renderer, scene, camera, cv, sky, skyM, meter, mx, mt, cab, hemi, strip, pathM, sunL, patchM, scx, scrT, belt, beltOn: false, shades, handles, shadeAt, openRow: null, yaw: 0, pitch: -0.06, pos: new THREE.Vector3(0, 1.62, L - 1.3), tgt: null, t: 0, play: false, view: 'aisle', seat: '9D', off: new THREE.Vector2(), last: 0 };
   if (location.search.includes('dbg3d')) window.__cab = G; addEventListener('resize', size); size(); controls(); return true;
 }
 function size() { if (!G) return; const w = G.cv.clientWidth || 900, h = Math.round(w * (innerWidth < 700 ? 0.8 : 0.5)); G.renderer.setSize(w, h, false); G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); }
@@ -267,11 +280,17 @@ function controls() {
 function seatEye(id, win) {
   const r = Math.min(ROWS, Math.max(1, parseInt(id, 10) || 9)), c = (id.slice(-1) || 'D').toUpperCase(), x = SEATX[c] || 1.05, z = Z0 + (r - 1) * PITCH + 0.12, side = x > 0 ? 1 : -1;
   const zs = Z0 + (r - 1) * PITCH;
-  if (win) return { pos: new THREE.Vector3(side * 1.3, WIN.y + 0.04, zs), yaw: -side * 1.09, pitch: -0.03 };
+  if (win) return { pos: new THREE.Vector3(side * 1.3, WIN.y + 0.03, zs), yaw: -side * 1.09, pitch: 0.02 };
   return { pos: new THREE.Vector3(x + side * 0.02, 1.13, zs - 0.06), yaw: -side * 0.12, pitch: -0.14 };
 }
+function ownBlind(id) {
+  const o = G.openRow && G.shadeAt[G.openRow]; if (o) { G.shades.setMatrixAt(o.i, o.s); G.handles.setMatrixAt(o.i, o.h); }
+  const r = Math.min(ROWS, Math.max(1, parseInt(id, 10) || 9)), c = (id.slice(-1) || 'D').toUpperCase(), key = ((SEATX[c] || 1) > 0 ? 1 : -1) + '_' + r, n = G.shadeAt[key];
+  if (n) { const z = new THREE.Matrix4().makeScale(0, 0, 0); G.shades.setMatrixAt(n.i, z); G.handles.setMatrixAt(n.i, z); }
+  G.openRow = key; G.shades.instanceMatrix.needsUpdate = G.handles.instanceMatrix.needsUpdate = true;
+}
 function go(view) {
-  if (!G) return; G.view = view;
+  if (!G) return; G.view = view; if (view !== 'aisle') ownBlind(G.seat);
   const v = view === 'aisle' ? { pos: new THREE.Vector3(0, 1.62, L - 1.3), yaw: 0, pitch: -0.06 } : seatEye(G.seat, view === 'window');
   G.tgt = v; document.querySelectorAll('#c3view button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === view)));
 }
@@ -303,7 +322,7 @@ function apply(f) {
   /* boarding: warm white; cruise: dimmer, cooler mood lighting */
   const warm = new THREE.Color(0xFFE6C6), cool = new THREE.Color(0xC9D8FF), c = warm.clone().lerp(cool, cruise);
   const dimTO = f.t > 0.06 && f.t < 0.16 ? 0.55 : 1; /* cabin lights are dimmed for take-off, so eyes are ready for the dark outside */
-  G.cab.forEach(l => { l.color.copy(c); l.intensity = (2.4 - 0.7 * cruise) * dimTO; }); G.strip.material.color.copy(c); G.hemi.intensity = 1.25 * day;
+  G.cab.forEach(l => { l.color.copy(c); l.intensity = (2.4 - 0.7 * cruise) * dimTO; }); G.strip.material.color.copy(c); G.hemi.intensity = 0.55 * day;
   const beltOn = f.t >= 0.035 && f.t < 0.36; if (beltOn !== G.beltOn) { G.belt(beltOn); if (G.play) chime(); G.beltOn = beltOn; }
   meterDraw(f); screenDraw(f);
   const cap = $('c3cap'); if (cap) { const line = G.play ? SAY.find(([a, b]) => f.t >= a && f.t < b) : null; const txt = line ? line[2] : ''; if (cap.dataset.t !== txt) { cap.dataset.t = txt; cap.hidden = !txt; if (txt) cap.querySelector('span').textContent = txt; } }
