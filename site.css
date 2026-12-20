@@ -216,3 +216,17 @@ dialog.lrd{max-height:94vh;overflow:auto}
 
 /* lab-record strip: in the stacked (column) layout on phones the paragraph must not take its 240px basis as height */
 @media (max-width:560px){.lrp p{flex:0 1 auto}}
+
+header.top .ddm.w4{width:min(880px,calc(100vw - 32px));grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 6px;padding:14px 12px 8px}
+header.top .ddm .mg{display:flex;flex-direction:column;min-width:0}
+header.top nav .ddm a.mgh{font-size:12px;font-weight:500;color:var(--dim);text-decoration:none;padding:2px 10px 6px;letter-spacing:.01em}
+header.top nav .ddm a.mgh:hover{color:var(--accent)}
+header.top nav .ddm a.mi.c{padding:7px 10px;border-radius:8px}
+header.top .ddm a.mi.c b{font-size:14px;display:flex;align-items:center;flex-wrap:wrap;gap:2px 0}
+header.top .ddm .mf{grid-column:1/-1;display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:8px;padding:10px 10px 4px;border-top:1px solid var(--line)}
+header.top nav .ddm .mf a{font-size:13.5px;color:var(--accent);text-decoration:none}
+header.top nav .ddm .mf a:hover{text-decoration:underline;text-underline-offset:3px}
+header.top.hasm.open .ddm.w4{width:auto;padding:0 0 10px}
+header.top.hasm.open nav .ddm a.mgh{color:#6F8AA6;padding:10px 10px 2px;border:0}
+header.top.hasm.open .ddm .mf{border-top-color:rgba(255,255,255,.08)}
+header.top.hasm.open nav .ddm .mf a{color:#9CC7F0;border:0;padding:6px 0}
