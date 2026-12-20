@@ -170,7 +170,7 @@
     const subj = encodeURIComponent('Question for the Aero Assistant'), body = encodeURIComponent(q.slice(0, 500));
     push(`<p>I do not have a checked answer for that yet, and I would rather say so than guess.</p>
       ${near.length ? '<div class="chips"><span>Closest topics:</span>' + near.map(x => chip(x.t, 'kb: ' + x.id)).join('') + '</div>' : '<div class="chips">' + START[branch].map(x => chip(x)).join('') + '</div>'}
-      <p class="small">Send us the question and we will add a checked answer: <a href="mailto:info@vyadhaerospace.online?subject=${subj}&amp;body=${body}">email it to Vyadh</a>.</p>`, 'bot');
+      <p class="small">Send us the question and we will add a checked answer: <a href="mailto:info@vyadhaerospace.online?subject=${subj}&amp;body=${body}">email it to Vyadh</a>, or ask other students in <a href="discussion.html">Vyadh Discussion</a>.</p>`, 'bot');
   }
   function more(e) {
     const tp = rank(D.tpl, e.t + ' ' + e.k.join(' '))[0];
