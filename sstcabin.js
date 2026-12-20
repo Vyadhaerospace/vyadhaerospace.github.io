@@ -6,6 +6,7 @@
 import * as THREE from './three.module.min.js?v=4d8e72af';
 import { RoundedBoxGeometry } from './RoundedBoxGeometry.js?v=e8211bd7';
 import { seated, standing, peopleMaterials, PALETTE, rng } from './people3d.js?v=ba4c25e5';
+import { makePost } from './sstpost.js?v=527fc1bb';
 
 const $ = id => document.getElementById(id), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ROWS = 16, PITCH = 0.97, Z0 = 2.4, L = Z0 + (ROWS - 1) * PITCH + 1.75, SEATX = { A: -1.05, B: -0.5, C: 0.5, D: 1.05 };
@@ -296,9 +297,11 @@ function init() {
   const patches = new THREE.Mesh(pg, patchM); patches.renderOrder = 2; scene.add(patches);
   const cab = []; for (let i = 0; i < 6; i++) { const pl = new THREE.PointLight(0xFFE8CC, 2.0, 7, 1.5); pl.position.set(0, 1.95, 1.6 + i * (L - 3.2) / 5); scene.add(pl); cab.push(pl); }
   G = { renderer, scene, camera, cv, sky, skyM, meter, mx, mt, cab, hemi, strip, pathM, sunL, patchM, scx, scrT, belt, beltOn: false, shades, handles, shadeAt, openRow: null, PAX, paxHidden: null, svc, keys: {}, walkZ: L - 2.2, bob: 0, yaw: 0, pitch: -0.06, pos: new THREE.Vector3(0, 1.62, L - 1.3), tgt: null, t: 0, play: false, view: 'aisle', seat: '9D', off: new THREE.Vector2(), last: 0 };
+  /* camera finish on laptops and desktops: contact shading where seats meet the floor and the bins meet the ceiling, a soft bloom on the windows */
+  if (innerWidth >= 761 && !matchMedia('(pointer: coarse)').matches) { G.sky.traverse(o => { o.userData.noAO = true; }); G.post = makePost(renderer, scene, camera, { ao: true, aoParams: { radius: 0.32, thickness: 0.6, distanceFallOff: 1 }, aoAmount: 1, bloom: { strength: 0.22, radius: 0.45, threshold: 1.7 }, vignette: 0.26 }); }
   if (location.search.includes('dbg3d')) window.__cab = G; addEventListener('resize', size); size(); controls(); return true;
 }
-function size() { if (!G) return; const w = G.cv.clientWidth || 900, h = Math.round(w * (innerWidth < 700 ? 0.8 : 0.5)); G.renderer.setSize(w, h, false); G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); }
+function size() { if (!G) return; const w = G.cv.clientWidth || 900, h = Math.round(w * (innerWidth < 700 ? 0.8 : 0.5)); G.renderer.setSize(w, h, false); if (G.post) G.post.setSize(w, h); G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); }
 
 /* look around by dragging; views move the eye smoothly */
 function controls() {
@@ -396,7 +399,7 @@ function frame(now) {
   soundLevels(f, now);
   G.camera.position.set(G.pos.x, G.pos.y + shake, G.pos.z); const d = new THREE.Vector3(-Math.sin(G.yaw) * Math.cos(G.pitch), Math.sin(G.pitch), -Math.cos(G.yaw) * Math.cos(G.pitch));
   G.camera.lookAt(G.camera.position.clone().add(d)); G.sky.position.copy(G.camera.position);
-  G.renderer.render(G.scene, G.camera);
+  if (G.post) G.post.render(now / 1000); else G.renderer.render(G.scene, G.camera);
 }
 let vis = false;
 function start() {

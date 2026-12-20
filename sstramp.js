@@ -5,6 +5,7 @@ import * as THREE from './three.module.min.js?v=4d8e72af';
 import { RoundedBoxGeometry } from './RoundedBoxGeometry.js?v=e8211bd7';
 import { buildSST, radius } from './sst3d.js?v=9f4e087d';
 import { standing, peopleMaterials, PALETTE } from './people3d.js?v=ba4c25e5';
+import { makePost, loadSky } from './sstpost.js?v=527fc1bb';
 
 const $ = id => document.getElementById(id), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches, lite = innerWidth < 761 || coarse;
@@ -24,7 +25,7 @@ function concrete() {
   const [c, g] = canvas(512, 512); g.fillStyle = '#A7A9A6'; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 26000; i++) { const v = Math.random(); g.fillStyle = v < 0.5 ? `rgba(255,255,255,${Math.random() * 0.06})` : `rgba(40,40,40,${Math.random() * 0.07})`; g.fillRect(Math.random() * 512, Math.random() * 512, 2, 2); }
   for (let i = 0; i < 14; i++) { const x = Math.random() * 512, y = Math.random() * 512, r = 20 + Math.random() * 60, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(60,60,56,.13)'); gr.addColorStop(1, 'rgba(60,60,56,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
-  g.fillStyle = 'rgba(50,50,48,.55)'; [0, 256].forEach(p => { g.fillRect(p, 0, 3, 512); g.fillRect(0, p, 512, 3); }); /* slab joints every 5 m */
+  g.fillStyle = 'rgba(58,58,55,.34)'; [0, 256].forEach(p => { g.fillRect(p, 0, 2, 512); g.fillRect(0, p, 512, 2); }); /* slab joints every 5 m */
   return tex(c, 400 / 10, 400 / 10);
 }
 function asphalt() { const [c, g] = canvas(256, 256); g.fillStyle = '#55585C'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${Math.random() * 0.08})`; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } return tex(c, 300, 300); }
@@ -39,8 +40,16 @@ function label(text, w, h, px, col = '#F2C230', bg = null) { const [c, g] = canv
 
 /* ---------- landing gear, in metres, for the aircraft parked with its nose at +x ---------- */
 function gear(scene) {
-  const strutM = std(0xB8BEC6, 0.3, 0.85), tyreM = std(0x1B1C1E, 0.85), hubM = std(0xC9CED4, 0.35, 0.7), doorM = std(0xF1F3F6, 0.35, 0.05);
-  const wheel = (r, w) => { const g = new THREE.Group(), t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 36), tyreM); t.rotation.x = Math.PI / 2; g.add(t); const h = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.55, r * 0.55, w + 0.02, 24), hubM); h.rotation.x = Math.PI / 2; g.add(h); return g; };
+  const strutM = std(0xB8BEC6, 0.3, 0.85), tyreM = std(0x202123, 0.92), hubM = std(0xC9CED4, 0.35, 0.7), doorM = std(0xF1F3F6, 0.35, 0.05);
+  /* a tyre with rounded shoulders and a flat tread, a recessed alloy rim with a lip, and a hub cap */
+  const capM = std(0x8E949B, 0.3, 0.9);
+  const wheel = (r, w) => { const g = new THREE.Group(), h = w / 2;
+    const prof = [[0.62, -0.9], [0.8, -1], [0.93, -0.97], [0.99, -0.78], [1, -0.5], [1, 0.5], [0.99, 0.78], [0.93, 0.97], [0.8, 1], [0.62, 0.9]].map(([a, b]) => new THREE.Vector2(r * a, h * b));
+    const t = new THREE.Mesh(new THREE.LatheGeometry(prof, 44), tyreM); t.rotation.x = Math.PI / 2; g.add(t);
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.62, r * 0.62, w * 0.8, 32), hubM); rim.rotation.x = Math.PI / 2; g.add(rim);
+    [-1, 1].forEach(sd => { const lip = new THREE.Mesh(new THREE.TorusGeometry(r * 0.61, r * 0.035, 8, 36), hubM); lip.position.z = sd * h * 0.86; g.add(lip); });
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.18, r * 0.24, w * 0.94, 20), capM); cap.rotation.x = Math.PI / 2; g.add(cap);
+    return g; };
   /* nose gear: one long leg with twin wheels, below the flight deck */
   const xn = 17.4, yb = H0 - radius(xn / S) * S * 1.02, ng = new THREE.Group();
   ng.add(place(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, yb - 0.42, 16), strutM), 0, (yb + 0.42) / 2, 0));
@@ -126,6 +135,7 @@ function sky(scene, renderer, sunDir) {
   /* environment map for reflections on the paint and the glass, from the same sky and a grey ground */
   const es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), mat.clone())); const gp = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshBasicMaterial({ color: 0x7D8084 })); gp.rotation.x = -Math.PI / 2; gp.position.y = -3; es.add(gp);
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, 0.02).texture; pm.dispose();
+  return m;
 }
 
 /* ---------- what each part does, shown when you walk up to it ---------- */
@@ -145,19 +155,26 @@ function init() {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lite ? 1.4 : 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 2, 0.1, 4000);
   scene.fog = new THREE.Fog(0xBFCFDF, 180, 1400);
-  const sunDir = new THREE.Vector3(0.55, 0.62, 0.56).normalize(); sky(scene, renderer, sunDir);
-  const sun = new THREE.DirectionalLight(0xFFF3E0, 3.2); sun.position.copy(sunDir).multiplyScalar(120); scene.add(sun); scene.add(new THREE.HemisphereLight(0xCFE0F5, 0x6F6A62, 0.9));
-  if (!lite) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 40, far: 260 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.04; }
+  /* morning sun, 10 degrees up, from the front left of the aircraft: matches the sun in the photographed sky */
+  const sunDir = new THREE.Vector3(0.591, 0.174, -0.788).normalize(), skyMesh = sky(scene, renderer, sunDir);
+  const sun = new THREE.DirectionalLight(new THREE.Color().setRGB(1, 0.82, 0.6), 6.2); sun.position.copy(sunDir).multiplyScalar(120); scene.add(sun);
+  const hemi = new THREE.HemisphereLight(0xCFE0F5, 0x6F6A62, 0.9); scene.add(hemi);
+  if (!lite) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -80, right: 80, top: 60, bottom: -60, near: 20, far: 300 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.09; }
   /* the aircraft, at full size, parked: no shock cone or contrails, navigation lights on */
   const sst = buildSST({ lite, coneLen: 0.5 }); sst.setShock(0); sst.setTrails(false); sst.machCone.visible = sst.tailCone.visible = false;
   sst.root.scale.setScalar(S); sst.root.position.set(0, H0, 0); scene.add(sst.root); sst.root.traverse(o => { if (o.isSprite) o.scale.multiplyScalar(0.1); }); /* light glows sized for daylight at full scale */
   gear(scene); const A = airport(scene);
   scene.traverse(o => { if (o.isMesh && !o.material.transparent && !o.material.isShaderMaterial && o.geometry && !(o.geometry.parameters && o.geometry.parameters.width >= 3000)) { o.castShadow = true; o.receiveShadow = true; } });
-  G = { renderer, scene, camera, cv, sst, A, pos: new THREE.Vector3(-4, EYE, -40), yaw: 0, pitch: -0.02, keys: {}, tgt: null, last: 0, t: 0, spot: null, engaged: false };
-  aim(new THREE.Vector3(9, 4.2, 0), true);
+  G = { renderer, scene, camera, cv, sst, A, pos: new THREE.Vector3(-6, EYE, -31), yaw: 0, pitch: -0.02, keys: {}, tgt: null, last: 0, t: 0, spot: null, engaged: false };
+  aim(new THREE.Vector3(7, 4.4, 0), true);
+  /* the photographed sky replaces the drawn one: real light and real reflections on the paint and the glass */
+  loadSky(renderer, 'apron_sky.hdr').then(({ tex, env }) => { scene.remove(skyMesh); scene.background = tex; scene.backgroundIntensity = 1.0; scene.environment = env; hemi.intensity = 0.1;
+    scene.traverse(o => { const m = o.material; if (m && m.isMeshStandardMaterial && !m.userData.envK) { m.userData.envK = 1; m.envMapIntensity *= 0.72; } });
+    scene.fog.color.setRGB(0.80, 0.78, 0.66); scene.fog.near = 260; scene.fog.far = 1500; }).catch(() => {});
+  if (!lite) G.post = makePost(renderer, scene, camera, { ao: true, aoParams: { radius: 1.4, distanceFallOff: 1, thickness: 2 }, bloom: { strength: 0.32, radius: 0.6, threshold: 1.5 } });
   addEventListener('resize', size); size(); controls(); return true;
 }
-function size() { if (!G) return; const w = G.cv.clientWidth || 900, h = Math.round(w * (innerWidth < 700 ? 0.95 : 0.52)); G.renderer.setSize(w, h, false); G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); }
+function size() { if (!G) return; const w = G.cv.clientWidth || 900, h = Math.round(w * (innerWidth < 700 ? 0.95 : 0.52)); G.renderer.setSize(w, h, false); if (G.post) G.post.setSize(w, h); G.camera.aspect = w / h; G.camera.updateProjectionMatrix(); }
 /* yaw and pitch that look from the current position (or a given one) at a point */
 function aim(p, now, from) { const o = from || G.pos, d = p.clone().sub(o), yaw = Math.atan2(-d.x, -d.z), pitch = Math.asin(d.y / d.length()); if (now) { G.yaw = yaw; G.pitch = pitch; } return { yaw, pitch }; }
 /* places you cannot walk through: under the fuselage, the gear legs, the engines, the tug, the terminal */
@@ -198,7 +215,7 @@ function frame(now) {
   const c = G.camera; c.position.copy(G.pos); c.lookAt(G.pos.x - Math.sin(G.yaw) * Math.cos(G.pitch), G.pos.y + Math.sin(G.pitch), G.pos.z - Math.cos(G.yaw) * Math.cos(G.pitch));
   G.sst.update(G.t, dt);
   let best = null, bd = 1e9; SPOTS.forEach(s => { const sym = /gear|eng|wing/.test(s.k) && s.k !== 'ngear', d = Math.hypot(G.pos.x - s.x, sym ? Math.abs(G.pos.z) - Math.abs(s.z) : G.pos.z - s.z); if (d < s.r && d < bd) { bd = d; best = s; } }); card(best);
-  G.renderer.render(G.scene, c);
+  if (G.post) G.post.render(G.t); else G.renderer.render(G.scene, c);
 }
 function start() { if (G || !$('ramp3')) return; if (!init()) { $('ramp3').closest('.rp').hidden = true; return; } requestAnimationFrame(frame); }
 const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) start(); else if (G) { G.engaged = false; G.keys = {}; } }, { rootMargin: '300px' });
