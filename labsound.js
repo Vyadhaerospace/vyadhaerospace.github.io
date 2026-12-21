@@ -190,7 +190,7 @@ function wire() {
   const askEl = document.getElementById('ask'); if (askEl) mo.observe(askEl, { subtree: true, attributes: true, attributeFilter: ['class'] });
   const take = document.getElementById('take'); if (take && take.dataset.sfx) take.addEventListener('click', () => { try { const spec = JSON.parse(take.dataset.sfx); const stop = sound.run(spec, spec.ms || 1400); setTimeout(stop, spec.ms || 1400); } catch (x) {} });
   /* guide for the two flagship labs */
-  const bench = document.querySelector('main > .bench'); if (bench && take && document.getElementById('ob') && !document.getElementById('lk') && !document.querySelector('.vfx-gbtn')) {
+  const bench = document.querySelector('main > .bench, main > .mpane > .bench'); if (bench && take && document.getElementById('ob') && !document.getElementById('lk') && !document.querySelector('.vfx-gbtn')) {
     const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:0 0 12px';
     wrap.append(guide.button('Guide me through it', () => guide.start(flagshipSteps(), { title: document.title.split(':')[0].replace(/ \|.*/, '').replace(/ Online$/, ''), endText: 'Take readings at other settings and in the other experiments, then make your lab record.' })));
     bench.after(wrap);
@@ -207,7 +207,7 @@ function flagshipSteps() {
     { el: () => $('ob') && $('ob').closest('.card'), title: 'Your observation table', text: 'These are your readings. The calculated columns show a question mark until you have worked them out yourself.', block: 'start' },
     { el: () => $('ask') && $('ask').closest('.card'), title: 'Work it out', text: 'Calculate each value from your own readings and type it in, then press Check my answers. A wrong answer shows the formula to use. When all are right, the full calculation appears.', block: 'start' },
     { el: () => $('g1') && $('g1').closest('.two'), title: 'Your graphs', text: 'Your readings plotted against theory or published experimental data, the comparison a lab report asks for.', block: 'start' },
-    { el: () => document.querySelector('.lrp'), title: 'Lab record', text: 'One click makes a lab record PDF with the aim, apparatus, theory, procedure, your table, calculations, graphs, result and viva questions.' }];
+    { el: () => { const t = $('take'), sc = (t && t.closest('.mpane')) || document; return sc.querySelector('.lrp'); }, title: 'Lab record', text: 'One click makes a lab record PDF with the aim, apparatus, theory, procedure, your table, calculations, graphs, result and viva questions.' }];
 }
 /* test hook: render a sound offline and report its level (used by the site's own checks, not by the page) */
 async function _level(kind, name, sec) { const keep = [ctx, master, dry, wet, nb, on]; on = true; ctx = null; const OAC = G.OfflineAudioContext || G.webkitOfflineAudioContext; const sr = 22050;

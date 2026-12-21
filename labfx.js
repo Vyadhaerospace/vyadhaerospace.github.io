@@ -39,37 +39,53 @@
   function bigCanvas(root) { var best = null, a = 0; root.querySelectorAll('canvas').forEach(function (c) { var r = c.getBoundingClientRect(), ar = r.width * r.height; if (ar > a) { a = ar; best = c; } }); return best; }
   function canvases() { return [].slice.call(box.querySelectorAll('canvas')).filter(function (c) { return !c.hidden && c.offsetParent !== null && !c.classList.contains('lfx-conf'); }); }
   function main3d() { return canvases().find(function (c) { return /webgl/.test(c.__vt || ''); }); }
+  /* a page can hold more than one stage (marked data-lfx-stage); each gets its own controls, and every action first
+     switches the shared state to the stage it came from. Stages in a hidden tab are set up when LabFX.scan() runs. */
+  var KEY = PAGE, once = false;
+  function use(S) { st = S.st; box = S.box; target = S.target; ui = S.ui; KEY = S.key; }
   function init() {
-    st = document.querySelector('#stageWrap, .stage, #stage');
-    if (!st) { var c = bigCanvas(document.querySelector('main') || document.body); if (!c || c.getBoundingClientRect().width < 280) return; st = c.parentElement; }
+    var marked = [].slice.call(document.querySelectorAll('[data-lfx-stage]'));
+    window.LabFX = { scan: init };
+    if (marked.length) { marked.forEach(function (m) { if (!m.__lfx && m.offsetParent !== null) setup(m, m.getAttribute('data-lfx-page') || PAGE); }); return; }
+    if (st) return;
+    var s0 = document.querySelector('#stageWrap, .stage, #stage');
+    if (!s0) { var c = bigCanvas(document.querySelector('main') || document.body); if (!c || c.getBoundingClientRect().width < 280) return; s0 = c.parentElement; }
+    setup(s0, PAGE);
+  }
+  function setup(s0, key) {
+    st = s0; ui = {}; KEY = key;
     var bc = bigCanvas(st); if (!bc) return;
     box = st.querySelector('.cv') || bc.parentElement;
     target = null; for (var e = st.parentElement; e && e !== document.body && e.tagName !== 'MAIN'; e = e.parentElement) if (e.querySelector(':scope > aside, :scope > .panel')) { target = e; break; }
     if (!target) { target = el('div', 'lfx-wrap'); st.parentNode.insertBefore(target, st); target.appendChild(st); }
-    var s = el('style'); s.textContent = CSS; document.head.appendChild(s);
+    if (!once) { var s = el('style'); s.textContent = CSS; document.head.appendChild(s); }
     if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
     var ctl = el('div', 'lfx-ctl'); ctl.setAttribute('role', 'group'); ctl.setAttribute('aria-label', 'View controls');
     ctl.innerHTML = '<button type="button" data-a="in" aria-label="Zoom in" title="Zoom in">' + ICON.zin + '</button><button type="button" data-a="out" aria-label="Zoom out" title="Zoom out">' + ICON.zout + '</button>' +
       '<button type="button" data-a="fs" aria-label="Full screen" title="Full screen">' + ICON.fs + '</button><button type="button" class="lfx-g" data-a="game" aria-label="Game mode: missions and XP" title="Game mode: missions and XP">' + ICON.game + '</button>';
     box.appendChild(ctl); ui.ctl = ctl;
-    ctl.addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; var a = b.dataset.a;
+    var S = { st: st, box: box, target: target, ui: ui, key: KEY }; st.__lfx = S;
+    ctl.addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; var a = b.dataset.a; if (fsOn && st !== S.st) return; use(S);
       if (a === 'in' || a === 'out') { zoom(a === 'in' ? 1 : -1); flags.zoom = true; }
       if (a === 'fs') fsOn ? exitFS() : enterFS();
       if (a === 'game') gameOn ? stopGame() : startGame(); });
     /* in full screen the wheel zooms without ctrl; pinch works through touch-action: none */
     target.addEventListener('wheel', function (ev) {
-      if (!fsOn || !ev.isTrusted || ev.ctrlKey || !(ev.target instanceof HTMLCanvasElement) || !box.contains(ev.target)) return;
+      if (!fsOn || st !== S.st || !ev.isTrusted || ev.ctrlKey || !(ev.target instanceof HTMLCanvasElement) || !box.contains(ev.target)) return;
       ev.preventDefault(); ev.stopImmediatePropagation(); flags.zoom = true;
       if (/webgl/.test(ev.target.__vt || '')) ev.target.dispatchEvent(new WheelEvent('wheel', { deltaY: ev.deltaY * (ev.deltaMode ? 3.3 : 0.1), deltaMode: 0, ctrlKey: true, clientX: ev.clientX, clientY: ev.clientY, bubbles: true, cancelable: true }));
       else { z2 = Math.max(1, Math.min(4, z2 * (ev.deltaY < 0 ? 1.1 : 0.91))); apply2d(); }
     }, { capture: true, passive: false });
-    var down = null; box.addEventListener('pointerdown', function (ev) { if (ev.target instanceof HTMLCanvasElement) down = [ev.clientX, ev.clientY]; });
+    var down = null, bx = box; bx.addEventListener('pointerdown', function (ev) { if (ev.target instanceof HTMLCanvasElement) down = [ev.clientX, ev.clientY]; });
     addEventListener('pointerup', function () { down = null; });
-    box.addEventListener('pointermove', function (ev) { if (down && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 50) flags.rotate = true; });
+    bx.addEventListener('pointermove', function (ev) { if (down && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 50) flags.rotate = true; });
+    if (!once) {
     document.addEventListener('input', function () { flags.change = true; }, true); document.addEventListener('change', function () { flags.change = true; }, true); document.addEventListener('click', function (ev) { if (ev.target.closest('aside button, .panel button, .seg button, .tb button')) flags.change = true; }, true);
     document.addEventListener('click', function (ev) { if (ev.target.closest('[data-try]')) flags.tried = true; }, true);
     document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && fsOn && !target.classList.contains('lfx-fake')) exitFS(true); });
     addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && fsOn && target.classList.contains('lfx-fake')) exitFS(); });
+    }
+    once = true;
     /* game strip and the win banner */
     ui.bar = el('div', 'lfx-bar'); ui.bar.setAttribute('role', 'status'); ui.hint = el('div', 'lfx-hint'); target.insertBefore(ui.hint, target.firstChild); target.insertBefore(ui.bar, target.firstChild);
     ui.win = el('div', 'lfx-win'); box.appendChild(ui.win);
@@ -106,25 +122,25 @@
     var list = [], has3d = !!main3d();
     if (has3d) list.push({ id: 'rotate', t: 'Look around', g: 'Drag the model to turn it and see it from another side.', h: 'Press on the 3D view and drag. On a phone, use one finger.', c: function () { return flags.rotate; } });
     list.push({ id: 'zoom', t: 'Get closer', g: 'Zoom in on the detail with the magnifier button or your mouse wheel.', h: 'The + button on the right edge of the view, or the wheel in full screen. Pinch on a phone.', c: function () { return flags.zoom; } });
-    var spec = (window.LabChallenges && window.LabChallenges.length ? window.LabChallenges : SPEC[PAGE]) || [];
+    var spec = (window.LabChallenges && window.LabChallenges.length ? window.LabChallenges : SPEC[KEY]) || [];
     if (!spec.length) spec = [{ id: 'change', t: 'Change the design', g: 'Change any setting in the panel and watch the result update.', h: 'Every slider and button in the panel re-runs the analysis.', c: function () { return flags.change; } },
       { id: 'try', t: 'Run an experiment', g: 'Pick one of the "Things to try" below the lab.', h: 'Leave full screen with Esc, scroll down to Things to try, and press Show me.', c: function () { return flags.tried; } }];
     return list.concat(spec);
   }
-  function startGame() { if (!fsOn) enterFS(); gameOn = true; target.classList.add('lfx-game'); M = missions(); var g = store(); mi = M.findIndex(function (m) { return !g.done[PAGE + '#' + m.id]; }); if (mi < 0) mi = M.length; flags.rotate = flags.zoom = false; render(); clearInterval(poll); poll = setInterval(check, 400); }
+  function startGame() { if (!fsOn) enterFS(); gameOn = true; target.classList.add('lfx-game'); M = missions(); var g = store(); mi = M.findIndex(function (m) { return !g.done[KEY + '#' + m.id]; }); if (mi < 0) mi = M.length; flags.rotate = flags.zoom = false; render(); clearInterval(poll); poll = setInterval(check, 400); }
   function stopGame(keepFS) { gameOn = false; target.classList.remove('lfx-game'); ui.hint.classList.remove('on'); clearInterval(poll); if (!keepFS && fsOn) exitFS(); }
   function render() {
-    var g = store(), L = lvl(g.xp), dots = M.map(function (m, i) { return '<i class="' + (g.done[PAGE + '#' + m.id] ? 'd' : i === mi ? 'c' : '') + '"></i>'; }).join('');
+    var g = store(), L = lvl(g.xp), dots = M.map(function (m, i) { return '<i class="' + (g.done[KEY + '#' + m.id] ? 'd' : i === mi ? 'c' : '') + '"></i>'; }).join('');
     var m = M[mi], txt = m ? '<b>Mission ' + (mi + 1) + ' of ' + M.length + ': ' + m.t + '</b><span>' + m.g + '</span>' : '<b>Lab mastered</b><span>Every mission here is done. Try another lab to keep levelling up.</span>';
     ui.bar.innerHTML = '<div class="m">' + txt + '</div><div class="lfx-dots" aria-hidden="true">' + dots + '</div><div class="x"><em>★ ' + g.xp + ' XP</em> Level ' + L.n + ', ' + L.name + '</div>' +
       (m ? '<button type="button" data-g="hint">Hint</button><button type="button" data-g="skip">Skip</button>' : '<button type="button" data-g="reset">Play again</button>') + '<button type="button" data-g="quit">Exit game</button>';
     ui.hint.textContent = m ? m.h : ''; ui.hint.classList.remove('on');
-    ui.bar.querySelectorAll('button').forEach(function (b) { b.onclick = function () { var a = b.dataset.g; if (a === 'hint') ui.hint.classList.toggle('on'); if (a === 'skip') { mi = next(mi); render(); } if (a === 'quit') stopGame(); if (a === 'reset') { var s = store(); M.forEach(function (x) { delete s.done[PAGE + '#' + x.id]; }); save(s); mi = 0; flags = {}; render(); } }; });
+    var S0 = st.__lfx; ui.bar.querySelectorAll('button').forEach(function (b) { b.onclick = function () { if (S0) use(S0); var a = b.dataset.g; if (a === 'hint') ui.hint.classList.toggle('on'); if (a === 'skip') { mi = next(mi); render(); } if (a === 'quit') stopGame(); if (a === 'reset') { var s = store(); M.forEach(function (x) { delete s.done[KEY + '#' + x.id]; }); save(s); mi = 0; flags = {}; render(); } }; });
   }
-  function next(i) { var g = store(); for (var k = 1; k <= M.length; k++) { var j = (i + k) % M.length; if (!g.done[PAGE + '#' + M[j].id]) return j; } return M.length; }
+  function next(i) { var g = store(); for (var k = 1; k <= M.length; k++) { var j = (i + k) % M.length; if (!g.done[KEY + '#' + M[j].id]) return j; } return M.length; }
   function check() {
     var m = M[mi]; if (!m) return; var ok = false; try { ok = !!m.c(); } catch (e) { ok = false; }
-    if (!ok) return; var g = store(), key = PAGE + '#' + m.id; if (!g.done[key]) { g.done[key] = 1; g.xp += 100; save(g); }
+    if (!ok) return; var g = store(), key = KEY + '#' + m.id; if (!g.done[key]) { g.done[key] = 1; g.xp += 100; save(g); }
     var L0 = lvl(g.xp - 100), L1 = lvl(g.xp); ui.win.innerHTML = '<b>Mission complete</b><span>' + m.t + ': +100 XP</span>' + (L1.n > L0.n ? '<span>Level up: ' + L1.name + '</span>' : ''); ui.win.classList.add('on'); confetti();
     mi = next(mi); render(); setTimeout(function () { ui.win.classList.remove('on'); }, 2400);
   }
@@ -161,6 +177,11 @@
       { id: 'iso', t: 'Isolate the floor', g: 'With base excitation, let less than 20% of the motion through.', h: 'Isolation needs r well above √2: a soft spring or a faster shake.', c: function () { var Q = V('VibView'); return Q.S && Q.S.mode === 'base' && Q.R.X / Q.R.p.Y < 0.2; } },
       { id: 'abs', t: 'Absorber at work', g: 'Use a tuned absorber to cut the amplitude at resonance by 90%.', h: 'Tick the absorber, keep its tuning at 1 and its damping low, and drive at fₙ.', c: function () { var Q = V('VibView'); return Q.S && Q.R.p.abs.on && Math.abs(Q.R.r - 1) < 0.05 && Q.R.st && Q.R.X < 0.1 * Q.R.st.X; } },
       { id: 'crit', t: 'Critical damping', g: 'Release the mass with ζ = 1.', h: 'Choose Free and set the damping ratio to 1.000.', c: function () { var Q = V('VibView'); return Q.S && Q.S.mode === 'free' && Math.abs(Q.S.zeta - 1) < 0.011; } }],
+    'aerodynamics-lab.html': [
+      { id: 'read', t: 'First reading', g: 'Start the tunnel and take a full set of readings.', h: 'Set the fan in the panel, then press Take reading above the test section.', c: function () { var A = V('AeroLabView'), S = A.S; return !!(S && S.runs && Object.keys(S.runs).some(function (k) { return S.runs[k].length; })); } },
+      { id: 'cyl', t: 'Flow round a cylinder', g: 'Choose the circular cylinder and take readings at three fan settings.', h: 'Experiment 2, then Take reading at three different fan frequencies.', c: function () { var S = V('AeroLabView').S; return !!(S && S.exp === 'cyl' && S.runs.cyl.length >= 3); } },
+      { id: 'stall', t: 'Stall the airfoil', g: 'In the NACA 0012 experiment, take a reading at 14 degrees or more.', h: 'Experiment 3, raise the angle in the panel to 14 degrees, then Take reading.', c: function () { var S = V('AeroLabView').S; return !!(S && S.runs.af0.some(function (r) { return (r.a || 0) >= 14; })); } },
+      { id: 'solve', t: 'Work it out', g: 'Answer every question in Work it out correctly.', h: 'Leave full screen with Esc. Type each value from your own readings, then press Check my answers.', c: function () { var q = document.querySelectorAll('#ask .m'), ok = document.querySelectorAll('#ask .m.ok'); return q.length > 0 && ok.length === q.length; } }],
     'wind-tunnel.html': [
       { id: 'stall', t: 'Stall the wing', g: 'Raise the angle of attack until the flow separates and the lift falls.', h: 'Push the angle past the maximum lift shown in the results; watch the orange separated region grow.', c: function () { var W = V('WTView'); return W.V && W.V.f < 0.8; } },
       { id: 'ld', t: 'Glider wing', g: 'Find a setting with a lift-to-drag ratio above 100.', h: 'A cambered section such as NACA 4412 at a moderate angle and a higher Reynolds number (more speed or a longer chord).', c: function () { var W = V('WTView'); return W.cd > 0 && W.cl / W.cd > 100; } },
