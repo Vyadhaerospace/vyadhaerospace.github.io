@@ -38,11 +38,12 @@ let AU = null;
 function soundStart() {
   if (AU) { AU.ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  const ctx = new AC(), sr = ctx.sampleRate, noise = brown => { const b = ctx.createBuffer(1, sr * 4, sr), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; if (brown) { l = (l + 0.02 * w) / 1.02; d[i] = l * 3.5; } else d[i] = w * 0.5; } const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; return s; };
+  const ctx = new AC(), sr = ctx.sampleRate, noise = brown => { const b = ctx.createBuffer(1, sr * 4, sr), d = b.getChannelData(0); let l = 0, p0 = 0, p1 = 0, p2 = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; if (brown) { l = (l + 0.02 * w) / 1.02; d[i] = l * 3.5; } else { p0 = 0.99765 * p0 + w * 0.099; p1 = 0.963 * p1 + w * 0.2965; p2 = 0.57 * p2 + w * 1.0527; d[i] = (p0 + p1 + p2 + w * 0.1848) * 0.11; } } const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; return s; };
   const master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
   const chain = (src, type, freq, q) => { const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 0.7; const g = ctx.createGain(); g.gain.value = 0; src.connect(f); f.connect(g); g.connect(master); src.start(); return { f, g }; };
-  const rumble = chain(noise(true), 'lowpass', 170), air = chain(noise(false), 'bandpass', 900, 0.5);
-  const eng = ctx.createOscillator(); eng.type = 'sawtooth'; eng.frequency.value = 60; const engC = chain(eng, 'lowpass', 320);
+  /* cabin noise: a low boundary-layer roar (pink noise, most energy below 600 Hz) over a deeper rumble, as recorded in airliner cabins */
+  const rumble = chain(noise(true), 'lowpass', 170), air = chain(noise(false), 'lowpass', 620, 0.5);
+  const eng = ctx.createOscillator(); eng.type = 'triangle'; eng.frequency.value = 60; const engC = chain(eng, 'lowpass', 210);
   master.gain.setTargetAtTime(0.7, ctx.currentTime, 0.6);
   AU = { ctx, master, rumble, air, eng, engC, bump: 0 };
 }
@@ -55,7 +56,7 @@ function soundLevels(f, now) {
   else if (t >= 0.42) { r = 0.22 - 0.06 * Math.min(1, (t - 0.42) / 0.3); a = 0.17 + 0.05 * Math.min(1, f.M / 1.7); e = 0.035; ef = 110; }
   /* runway joints thump under the wheels on the take-off roll, faster as the speed builds */
   if (t > 0.08 && t < 0.12) { AU.bump += f.V * 0.0016; if (AU.bump > 1) { AU.bump = 0; AU.rumble.g.gain.setValueAtTime(r + 0.3, c); } }
-  AU.rumble.g.gain.setTargetAtTime(r, c, 0.12); AU.air.g.gain.setTargetAtTime(a, c, 0.4); AU.engC.g.gain.setTargetAtTime(e, c, 0.5); AU.eng.frequency.setTargetAtTime(ef, c, 0.8);
+  AU.rumble.g.gain.setTargetAtTime(r, c, 0.12); AU.air.g.gain.setTargetAtTime(a, c, 0.4); AU.engC.g.gain.setTargetAtTime(e * 0.55, c, 0.5); AU.eng.frequency.setTargetAtTime(ef, c, 0.8);
 }
 function chime() { if (!AU || AU.ctx.state !== 'running') return; const c = AU.ctx.currentTime; [[1046.5, 0], [784, 0.42]].forEach(([fr, d]) => { const o = AU.ctx.createOscillator(), g = AU.ctx.createGain(); o.type = 'sine'; o.frequency.value = fr; g.gain.setValueAtTime(0, c + d); g.gain.linearRampToValueAtTime(0.22, c + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0008, c + d + 1.6); o.connect(g); g.connect(AU.master); o.start(c + d); o.stop(c + d + 1.7); }); }
 
@@ -324,7 +325,7 @@ function controls() {
 function seatEye(id, win) {
   const r = Math.min(ROWS, Math.max(1, parseInt(id, 10) || 9)), c = (id.slice(-1) || 'D').toUpperCase(), x = SEATX[c] || 1.05, z = Z0 + (r - 1) * PITCH + 0.12, side = x > 0 ? 1 : -1;
   const zs = Z0 + (r - 1) * PITCH;
-  if (win) return { pos: new THREE.Vector3(side * 1.3, WIN.y + 0.03, zs), yaw: -side * 1.09, pitch: 0.02 };
+  if (win) { const px = side * 1.08, pz = zs + 0.12, dx = side * 1.506 - px, dz = zs + WZ - pz; return { pos: new THREE.Vector3(px, 1.12, pz), yaw: -side * Math.atan2(Math.abs(dx), -dz), pitch: -0.03 }; }
   return { pos: new THREE.Vector3(x + side * 0.02, 1.13, zs - 0.06), yaw: -side * 0.12, pitch: -0.14 };
 }
 function ownBlind(id) {

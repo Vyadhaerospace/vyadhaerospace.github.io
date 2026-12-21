@@ -7,14 +7,14 @@
 'use strict';
 if (G.VLabFX) return;
 const KEY = 'vyadh_sound', reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let on = (() => { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } })();
+let on = (() => { try { return localStorage.getItem(KEY) === 'on'; } catch (e) { return false; } })();   /* off until the visitor turns it on */
 let ctx = null, master = null, dry = null, wet = null, nb = {};
 function init() {
   if (!on) return null;
   if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
   const AC = G.AudioContext || G.webkitAudioContext; if (!AC) return null;
   ctx = new AC(); const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2; comp.connect(ctx.destination);
-  master = ctx.createGain(); master.gain.value = 0.75; master.connect(comp); dry = ctx.createGain(); dry.connect(master);
+  master = ctx.createGain(); master.gain.value = 0.55; master.connect(comp); dry = ctx.createGain(); dry.connect(master);
   /* a small room: a stereo impulse response of decaying noise */
   const len = Math.floor(ctx.sampleRate * 0.9), ir = ctx.createBuffer(2, len, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) * (i < 80 ? i / 80 : 1); }
   const cv = ctx.createConvolver(); cv.buffer = ir; wet = ctx.createGain(); wet.gain.value = 0.22; wet.connect(cv); cv.connect(master);
@@ -37,15 +37,15 @@ function bell(f, peak, t0, dec) { [[1, 1], [2.76, 0.35], [5.4, 0.15], [0.5, 0.2]
 
 /* ---------- one-shot sounds ---------- */
 const SHOT = {
-  click() { burst('white', 'bandpass', 3200, 2.5, 0.55, 0.001, 0.025); tone('sine', 1900, 0.08, 0.001, 0.02); },
-  select() { burst('white', 'bandpass', 2400, 3, 0.4, 0.001, 0.03); tone('triangle', 1250, 0.07, 0.002, 0.05); },
-  tick() { burst('white', 'highpass', 4500, 0.7, 0.16, 0.0005, 0.008); },
-  ok() { bell(1318.5, 0.12); },
-  allok() { [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(f, 0.11, now() + i * 0.09, 1.2)); },
-  bad() { tone('sine', 210, 0.14, 0.006, 0.2, 0, null, 170); tone('triangle', 420, 0.03, 0.006, 0.12); },
+  click() { burst('white', 'bandpass', 2600, 2.2, 0.3, 0.001, 0.018); },
+  select() { burst('white', 'bandpass', 1900, 2.5, 0.26, 0.001, 0.022); burst('brown', 'lowpass', 600, 0.7, 0.12, 0.001, 0.03); },
+  tick() { burst('white', 'highpass', 4500, 0.7, 0.08, 0.0005, 0.006); },
+  ok() { burst('white', 'bandpass', 1500, 3, 0.22, 0.001, 0.025); tone('sine', 880, 0.025, 0.003, 0.12, 0.2); },
+  allok() { tone('sine', 880, 0.035, 0.004, 0.35, 0.3); tone('sine', 1320, 0.02, 0.004, 0.3, 0.3, now() + 0.06); },
+  bad() { burst('brown', 'lowpass', 380, 0.8, 0.3, 0.002, 0.09); tone('sine', 140, 0.06, 0.004, 0.12); },
   step() { const fl = burst('pink', 'bandpass', 700, 1.2, 0.28, 0.06, 0.22, 0.4); fl.frequency.exponentialRampToValueAtTime(2200, now() + 0.25); },
-  beep() { const t = now(); [0, 0.13].forEach(d => { tone('square', 2050, 0.06, 0.002, 0.07, 0, t + d); }); },
-  done() { tone('sine', 1568, 0.06, 0.003, 0.25, 0.3); tone('sine', 2093, 0.05, 0.003, 0.35, 0.3, now() + 0.09); },
+  beep() { tone('sine', 2650, 0.035, 0.002, 0.11, 0); },
+  done() { tone('sine', 2650, 0.03, 0.002, 0.1, 0); },
   clunk() { tone('sine', 85, 0.5, 0.002, 0.16, 0.25, null, 60); burst('brown', 'lowpass', 500, 0.7, 0.35, 0.001, 0.09, 0.2); tone('sine', 1170, 0.05, 0.001, 0.22, 0.3); tone('sine', 1745, 0.03, 0.001, 0.16, 0.3); },
   latch() { burst('white', 'bandpass', 1800, 4, 0.75, 0.001, 0.02); burst('white', 'bandpass', 900, 4, 0.45, 0.001, 0.04, 0, now() + 0.035); },
   valve() { tone('square', 140, 0.12, 0.001, 0.03); const t = now(), s = noise('white'), f = filt('highpass', 2800, 0.7), g = gainN(0); s.connect(f); f.connect(g); out(g, 0.2); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.08, t + 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9); s.start(t); s.stop(t + 1); },
@@ -54,7 +54,7 @@ const SHOT = {
   snap() { const t = now(); burst('white', 'highpass', 900, 0.6, 1.0, 0.0005, 0.035, 0.6, t); burst('white', 'bandpass', 3000, 1, 0.6, 0.0005, 0.05, 0.6, t + 0.012); tone('sine', 62, 0.5, 0.001, 0.2, 0.3, t); [2300, 3720, 5100].forEach((f, i) => tone('sine', f, 0.07 / (i + 1), 0.001, 0.45, 0.6, t)); },
   crack() { const t = now(); for (let i = 0; i < 5; i++) burst('white', 'highpass', 3000 + Math.random() * 3000, 1, 0.08 + Math.random() * 0.08, 0.0005, 0.012, 0.2, t + Math.random() * 0.35); },
   shutter() { const t = now(); burst('white', 'bandpass', 2600, 2, 0.55, 0.001, 0.03, 0.1, t); burst('white', 'bandpass', 1800, 2, 0.45, 0.001, 0.04, 0.1, t + 0.07); },
-  boing() { tone('sine', 180, 0.08, 0.004, 0.5, 0.3, null, 140); }
+  boing() { burst('white', 'highpass', 4000, 0.7, 0.06, 0.0005, 0.006); }
 };
 
 /* ---------- continuous sounds: set(level 0..1, pitch 0..1), stop() ---------- */
@@ -168,7 +168,7 @@ const guide = {
       sound.play('step'); };
     const finish = () => { clearInterval(poll); ring.style.opacity = 0; card.style.left = ''; card.style.top = ''; if (innerWidth > 640) { card.style.left = (innerWidth / 2 - 180) + 'px'; card.style.top = (innerHeight / 2 - 120) + 'px'; }
       card.innerHTML = `<div class="k"><b>${esc(opts.title || 'Guided walkthrough')}</b><span>Complete</span></div><h4>${opts.endTitle || 'You have done the whole experiment'}</h4><p>${opts.endText || 'Repeat it at other settings to fill your graphs, then make the lab record.'}</p><div class="bar"><i style="width:100%"></i></div><div class="row"><span class="sp"></span><button class="pri" data-g="x">Close</button></div>`;
-      card.querySelector('[data-g="x"]').onclick = () => end(); sound.play('allok'); G.VyadhFX && G.VyadhFX.confetti && G.VyadhFX.confetti(); };
+      card.querySelector('[data-g="x"]').onclick = () => end(); sound.play('allok'); };
     const key = e => { if (e.key === 'Escape') end(); };
     function end(silent) { clearInterval(poll); cancelAnimationFrame(raf); document.removeEventListener('keydown', key); ring.remove(); card.remove(); active = null; if (!silent && opts.onEnd) opts.onEnd(); }
     document.addEventListener('keydown', key); active = { end }; try { localStorage.setItem('vyadh_guide_seen', '1'); } catch (x) {} show(0); place();

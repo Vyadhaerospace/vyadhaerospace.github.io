@@ -276,7 +276,7 @@ function mount(L) {
       qs.forEach(q => { const v = parseFloat(String(o[q.k] || '').replace('−', '-').replace(',', '.')), m = el.querySelector(`[data-m="${q.k}"]`);
         if (!isFinite(v)) { m.textContent = ''; m.className = 'm'; tips.push(`${PLAIN(q.q)}: no answer yet.`); return; }
         const ok = Math.abs(v - q.a) <= Math.max((q.rel || 0) * Math.abs(q.a), q.abs || 0); m.textContent = ok ? '✓' : '✗'; m.className = 'm'; m.offsetWidth; m.className = 'm ' + (ok ? 'ok' : 'bad'); el.querySelector(`input[data-q="${q.k}"]`).className = ok ? 'ok' : 'bad'; if (ok) good++; else tips.push(`${PLAIN(q.q)}: ${q.hint}`); });
-      if (good === qs.length) { snd('allok'); G.VyadhFX && G.VyadhFX.confetti && G.VyadhFX.confetti(); } else snd(good ? 'ok' : 'bad');
+      if (good === qs.length) snd('allok'); else snd(good ? 'ok' : 'bad');
       el.querySelector('.fb').innerHTML = good === qs.length ? 'All correct. Your full calculation is now shown in the table and the results.' : tips.map(t => SUB(esc(t))).join('<br>');
       if (good === qs.length) { S.shown[id] = true; save(); panels(); results('count'); el.querySelector('[data-a="rev"]').textContent = 'Hide the calculation'; } };
     el.querySelector('[data-a="rev"]').onclick = e => { S.shown[id] = !S.shown[id]; save(); panels(); e.target.textContent = S.shown[id] ? 'Hide the calculation' : 'Show the full calculation'; };
