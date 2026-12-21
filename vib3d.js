@@ -10,7 +10,7 @@ const YT = 0.9, SPR = 1.3, MH = 0.6, YM = YT + 0.1 + SPR + MH / 2, DRX = 2.45;
 let G = null, visible = true;
 
 function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
-function tag(text) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = '500 25px Archivo, system-ui, sans-serif'; const w = Math.min(250, g.measureText(text).width + 30); g.fillStyle = 'rgba(6,16,30,.78)'; g.beginPath(); g.roundRect((256 - w) / 2, 8, w, 48, 10); g.fill(); g.fillStyle = '#E8F0F7'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 33);
+function tag(text) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = '500 25px Archivo, system-ui, sans-serif'; const w = Math.min(250, g.measureText(text).width + 30); g.fillStyle = 'rgba(18,19,21,.78)'; g.beginPath(); g.roundRect((256 - w) / 2, 8, w, 48, 10); g.fill(); g.fillStyle = '#E8F0F7'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 33);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(0.95, 0.24, 1); s.renderOrder = 10; return s; }
 /* helix that can be stretched without squashing its wire: keep each vertex's offset from the coil centre line */
 function spring(R, wire, turns, col) {
@@ -28,18 +28,18 @@ function init() {
   const cv = $('c3'); let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); } catch (e) { cv.hidden = true; return false; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, SMALL ? 1.5 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.95;
-  scene.background = tex(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1A2C42'); gr.addColorStop(1, '#0A1522'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  scene.background = tex(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2D3136'); gr.addColorStop(1, '#16171A'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
   const camera = new THREE.PerspectiveCamera(34, 2, 0.05, 200), controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.enablePan = false; controls.maxPolarAngle = Math.PI * 0.52;
   cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) e.stopImmediatePropagation(); }, { capture: true });
   scene.add(new THREE.HemisphereLight(0xD3E2F5, 0x1A1712, 0.55));
   const key = new THREE.DirectionalLight(0xFFF4E6, 2.3); key.position.set(-5, 9, 7); key.castShadow = true; key.shadow.mapSize.set(SMALL ? 1024 : 2048, SMALL ? 1024 : 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; Object.assign(key.shadow.camera, { left: -6, right: 6, top: 7, bottom: -3, near: 0.5, far: 30 }); scene.add(key);
   const rim = new THREE.DirectionalLight(0x8FB8FF, 0.9); rim.position.set(6, 5, -6); scene.add(rim);
-  const ft = tex(512, 512, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, '#2B3A4D'); gr.addColorStop(0.5, '#17243A'); gr.addColorStop(1, '#0A1522'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(160,190,230,.05)'; for (let i = 0; i <= w; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } });
+  const ft = tex(512, 512, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, '#3B4047'); gr.addColorStop(0.5, '#282B30'); gr.addColorStop(1, '#16171A'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(160,190,230,.05)'; for (let i = 0; i <= w; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } });
   const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.7, metalness: 0.1 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
   const brushed = tex(512, 512, (g, w, h) => { g.fillStyle = '#9AA2AB'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const y = Math.random() * h, l = 40 + Math.random() * 200, c = 140 + Math.random() * 60 | 0; g.strokeStyle = `rgba(${c},${c + 4},${c + 10},.22)`; g.beginPath(); g.moveTo(Math.random() * w, y); g.lineTo(Math.random() * w + l, y + (Math.random() - 0.5)); g.stroke(); } });
   const steel = new THREE.MeshPhysicalMaterial({ color: 0xF4F6F8, map: brushed, metalness: 0.72, roughness: 0.34, clearcoat: 0.3, envMapIntensity: 1.6 });
-  const chrome = new THREE.MeshPhysicalMaterial({ color: 0xF2F4F6, metalness: 1, roughness: 0.08 }), paint = new THREE.MeshPhysicalMaterial({ color: 0x24384F, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+  const chrome = new THREE.MeshPhysicalMaterial({ color: 0xF2F4F6, metalness: 1, roughness: 0.08 }), paint = new THREE.MeshPhysicalMaterial({ color: 0x393D44, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.3 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x1B1F24, roughness: 0.5, metalness: 0.4 }), alu = new THREE.MeshPhysicalMaterial({ color: 0xC4CAD0, metalness: 0.85, roughness: 0.38 }), orange = new THREE.MeshPhysicalMaterial({ color: 0xE0874A, roughness: 0.35, clearcoat: 0.6 });
   const R = {};
   /* bed: a painted pedestal, or an electrodynamic shaker for base excitation */
@@ -64,7 +64,7 @@ function init() {
   /* the mass: brushed steel block with linear bearings and a name plate */
   R.mass = new THREE.Group(); { const m = block(1.6, MH, 1.0, 0.06, steel); R.mass.add(m);
     [-1, 1].forEach(sx => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, MH + 0.12, 24), dark); b.position.x = sx * 0.66; R.mass.add(b); });
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.22), new THREE.MeshStandardMaterial({ map: tex(256, 112, (g, w, h) => { g.fillStyle = '#0F2236'; g.fillRect(0, 0, w, h); g.fillStyle = '#E8F0F7'; g.font = '600 46px Archivo, system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('m', w / 2, h / 2); }), roughness: 0.4, metalness: 0.2 }));
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.22), new THREE.MeshStandardMaterial({ map: tex(256, 112, (g, w, h) => { g.fillStyle = '#222529'; g.fillRect(0, 0, w, h); g.fillStyle = '#E8F0F7'; g.font = '600 46px Archivo, system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('m', w / 2, h / 2); }), roughness: 0.4, metalness: 0.2 }));
     plate.position.set(-0.2, 0, 0.511); R.mass.add(plate);
     R.massLbl = plate; }
   scene.add(R.mass);

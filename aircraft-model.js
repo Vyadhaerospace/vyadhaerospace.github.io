@@ -2,7 +2,7 @@
    landing gear, canopy and engines. Shared by the flight dynamics lab; the CAD lab has its own copy for editing. */
 export function buildAircraft(THREE, W, D, PRE) {
   const paint = (c, r) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.12 });
-  const MAT = { wing: paint(0xE9EDF1, 0.38), 'horizontal tail': paint(0xE9EDF1, 0.38), 'vertical tail': paint(0x1C3A63, 0.32), fuselage: paint(0xFFFFFF, 0.32) };
+  const MAT = { wing: paint(0xE9EDF1, 0.38), 'horizontal tail': paint(0xE9EDF1, 0.38), 'vertical tail': paint(0x3E434B, 0.32), fuselage: paint(0xFFFFFF, 0.32) };
   const root = new THREE.Group(), meshes = new THREE.Group(), dress = new THREE.Group(); root.rotation.x = -Math.PI / 2; root.add(meshes); root.add(dress);
   let prop = null;
   function geom(M) {
@@ -27,11 +27,11 @@ export function buildAircraft(THREE, W, D, PRE) {
     x.fillStyle = '#F6F7F9'; x.fillRect(0, 0, W, H);
     x.fillStyle = '#C8CED6'; x.fillRect(0, Y(0.11), W, Y(0) - Y(0.11)); x.fillRect(0, Y(1), W, Y(0.89) - Y(1));
     const band = (v0, v1, col) => { x.fillStyle = col; x.fillRect(U(0.05), Y(v1), W, Y(v0) - Y(v1)); };
-    band(0.20, 0.232, '#1C3A63'); band(0.192, 0.198, '#F5A623'); band(0.768, 0.80, '#1C3A63'); band(0.802, 0.808, '#F5A623');
+    band(0.20, 0.232, '#3E434B'); band(0.192, 0.198, '#F5A623'); band(0.768, 0.80, '#3E434B'); band(0.802, 0.808, '#F5A623');
     x.strokeStyle = 'rgba(110,122,136,.32)'; x.lineWidth = 2;
     for (let u = 0.08; u < 0.97; u += 0.07) { x.beginPath(); x.moveTo(U(u), 0); x.lineTo(U(u), H); x.stroke(); }
     [0.14, 0.36, 0.64, 0.86].forEach(v => { x.beginPath(); x.moveTo(0, Y(v)); x.lineTo(W, Y(v)); x.stroke(); });
-    const glass = '#16212E';
+    const glass = '#212428';
     if (pre === 'jet') {
       for (let u = 0.24; u < 0.58; u += 0.032) [0.262, 0.738].forEach(v => { x.fillStyle = glass; x.beginPath(); x.ellipse(U(u), Y(v), 13, 19, 0, 0, 7); x.fill(); });
       /* one wrap-around windshield with frames, then the side cockpit windows */
@@ -43,7 +43,7 @@ export function buildAircraft(THREE, W, D, PRE) {
       [0.31, 0.69].forEach(v => { x.beginPath(); x.roundRect ? x.roundRect(U(0.2), Y(v + 0.055), U(0.12), Y(v - 0.03) - Y(v + 0.055), 18) : x.rect(U(0.2), Y(v + 0.055), U(0.12), Y(v - 0.03) - Y(v + 0.055)); x.fill(); });
       x.beginPath(); x.moveTo(U(0.16), Y(0.38)); x.lineTo(U(0.2), Y(0.36)); x.lineTo(U(0.2), Y(0.64)); x.lineTo(U(0.16), Y(0.62)); x.closePath(); x.fill(); }
     if (pre !== 'uav') {
-      x.font = '700 64px Archivo, Arial, sans-serif'; x.fillStyle = '#1C3A63'; x.textBaseline = 'middle'; x.textAlign = 'center';
+      x.font = '700 64px Archivo, Arial, sans-serif'; x.fillStyle = '#3E434B'; x.textBaseline = 'middle'; x.textAlign = 'center';
       x.save(); x.translate(U(0.75), Y(0.285)); x.scale(-1, 1); x.fillText('VT-VYD', 0, 0); x.restore();
       x.save(); x.translate(U(0.75), Y(0.715)); x.scale(1, -1); x.fillText('VT-VYD', 0, 0); x.restore();
     }
@@ -56,12 +56,12 @@ export function buildAircraft(THREE, W, D, PRE) {
     if (!D.fus.show) return;
     const R = D.fus.d / 2, xN = -D.fus.nose, xT = D.ht.arm + Math.max(D.ht.cr, D.vt.cr) * 1.08, L = xT - xN;
     const metal = new THREE.MeshStandardMaterial({ color: 0xA9B1BA, metalness: 0.85, roughness: 0.3 }), dark = new THREE.MeshStandardMaterial({ color: 0x23272D, metalness: 0.3, roughness: 0.55 }), rubber = new THREE.MeshStandardMaterial({ color: 0x15171A, roughness: 0.9 });
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0x0E1B29, roughness: 0.04, metalness: 0.1, clearcoat: 1, transparent: true, opacity: 0.82 });
+    const glass = new THREE.MeshPhysicalMaterial({ color: 0x1B1D20, roughness: 0.04, metalness: 0.1, clearcoat: 1, transparent: true, opacity: 0.82 });
     const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = true; dress.add(m); return m; };
     const along = g => { g.rotateZ(Math.PI / 2); return g; };   /* cylinder axis from model y to model x */
     if (PRE === 'trainer' || PRE === 'uav') {
       prop = new THREE.Group(); const pusher = PRE === 'uav', px = pusher ? xT + R * 0.25 : xN - R * 0.08, dia = (PRE === 'uav' ? 2.2 : 2.6) * R;
-      const sp = new THREE.Mesh(new THREE.ConeGeometry(R * 0.26, R * 0.55, 32), PRE === 'uav' ? dark : paint(0x1C3A63, 0.3)); sp.rotation.z = pusher ? -Math.PI / 2 : Math.PI / 2; sp.position.x = pusher ? R * 0.22 : -R * 0.22; prop.add(sp);
+      const sp = new THREE.Mesh(new THREE.ConeGeometry(R * 0.26, R * 0.55, 32), PRE === 'uav' ? dark : paint(0x3E434B, 0.3)); sp.rotation.z = pusher ? -Math.PI / 2 : Math.PI / 2; sp.position.x = pusher ? R * 0.22 : -R * 0.22; prop.add(sp);
       [0, Math.PI].forEach(a => { const b = new THREE.Mesh(new THREE.BoxGeometry(R * 0.045, dia / 2 * 0.92, R * 0.17), dark); b.position.y = dia / 4; const h = new THREE.Group(); h.add(b); b.rotation.y = 0.35; h.rotation.x = a; prop.add(h); });
       const disc = new THREE.Mesh(new THREE.CircleGeometry(dia / 2, 48), new THREE.MeshBasicMaterial({ color: 0x8C96A3, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide })); disc.rotation.y = Math.PI / 2; prop.add(disc);
       add(prop, px, 0, pusher ? R * 0.35 : 0);
@@ -96,11 +96,11 @@ export function buildAircraft(THREE, W, D, PRE) {
     x.fillStyle = '#F6F7F9'; x.fillRect(0, 0, W, H);
     x.fillStyle = '#C8CED6'; x.fillRect(0, Y(0.11), W, Y(0) - Y(0.11)); x.fillRect(0, Y(1), W, Y(0.89) - Y(1));
     const band = (v0, v1, col) => { x.fillStyle = col; x.fillRect(U(0.05), Y(v1), W, Y(v0) - Y(v1)); };
-    band(0.20, 0.232, '#1C3A63'); band(0.192, 0.198, '#F5A623'); band(0.768, 0.80, '#1C3A63'); band(0.802, 0.808, '#F5A623');
+    band(0.20, 0.232, '#3E434B'); band(0.192, 0.198, '#F5A623'); band(0.768, 0.80, '#3E434B'); band(0.802, 0.808, '#F5A623');
     x.strokeStyle = 'rgba(110,122,136,.32)'; x.lineWidth = 2;
     for (let u = 0.08; u < 0.97; u += 0.07) { x.beginPath(); x.moveTo(U(u), 0); x.lineTo(U(u), H); x.stroke(); }
     [0.14, 0.36, 0.64, 0.86].forEach(v => { x.beginPath(); x.moveTo(0, Y(v)); x.lineTo(W, Y(v)); x.stroke(); });
-    const glass = '#16212E';
+    const glass = '#212428';
     if (pre === 'jet') {
       for (let u = 0.24; u < 0.58; u += 0.032) [0.262, 0.738].forEach(v => { x.fillStyle = glass; x.beginPath(); x.ellipse(U(u), Y(v), 13, 19, 0, 0, 7); x.fill(); });
       /* one wrap-around windshield with frames, then the side cockpit windows */
@@ -112,7 +112,7 @@ export function buildAircraft(THREE, W, D, PRE) {
       [0.31, 0.69].forEach(v => { x.beginPath(); x.roundRect ? x.roundRect(U(0.2), Y(v + 0.055), U(0.12), Y(v - 0.03) - Y(v + 0.055), 18) : x.rect(U(0.2), Y(v + 0.055), U(0.12), Y(v - 0.03) - Y(v + 0.055)); x.fill(); });
       x.beginPath(); x.moveTo(U(0.16), Y(0.38)); x.lineTo(U(0.2), Y(0.36)); x.lineTo(U(0.2), Y(0.64)); x.lineTo(U(0.16), Y(0.62)); x.closePath(); x.fill(); }
     if (pre !== 'uav') {
-      x.font = '700 64px Archivo, Arial, sans-serif'; x.fillStyle = '#1C3A63'; x.textBaseline = 'middle'; x.textAlign = 'center';
+      x.font = '700 64px Archivo, Arial, sans-serif'; x.fillStyle = '#3E434B'; x.textBaseline = 'middle'; x.textAlign = 'center';
       x.save(); x.translate(U(0.75), Y(0.285)); x.scale(-1, 1); x.fillText('VT-VYD', 0, 0); x.restore();
       x.save(); x.translate(U(0.75), Y(0.715)); x.scale(1, -1); x.fillText('VT-VYD', 0, 0); x.restore();
     }
@@ -125,12 +125,12 @@ export function buildAircraft(THREE, W, D, PRE) {
     if (!D.fus.show) return;
     const R = D.fus.d / 2, xN = -D.fus.nose, xT = D.ht.arm + Math.max(D.ht.cr, D.vt.cr) * 1.08, L = xT - xN;
     const metal = new THREE.MeshStandardMaterial({ color: 0xA9B1BA, metalness: 0.85, roughness: 0.3 }), dark = new THREE.MeshStandardMaterial({ color: 0x23272D, metalness: 0.3, roughness: 0.55 }), rubber = new THREE.MeshStandardMaterial({ color: 0x15171A, roughness: 0.9 });
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0x0E1B29, roughness: 0.04, metalness: 0.1, clearcoat: 1, transparent: true, opacity: 0.82 });
+    const glass = new THREE.MeshPhysicalMaterial({ color: 0x1B1D20, roughness: 0.04, metalness: 0.1, clearcoat: 1, transparent: true, opacity: 0.82 });
     const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = true; dress.add(m); return m; };
     const along = g => { g.rotateZ(Math.PI / 2); return g; };   /* cylinder axis from model y to model x */
     if (PRE === 'trainer' || PRE === 'uav') {
       prop = new THREE.Group(); const pusher = PRE === 'uav', px = pusher ? xT + R * 0.25 : xN - R * 0.08, dia = (PRE === 'uav' ? 2.2 : 2.6) * R;
-      const sp = new THREE.Mesh(new THREE.ConeGeometry(R * 0.26, R * 0.55, 32), PRE === 'uav' ? dark : paint(0x1C3A63, 0.3)); sp.rotation.z = pusher ? -Math.PI / 2 : Math.PI / 2; sp.position.x = pusher ? R * 0.22 : -R * 0.22; prop.add(sp);
+      const sp = new THREE.Mesh(new THREE.ConeGeometry(R * 0.26, R * 0.55, 32), PRE === 'uav' ? dark : paint(0x3E434B, 0.3)); sp.rotation.z = pusher ? -Math.PI / 2 : Math.PI / 2; sp.position.x = pusher ? R * 0.22 : -R * 0.22; prop.add(sp);
       [0, Math.PI].forEach(a => { const b = new THREE.Mesh(new THREE.BoxGeometry(R * 0.045, dia / 2 * 0.92, R * 0.17), dark); b.position.y = dia / 4; const h = new THREE.Group(); h.add(b); b.rotation.y = 0.35; h.rotation.x = a; prop.add(h); });
       const disc = new THREE.Mesh(new THREE.CircleGeometry(dia / 2, 48), new THREE.MeshBasicMaterial({ color: 0x8C96A3, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide })); disc.rotation.y = Math.PI / 2; prop.add(disc);
       add(prop, px, 0, pusher ? R * 0.35 : 0);
@@ -162,7 +162,7 @@ export function buildAircraft(THREE, W, D, PRE) {
   if (PRE === 'jettrainer' && D.fus.show) {
     /* tandem bubble canopy, side intakes and the jet nozzle at the tail */
     const R = D.fus.d / 2, xN = -D.fus.nose, xT = D.ht.arm + Math.max(D.ht.cr, D.vt.cr) * 1.08, L = xT - xN;
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0x0E1B29, roughness: 0.04, metalness: 0.1, clearcoat: 1, transparent: true, opacity: 0.85 });
+    const glass = new THREE.MeshPhysicalMaterial({ color: 0x1B1D20, roughness: 0.04, metalness: 0.1, clearcoat: 1, transparent: true, opacity: 0.85 });
     const c = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2), glass); c.rotation.x = Math.PI / 2; c.scale.set(L * 0.17, R * 0.85, R * 0.7); c.position.set(xN + L * 0.24, 0, R * 0.55); dress.add(c);
     const dark = new THREE.MeshStandardMaterial({ color: 0x1A1D22, roughness: 0.7, metalness: 0.4 });
     const noz = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.42, R * 0.48, R * 0.5, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0x5A6068, metalness: 0.9, roughness: 0.35, side: THREE.DoubleSide })); noz.rotation.z = Math.PI / 2; noz.position.set(xT - R * 0.05, 0, R * 0.5); dress.add(noz);

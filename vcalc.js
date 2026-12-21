@@ -10,18 +10,18 @@
     ['x\u02b8', 'o:^'], ['\u221b', 'f:cbrt('], ['1/x', 'inv'], ['0', 'n:0'], ['.', 'n:.'], ['\u00b1', 'neg'], ['+', 'o:+'],
     ['\u03c0', 'c:\u03c0'], ['e', 'c:e'], ['n!', 't:!'], ['|x|', 'f:abs('], ['mod', 'o: mod '], ['Exp', 'n:E'], ['=', 'eq']
   ];
-  var CSS = '.vc{width:356px;max-width:calc(100vw - 16px);background:#EEF1F5;border:1px solid #9AA6B5;border-radius:6px;box-shadow:0 18px 50px -12px rgba(0,20,50,.45);font:13px Arial,Helvetica,sans-serif;color:#111;user-select:none;-webkit-user-select:none}' +
+  var CSS = '.vc{width:356px;max-width:calc(100vw - 16px);background:#252A31;border:1px solid #464C54;border-radius:6px;box-shadow:0 18px 50px -12px rgba(0,0,0,0.5625);font:13px Arial,Helvetica,sans-serif;color:#ECE8E1;user-select:none;-webkit-user-select:none}' +
     '.vc.fl{position:fixed;z-index:200;left:calc(50% - 178px);top:90px}' +
-    '.vc-h{display:flex;align-items:center;justify-content:space-between;background:#2F5D9E;color:#fff;padding:7px 10px;border-radius:5px 5px 0 0;cursor:move;touch-action:none}' +
-    '.vc-h b{font-weight:700;font-size:13px}.vc-h button{background:none;border:0;color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}' +
-    '.vc-b{padding:10px}.vc-d{background:#fff;border:1px solid #9AA6B5;border-radius:3px;padding:6px 8px;margin-bottom:8px;text-align:right;min-height:54px}' +
-    '.vc-ex{font-size:13px;color:#555;min-height:17px;word-break:break-all;font-family:Consolas,Menlo,monospace}.vc-out{font-size:22px;font-weight:700;margin-top:3px;word-break:break-all;font-family:Consolas,Menlo,monospace}' +
-    '.vc-m{display:flex;gap:14px;align-items:center;margin-bottom:8px;font-size:12.5px}.vc-m label{display:flex;gap:4px;align-items:center;cursor:pointer}.vc-m .mem{margin-left:auto;color:#555}' +
+    '.vc-h{display:flex;align-items:center;justify-content:space-between;background:#E8A33D;color:#1A1408;padding:7px 10px;border-radius:5px 5px 0 0;cursor:move;touch-action:none}' +
+    '.vc-h b{font-weight:700;font-size:13px}.vc-h button{background:none;border:0;color:#FFFFFF;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}' +
+    '.vc-b{padding:10px}.vc-d{background:#1C2026;border:1px solid #464C54;border-radius:3px;padding:6px 8px;margin-bottom:8px;text-align:right;min-height:54px}' +
+    '.vc-ex{font-size:13px;color:#B3AEA4;min-height:17px;word-break:break-all;font-family:Consolas,Menlo,monospace}.vc-out{font-size:22px;font-weight:700;margin-top:3px;word-break:break-all;font-family:Consolas,Menlo,monospace}' +
+    '.vc-m{display:flex;gap:14px;align-items:center;margin-bottom:8px;font-size:12.5px}.vc-m label{display:flex;gap:4px;align-items:center;cursor:pointer}.vc-m .mem{margin-left:auto;color:#B3AEA4}' +
     '.vc-k{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}' +
-    '.vc-k button{font:12.5px Arial,Helvetica,sans-serif;height:32px;border:1px solid #A9B4C2;border-radius:3px;background:linear-gradient(#fff,#E3E8EE);color:#111;cursor:pointer;padding:0}' +
-    '.vc-k button:hover{background:linear-gradient(#fff,#D4DDE8)}.vc-k button:active{background:#C9D5E3}' +
-    '.vc-k button.n{font-weight:700;font-size:14px}.vc-k button.eq{background:linear-gradient(#5B93D8,#2F6DBA);color:#fff;border-color:#2C64AA}.vc-k button.cl{color:#B3261E;font-weight:700}' +
-    '.vc-k button:focus-visible,.vc-h button:focus-visible{outline:2px solid #1C6BC2;outline-offset:1px}';
+    '.vc-k button{font:12.5px Arial,Helvetica,sans-serif;height:32px;border:1px solid #343A42;border-radius:3px;background:linear-gradient(#1C2026,#252A31);color:#ECE8E1;cursor:pointer;padding:0}' +
+    '.vc-k button:hover{background:linear-gradient(#1C2026,#2B313A)}.vc-k button:active{background:#C9D5E3}' +
+    '.vc-k button.n{font-weight:700;font-size:14px}.vc-k button.eq{background:linear-gradient(#F2C27A,#E8A33D);color:#1A1408;border-color:#E8A33D}.vc-k button.cl{color:#E36A63;font-weight:700}' +
+    '.vc-k button:focus-visible,.vc-h button:focus-visible{outline:2px solid #E8A33D;outline-offset:1px}';
   var styled = false;
   function addCss() { if (styled) return; styled = true; var s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); }
 

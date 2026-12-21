@@ -101,7 +101,7 @@
     line(g, pts, X, Y, '#1F5E99', 2.5); g.strokeStyle = '#16A37F'; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(X(0), Y(qInf)); g.lineTo(W - 16, Y(qInf)); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#16A37F'; g.textAlign = 'left'; g.fillText('limit for a very long fin', 64, Y(qInf) - 7);
     const L2 = 2 / R.r.m * 1000; if (L2 < Lmax * 1000) { g.strokeStyle = '#E0874A'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(L2), Y(0)); g.lineTo(X(L2), 16); g.stroke(); g.setLineDash([]); g.fillStyle = '#B9652E'; const lt = 'mL = 2: 96% of the limit', right = X(L2) + 6 + g.measureText(lt).width < W - 16; g.textAlign = right ? 'left' : 'right'; g.fillText(lt, X(L2) + (right ? 6 : -6), Y(0) - 10); }
-    g.fillStyle = '#0F2236'; g.beginPath(); g.arc(X(fi.L * 1000), Y(R.r.q), 6, 0, 7); g.fill();
+    g.fillStyle = '#222529'; g.beginPath(); g.arc(X(fi.L * 1000), Y(R.r.q), 6, 0, 7); g.fill();
   }
   function drawHxProfile() {
     const c = $('c1'), g = c.getContext('2d'), W = c.width, Hh = c.height, r = R.r;
@@ -118,7 +118,7 @@
     const cols = { counter: '#1F5E99', shell: '#16A37F', cross: '#9B59B6', parallel: '#E0874A' }, names = { counter: 'counterflow', shell: 'shell and tube', cross: 'crossflow', parallel: 'parallel flow' };
     Object.keys(cols).forEach(t => line(g, cv[t], X, Y, cols[t], t === S.type ? 3 : 1.5));
     legend(g, Object.keys(cols).map(t => [cols[t], names[t]]), W - 150, Hh - 110);
-    g.fillStyle = '#0F2236'; g.beginPath(); g.arc(X(r.NTU), Y(r.eps), 6, 0, 7); g.fill();
+    g.fillStyle = '#222529'; g.beginPath(); g.arc(X(r.NTU), Y(r.eps), 6, 0, 7); g.fill();
   }
   function save() { try { localStorage.setItem('vyadh_lab_heat', JSON.stringify({ t: S.mode === 'fin' ? 'Fins and heat sinks' : 'Heat exchanger analysis', d: S.mode === 'fin' ? `Analysed ${R.N} ${S.shape} fins of ${H.METALS[S.metal].name}, ${S.L} mm long, at h = ${S.h} W/m²K\nHeat sink removes ${f(R.sk.q, 1)} W at ${f(R.r.eta * 100, 0)}% fin efficiency` : `Analysed a ${S.type} exchanger, ${S.hot} to ${S.cold}\nDuty ${f(R.r.q / 1000, 1)} kW at effectiveness ${f(R.r.eps * 100, 0)}%`, at: new Date().toISOString().slice(0, 10) })); } catch (e) {} }
 

@@ -1,7 +1,7 @@
 /* Supersonic programme page: the Vyadh VSA-1 concept at 17 km above a sea of clouds, at dusk. Drag to turn, pick a view. */
 import * as THREE from './three.module.min.js?v=4d8e72af';
 import { OrbitControls } from './OrbitControls.js?v=d3108a6a';
-import { buildSST, buildSky } from './sst3d.js?v=9f4e087d';
+import { buildSST, buildSky } from './sst3d.js?v=f8dfe008';
 
 const canvas = document.getElementById('sst');
 const stage = document.getElementById('stage');

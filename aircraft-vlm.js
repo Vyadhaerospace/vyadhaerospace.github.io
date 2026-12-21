@@ -42,7 +42,7 @@
   function fit(cv, ratio) { const r = Math.min(2, devicePixelRatio || 1), w = cv.parentElement.clientWidth, h = Math.round(w * ratio); cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.height = h + 'px'; const g = cv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); return { g, w, h }; }
   function axes(g, w, h, x0, x1, y0, y1, xl, yl, yd) {
     const L = 50, B = 36, T = 12, Rr = 12, X = x => L + (x - x0) / (x1 - x0) * (w - L - Rr), Y = y => h - B - (y - y0) / (y1 - y0) * (h - B - T);
-    g.font = `11.5px ${FONT}`; g.fillStyle = '#4E6277'; g.strokeStyle = 'rgba(24,52,77,.12)'; g.lineWidth = 1;
+    g.font = `11.5px ${FONT}`; g.fillStyle = '#4E6277'; g.strokeStyle = 'rgba(50,54,59,.12)'; g.lineWidth = 1;
     const ticks = (a, b) => { const sp = b - a, raw = sp / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => sp / k <= 6), o = []; for (let v = Math.ceil(a / st - 1e-9) * st; v <= b + 1e-9; v += st) o.push(v); return o; };
     ticks(y0, y1).forEach(y => { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(w - Rr, Y(y)); g.stroke(); g.textAlign = 'right'; g.fillText(n(y, yd), L - 6, Y(y) + 4); });
     ticks(x0, x1).forEach(x => { g.textAlign = 'center'; g.fillText(n(x, Math.abs(x1 - x0) < 6 ? 1 : 0), X(x), h - B + 15); });
@@ -66,7 +66,7 @@
     const rows = xs.map(a => { const r = V.loads(M, a); return [a, r.CL, r.Cm + r.CL * R.xcg / A.W.mac]; });
     const lo = Math.min(-0.4, ...rows.map(r => Math.min(r[1], r[2]))), hi = Math.max(1.2, ...rows.map(r => Math.max(r[1], r[2])));
     const { X, Y } = axes(g, w, h, -4, 14, lo, hi, 'Angle of attack (°)', 'CL, and Cm about the CG', 1);
-    g.strokeStyle = 'rgba(15,34,54,.35)'; g.beginPath(); g.moveTo(X(-4), Y(0)); g.lineTo(X(14), Y(0)); g.stroke();
+    g.strokeStyle = 'rgba(34,37,41,.35)'; g.beginPath(); g.moveTo(X(-4), Y(0)); g.lineTo(X(14), Y(0)); g.stroke();
     line(g, X, Y, rows.map(r => [r[0], r[1]]), '#1F6FB8', 2.6); line(g, X, Y, rows.map(r => [r[0], r[2]]), '#7B3FB8', 2.6);
     if (R.Cma < 0 && R.alTrim > -4 && R.alTrim < 14) { g.fillStyle = '#7B3FB8'; g.beginPath(); g.arc(X(R.alTrim), Y(0), 5, 0, 7); g.fill(); g.font = `11.5px ${FONT}`; g.textAlign = 'left'; g.fillText('trim', X(R.alTrim) + 7, Y(0) - 7); }
     g.strokeStyle = 'rgba(217,130,43,.6)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(S.al), Y(lo)); g.lineTo(X(S.al), Y(hi)); g.stroke(); g.setLineDash([]);
@@ -82,8 +82,8 @@
     all.forEach(s => { const o = surf[s.id], hb = o.b / 2, e = Math.abs(s.ym) / hb, xle = x0[s.id] + Math.abs(s.ym) * Math.tan(o.sweep * D2R), nc = s.dcp.length, y0 = s.ym - s.dy / 2, y1 = s.ym + s.dy / 2;
       s.dcp.forEach((v, j) => { const xa = xle + s.c * j / nc, xb = xle + s.c * (j + 1) / nc, A1 = P(xa, y0), B1 = P(xb, y1); g.fillStyle = col(Math.abs(2 * v) / (mx || 1)); g.fillRect(A1[0], A1[1], B1[0] - A1[0] + 0.6, B1[1] - A1[1] + 0.6); }); });
     g.font = `11.5px ${FONT}`; g.fillStyle = '#4E6277'; g.textAlign = 'left'; g.fillText(`Pressure jump ΔCp, 0 to ${n(mx, 2)}`, 8, h - 6); g.textAlign = 'right'; g.fillText('nose up the page', w - 8, h - 6);
-    const xc = P(R.xcg, 0), xn = P(R.xnp, 0); g.fillStyle = '#0F2236'; g.beginPath(); g.arc(xc[0], xc[1], 4.5, 0, 7); g.fill(); g.fillStyle = '#D9A400'; g.beginPath(); g.arc(xn[0], xn[1], 4.5, 0, 7); g.fill();
-    g.textAlign = 'right'; g.fillStyle = '#0F2236'; g.fillText('CG', xc[0] - 8, xc[1] + 4); g.textAlign = 'left'; g.fillStyle = '#9A7300'; g.fillText('neutral point', xn[0] + 8, xn[1] + 12);
+    const xc = P(R.xcg, 0), xn = P(R.xnp, 0); g.fillStyle = '#222529'; g.beginPath(); g.arc(xc[0], xc[1], 4.5, 0, 7); g.fill(); g.fillStyle = '#D9A400'; g.beginPath(); g.arc(xn[0], xn[1], 4.5, 0, 7); g.fill();
+    g.textAlign = 'right'; g.fillStyle = '#222529'; g.fillText('CG', xc[0] - 8, xc[1] + 4); g.textAlign = 'left'; g.fillStyle = '#9A7300'; g.fillText('neutral point', xn[0] + 8, xn[1] + 12);
   }
   function draw() { if (!D || !A) return; const R = calc(); out(R); spanChart(R); polarChart(R); latChart(R); sync(); }
   function sync() { $('vlmAlv').textContent = n(S.al, 1) + '°'; $('vlmCgv').textContent = n(S.cg, 0) + '% MAC'; $('vlmItv').textContent = n(S.it, 1) + '°'; }

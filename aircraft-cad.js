@@ -56,7 +56,7 @@ let renderer = null;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { stage.classList.add('no-webgl'); }
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.01, 2000), root = new THREE.Group();
 root.rotation.x = -Math.PI / 2; scene.add(root);           /* model axes: x aft, y right wing, z up */
-scene.add(new THREE.HemisphereLight(0xE4EEFF, 0x1B2B40, 0.55));
+scene.add(new THREE.HemisphereLight(0xE4EEFF, 0x2D3036, 0.55));
 const key = new THREE.DirectionalLight(0xfff6ea, 2.4); scene.add(key); scene.add(key.target);
 const rim = new THREE.DirectionalLight(0x9CC6EE, 0.7); scene.add(rim);
 /* painted finish: clear-coated white with a navy and amber cheatline; the fin is navy */
@@ -64,7 +64,7 @@ const paint = (c, r) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r,
 const MAT = {
   wing: paint(0xE9EDF1, 0.38),
   'horizontal tail': paint(0xE9EDF1, 0.38),
-  'vertical tail': paint(0x1C3A63, 0.32),
+  'vertical tail': paint(0x3E434B, 0.32),
   fuselage: paint(0xFFFFFF, 0.32)
 };
 const meshes = new THREE.Group(), marks = new THREE.Group(), dress = new THREE.Group(); root.add(meshes); root.add(marks); root.add(dress);
@@ -103,11 +103,11 @@ function livery(pre) {
   x.fillStyle = '#F6F7F9'; x.fillRect(0, 0, W, H);
   x.fillStyle = '#C8CED6'; x.fillRect(0, Y(0.11), W, Y(0) - Y(0.11)); x.fillRect(0, Y(1), W, Y(0.89) - Y(1));
   const band = (v0, v1, col) => { x.fillStyle = col; x.fillRect(U(0.05), Y(v1), W, Y(v0) - Y(v1)); };
-  band(0.20, 0.232, '#1C3A63'); band(0.192, 0.198, '#F5A623'); band(0.768, 0.80, '#1C3A63'); band(0.802, 0.808, '#F5A623');
+  band(0.20, 0.232, '#3E434B'); band(0.192, 0.198, '#F5A623'); band(0.768, 0.80, '#3E434B'); band(0.802, 0.808, '#F5A623');
   x.strokeStyle = 'rgba(110,122,136,.32)'; x.lineWidth = 2;
   for (let u = 0.08; u < 0.97; u += 0.07) { x.beginPath(); x.moveTo(U(u), 0); x.lineTo(U(u), H); x.stroke(); }
   [0.14, 0.36, 0.64, 0.86].forEach(v => { x.beginPath(); x.moveTo(0, Y(v)); x.lineTo(W, Y(v)); x.stroke(); });
-  const glass = '#16212E';
+  const glass = '#212428';
   if (pre === 'jet') {
     for (let u = 0.24; u < 0.58; u += 0.032) [0.262, 0.738].forEach(v => { x.fillStyle = glass; x.beginPath(); x.ellipse(U(u), Y(v), 13, 19, 0, 0, 7); x.fill(); });
     /* one wrap-around windshield with frames, then the side cockpit windows */
@@ -119,7 +119,7 @@ function livery(pre) {
     [0.31, 0.69].forEach(v => { x.beginPath(); x.roundRect ? x.roundRect(U(0.2), Y(v + 0.055), U(0.12), Y(v - 0.03) - Y(v + 0.055), 18) : x.rect(U(0.2), Y(v + 0.055), U(0.12), Y(v - 0.03) - Y(v + 0.055)); x.fill(); });
     x.beginPath(); x.moveTo(U(0.16), Y(0.38)); x.lineTo(U(0.2), Y(0.36)); x.lineTo(U(0.2), Y(0.64)); x.lineTo(U(0.16), Y(0.62)); x.closePath(); x.fill(); }
   if (pre !== 'uav') {
-    x.font = '700 64px Archivo, Arial, sans-serif'; x.fillStyle = '#1C3A63'; x.textBaseline = 'middle'; x.textAlign = 'center';
+    x.font = '700 64px Archivo, Arial, sans-serif'; x.fillStyle = '#3E434B'; x.textBaseline = 'middle'; x.textAlign = 'center';
     x.save(); x.translate(U(0.75), Y(0.285)); x.scale(-1, 1); x.fillText('VT-VYD', 0, 0); x.restore();
     x.save(); x.translate(U(0.75), Y(0.715)); x.scale(1, -1); x.fillText('VT-VYD', 0, 0); x.restore();
   }
@@ -132,12 +132,12 @@ function dressUp() {
   if (!D.fus.show) return;
   const R = D.fus.d / 2, xN = -D.fus.nose, xT = D.ht.arm + Math.max(D.ht.cr, D.vt.cr) * 1.08, L = xT - xN;
   const metal = new THREE.MeshStandardMaterial({ color: 0xA9B1BA, metalness: 0.85, roughness: 0.3 }), dark = new THREE.MeshStandardMaterial({ color: 0x23272D, metalness: 0.3, roughness: 0.55 }), rubber = new THREE.MeshStandardMaterial({ color: 0x15171A, roughness: 0.9 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0x0E1B29, roughness: 0.04, metalness: 0.1, clearcoat: 1, transparent: true, opacity: 0.82 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x1B1D20, roughness: 0.04, metalness: 0.1, clearcoat: 1, transparent: true, opacity: 0.82 });
   const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = true; dress.add(m); return m; };
   const along = g => { g.rotateZ(Math.PI / 2); return g; };   /* cylinder axis from model y to model x */
   if (PRE === 'trainer' || PRE === 'uav') {
     prop = new THREE.Group(); const pusher = PRE === 'uav', px = pusher ? xT + R * 0.25 : xN - R * 0.08, dia = (PRE === 'uav' ? 2.2 : 2.6) * R;
-    const sp = new THREE.Mesh(new THREE.ConeGeometry(R * 0.26, R * 0.55, 32), PRE === 'uav' ? dark : paint(0x1C3A63, 0.3)); sp.rotation.z = pusher ? -Math.PI / 2 : Math.PI / 2; sp.position.x = pusher ? R * 0.22 : -R * 0.22; prop.add(sp);
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(R * 0.26, R * 0.55, 32), PRE === 'uav' ? dark : paint(0x3E434B, 0.3)); sp.rotation.z = pusher ? -Math.PI / 2 : Math.PI / 2; sp.position.x = pusher ? R * 0.22 : -R * 0.22; prop.add(sp);
     [0, Math.PI].forEach(a => { const b = new THREE.Mesh(new THREE.BoxGeometry(R * 0.045, dia / 2 * 0.92, R * 0.17), dark); b.position.y = dia / 4; const h = new THREE.Group(); h.add(b); b.rotation.y = 0.35; h.rotation.x = a; prop.add(h); });
     const disc = new THREE.Mesh(new THREE.CircleGeometry(dia / 2, 48), new THREE.MeshBasicMaterial({ color: 0x8C96A3, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide })); disc.rotation.y = Math.PI / 2; prop.add(disc);
     add(prop, px, 0, pusher ? R * 0.35 : 0);
@@ -194,7 +194,7 @@ function rebuildScene() {
   const first = !grid; center.copy(sph.center); const oldR = fitR; fitR = sph.radius;
   if (grid) { scene.remove(grid); grid.geometry.dispose(); }
   const gs = Math.pow(10, Math.ceil(Math.log10(fitR * 3)));
-  grid = new THREE.GridHelper(gs, 20, 0x2E4E6E, 0x183049); grid.material.transparent = true; grid.material.opacity = 0.55;
+  grid = new THREE.GridHelper(gs, 20, 0x464B53, 0x303339); grid.material.transparent = true; grid.material.opacity = 0.55;
   const db = new THREE.Box3().setFromObject(dress), onWheels = PRE === 'trainer' && D.fus.show && !db.isEmpty();
   grid.position.set(center.x, onWheels ? db.min.y : box.min.y - fitR * 0.25, center.z); scene.add(grid); groundAt(grid.position.y + 0.001);
   if (first || Math.abs(oldR - fitR) / fitR > 0.35) setView(view, !first); else controls.target.copy(center);
@@ -287,7 +287,7 @@ function drawPlan() {
   /* span dimension */
   g.strokeStyle = '#4E6277'; g.lineWidth = 1; g.beginPath(); g.moveTo(X(-s), 14); g.lineTo(X(s), 14); g.moveTo(X(-s), 9); g.lineTo(X(-s), 19); g.moveTo(X(s), 9); g.lineTo(X(s), 19); g.stroke();
   g.fillStyle = '#fff'; const lab = 'span ' + len(P.b); g.font = FONT(12); const tw = g.measureText(lab).width; g.fillRect(ox - tw / 2 - 5, 6, tw + 10, 16);
-  g.fillStyle = '#0F2236'; g.textAlign = 'center'; g.fillText(lab, ox, 18);
+  g.fillStyle = '#222529'; g.textAlign = 'center'; g.fillText(lab, ox, 18);
 
 }
 function drawSec() {
@@ -296,9 +296,9 @@ function drawSec() {
   const draw = (af, c, tw, fill, stroke) => { const ct = Math.cos(tw * D2R), st = Math.sin(tw * D2R); g.beginPath();
     af.loop.forEach((p, i) => { const dx = (p[0] - 0.25) * c, dz = p[1] * c, x = dx * ct + dz * st, z = -dx * st + dz * ct; i ? g.lineTo(ox + x * sc, oy - z * sc) : g.moveTo(ox + x * sc, oy - z * sc); });
     g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke(); };
-  g.strokeStyle = 'rgba(24,52,77,.2)'; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(10, oy); g.lineTo(w - 10, oy); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = 'rgba(50,54,59,.2)'; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(10, oy); g.lineTo(w - 10, oy); g.stroke(); g.setLineDash([]);
   draw(rA, P.cr, 0, 'rgba(31,111,184,.10)', '#1F6FB8'); draw(tA, P.cr * P.lam, P.twist, 'rgba(30,158,122,.14)', '#1E9E7A');
-  g.fillStyle = '#0F2236'; g.beginPath(); g.arc(ox, oy, 3, 0, 7); g.fill();
+  g.fillStyle = '#222529'; g.beginPath(); g.arc(ox, oy, 3, 0, 7); g.fill();
   g.font = FONT(12.5); g.textAlign = 'left';
   g.fillStyle = '#1F6FB8'; g.fillText(`Root: NACA ${rA.code}, chord ${len(P.cr)}, ${n(rA.t * 100, 0)}% thick`, 12, 22);
   g.fillStyle = '#1E9E7A'; g.fillText(`Tip: NACA ${tA.code}, chord ${len(P.cr * P.lam)}, twist ${n(P.twist, 2)}°`, 12, 42);
@@ -329,7 +329,7 @@ async function pdf() {
   let y = 30;
   if (renderer) {
     renderer.render(scene, camera); const o = document.createElement('canvas'); o.width = canvas.width; o.height = canvas.height; const c = o.getContext('2d');
-    const gr = c.createRadialGradient(o.width / 2, o.height * 0.18, 0, o.width / 2, o.height * 0.18, o.width * 0.75); gr.addColorStop(0, '#1A3D63'); gr.addColorStop(0.55, '#0B1E35'); gr.addColorStop(1, '#06101E');
+    const gr = c.createRadialGradient(o.width / 2, o.height * 0.18, 0, o.width / 2, o.height * 0.18, o.width * 0.75); gr.addColorStop(0, '#3D424A'); gr.addColorStop(0.55, '#1F2226'); gr.addColorStop(1, '#121315');
     c.fillStyle = gr; c.fillRect(0, 0, o.width, o.height); c.drawImage(canvas, 0, 0);
     const img = o.toDataURL('image/jpeg', 0.9), r = o.height / o.width, iw = 180; d.addImage(img, 'JPEG', 15, y, iw, iw * r); y += iw * r + 5; }
   const pc = $('plan'), pr = pc.height / pc.width, pw = 100; d.addImage(pc.toDataURL('image/png'), 'PNG', 15, y, pw, pw * pr);

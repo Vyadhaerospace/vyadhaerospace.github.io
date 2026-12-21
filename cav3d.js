@@ -15,7 +15,7 @@ function init() {
   const cv = $('cv3'); let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); } catch (e) { return false; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, SMALL ? 1.5 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true;
   const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.45;
-  scene.background = new THREE.Color(0x05090F);
+  scene.background = new THREE.Color(0x0A0B0C);
   const camera = new THREE.PerspectiveCamera(34, 1, 0.02, 100), controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.enablePan = false; controls.maxPolarAngle = Math.PI * 0.55;
   cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) e.stopImmediatePropagation(); }, { capture: true });
   scene.add(new THREE.HemisphereLight(0x9FB6D0, 0x101010, 0.35));
@@ -34,7 +34,7 @@ function init() {
   [-1, 1].forEach(sz => { fr(0.5, -0.04, sz * (D / 2 + 0.03), 1.12, 0.04, 0.04); fr(-0.04, 0.48, sz * (D / 2 + 0.03), 0.04, 1.0, 0.04); fr(1.04, 0.48, sz * (D / 2 + 0.03), 0.04, 1.0, 0.04); });
   [-1, 1].forEach(sx => fr(0.5 + sx * 0.54, -0.04, 0, 0.04, 0.04, D + 0.1));
   /* matte black card behind the tank, as in a PIV set-up, for contrast */
-  const card = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.75), new THREE.MeshStandardMaterial({ color: 0x030405, roughness: 1 })); card.position.set(0.5, 0.42, -D / 2 - 0.2); tank.add(card);
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.75), new THREE.MeshStandardMaterial({ color: 0x090A0B, roughness: 1 })); card.position.set(0.5, 0.42, -D / 2 - 0.2); tank.add(card);
   /* edge glow where the sheet meets the glass */
   [[0.5, 0.004, 1, 0.006], [0.004, 0.5, 0.006, 1], [0.996, 0.5, 0.006, 1]].forEach(([x, y, w, h]) => { const e = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0x39FF6A, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })); e.position.set(x, y, 0); tank.add(e); });
   /* the lid: a belt over two rollers, its stripes moving at the lid speed */
@@ -60,7 +60,7 @@ function init() {
   pts.frustumCulled = false; tank.add(pts); T.pts = pts; T.pos = pos; T.seg = seg; T.col = col; T.life = life; T.NP = NP;
   /* PIV camera on a tripod */
   const cam = new THREE.Group(), body = box(0.22, 0.16, 0.2, dark); cam.add(body); const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.16, 24), dark); lens.rotation.x = Math.PI / 2; lens.position.z = -0.17; cam.add(lens);
-  const glassL = new THREE.Mesh(new THREE.CircleGeometry(0.045, 24), new THREE.MeshPhysicalMaterial({ color: 0x223355, metalness: 0.2, roughness: 0.05, clearcoat: 1 })); glassL.position.z = -0.251; glassL.rotation.y = Math.PI; cam.add(glassL);
+  const glassL = new THREE.Mesh(new THREE.CircleGeometry(0.045, 24), new THREE.MeshPhysicalMaterial({ color: 0x3A3F46, metalness: 0.2, roughness: 0.05, clearcoat: 1 })); glassL.position.z = -0.251; glassL.rotation.y = Math.PI; cam.add(glassL);
   [0, 2.1, 4.2].forEach(a => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, 0.62, 8), alu); l.position.set(Math.sin(a) * 0.12, -0.38, Math.cos(a) * 0.12); l.rotation.set(Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3); cam.add(l); });
   cam.position.set(1.55, 0.05, 0.75); cam.rotation.y = 0.9; tank.add(cam);
   /* laptop on the bench with the processed vector field (the page's 2D field) */

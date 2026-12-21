@@ -61,7 +61,7 @@ function draw(g, W, H, X) {
   const { K, s, B, t, MOB, recording, rec } = X, p = ply(B, s.m), ang = LAY[s.l].a, L = laminate(p, ang, B.t), Nf = L.path[L.path.length - 1][0];
   K.bg(W, H); const cx = W * (MOB ? 0.4 : 0.33), top = H * 0.08, bot = H * 0.92, cw = MOB ? 70 : 80;
   const f = recording ? Math.min(1, rec / 2.2) : 0, N = f * Nf, e = at(L.path, Math.min(N, Nf * 0.999)) || [0, 0], broke = recording && rec > 2.25;
-  /* frame and grips */ g.fillStyle = '#22405F'; g.fillRect(cx - 170, top, 30, bot - top); g.fillRect(cx + 140, top, 30, bot - top); g.fillRect(cx - 170, top, 340, 40); g.fillRect(cx - 170, bot - 40, 340, 40);
+  /* frame and grips */ g.fillStyle = '#3F444C'; g.fillRect(cx - 170, top, 30, bot - top); g.fillRect(cx + 140, top, 30, bot - top); g.fillRect(cx - 170, top, 340, 40); g.fillRect(cx - 170, bot - 40, 340, 40);
   const gl = e[0] * 6000, yT = top + 60 - gl, yB = bot - 60; g.fillStyle = '#5F7790'; g.fillRect(cx - 60, yT - 50, 120, 70); g.fillRect(cx - 60, yB - 20, 120, 70);
   /* coupon */ const cwid = cw * (1 + e[1] * 40); const cpTop = yT + 20, cpBot = yB - 20, mid = (cpTop + cpBot) / 2;
   const cg = g.createLinearGradient(cx - cwid / 2, 0, cx + cwid / 2, 0); cg.addColorStop(0, s.m === 'cf' ? '#1A1F26' : '#C9D3CB'); cg.addColorStop(0.5, s.m === 'cf' ? '#3A4350' : '#EEF3EC'); cg.addColorStop(1, s.m === 'cf' ? '#1A1F26' : '#C9D3CB'); g.fillStyle = cg;

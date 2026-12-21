@@ -32,7 +32,7 @@ renderer.localClippingEnabled = true;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 2, 0.001, 1e6), controls = new OrbitControls(camera, cv); controls.enableDamping = !RM;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6)); const key = new THREE.DirectionalLight(0xffffff, 1.3); camera.add(key); key.position.set(0.4, 0.6, 1); scene.add(camera);
 const root = new THREE.Group(); scene.add(root);
-const bgTop = new THREE.Color('#0B1A2C'), bgBot = new THREE.Color('#1D3554');
+const bgTop = new THREE.Color('#1B1D20'), bgBot = new THREE.Color('#383C43');
 { const c = document.createElement('canvas'); c.width = 2; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#' + bgTop.getHexString()); gr.addColorStop(1, '#' + bgBot.getHexString()); g.fillStyle = gr; g.fillRect(0, 0, 2, 256); scene.background = new THREE.CanvasTexture(c); }
 const marker = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff })); marker.visible = false; scene.add(marker);
 let need = true, demoNext = false; const kick = () => { need = true; };
@@ -78,7 +78,7 @@ function build(b) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   b.mesh = new THREE.Mesh(g, mat); b.mesh.userData.b = b; b.mesh.userData.kind = 'surf';
   const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.BufferAttribute(b.surf.edges, 3));
-  b.lines = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0x0B1A2C, transparent: true, opacity: 0.45 }));
+  b.lines = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0x1B1D20, transparent: true, opacity: 0.45 }));
   b.grp = new THREE.Group(); b.grp.add(b.mesh, b.lines); root.add(b.grp); b.scal = new Float32Array(b.surf.pos.length / 3);
 }
 /* ---------- colouring ---------- */
@@ -100,7 +100,7 @@ function recolor() {
 function style() {
   const slicing = S.slice && S.blocks.some(q => q.sl);
   S.blocks.forEach(b => { b.grp.visible = b.visible; const m = b.mesh.material, op = slicing && b.surf.d3 ? (S.outer ? Math.min(S.opacity, 0.18) : 0) : S.opacity;
-    m.transparent = op < 1; m.opacity = op; m.depthWrite = op >= 1; b.mesh.visible = S.mode !== 'wire' && op > 0; b.lines.visible = S.mode !== 'surf' && !(slicing && b.surf.d3); b.lines.material.opacity = S.mode === 'wire' ? 0.9 : 0.45; b.lines.material.color.set(S.mode === 'wire' ? 0xC9D7E5 : 0x0B1A2C); m.needsUpdate = true;
+    m.transparent = op < 1; m.opacity = op; m.depthWrite = op >= 1; b.mesh.visible = S.mode !== 'wire' && op > 0; b.lines.visible = S.mode !== 'surf' && !(slicing && b.surf.d3); b.lines.material.opacity = S.mode === 'wire' ? 0.9 : 0.45; b.lines.material.color.set(S.mode === 'wire' ? 0xC9D7E5 : 0x1B1D20); m.needsUpdate = true;
     if (b.sm) b.sm.visible = S.slice && b.visible; });
   kick();
 }
@@ -109,7 +109,7 @@ function legend() {
   const c = $('leg'), dpr = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); if (!S.field || !S.blocks.length) return;
   const f = fieldKeys().find(k => k.id === S.field); if (!f) return; const bw = Math.min(260, w - 40), x = 16, y = h - 44;
-  const gr = g.createLinearGradient(x, 0, x + bw, 0); CM[S.cmap].forEach((col, i, a) => gr.addColorStop(i / (a.length - 1), col)); g.fillStyle = 'rgba(6,16,30,.72)'; g.beginPath(); g.roundRect ? g.roundRect(x - 10, y - 26, bw + 20, 62, 8) : g.rect(x - 10, y - 26, bw + 20, 62); g.fill();
+  const gr = g.createLinearGradient(x, 0, x + bw, 0); CM[S.cmap].forEach((col, i, a) => gr.addColorStop(i / (a.length - 1), col)); g.fillStyle = 'rgba(18,19,21,.72)'; g.beginPath(); g.roundRect ? g.roundRect(x - 10, y - 26, bw + 20, 62, 8) : g.rect(x - 10, y - 26, bw + 20, 62); g.fill();
   g.fillStyle = gr; g.fillRect(x, y, bw, 9); g.fillStyle = '#E6EEF6'; g.font = `12.5px ${FONT}`; g.textAlign = 'left';
   g.fillText(`${f.name}${f.nc > 1 ? (S.comp === 'mag' ? ' magnitude' : ' ' + 'XYZ'[+S.comp]) : ''} (${f.at === 'P' ? 'point' : 'cell'} data)`, x, y - 8);
   g.font = `11.5px ${FONT}`; g.fillStyle = '#C9D7E5'; [0, 0.5, 1].forEach(t => { g.textAlign = t === 0 ? 'left' : t === 1 ? 'right' : 'center'; g.fillText(fmt(S.lo + (S.hi - S.lo) * t), x + bw * t, y + 23); });
@@ -172,7 +172,7 @@ function plotLine() { const c = $('chL'), g = c.getContext('2d'), Wd = c.width, 
   const x = Array.from({ length: NL }, (_, i) => LN.pts[3 * i + S.lax]), ok = [...v].filter(isFinite); if (!ok.length) { $('lninfo').textContent = 'The line misses the mesh. Move it with the two sliders.'; return; }
   let lo = Math.min(...ok), hi = Math.max(...ok); if (hi - lo < 1e-30) { lo -= 1; hi += 1; } const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
   const L = 64, R = 16, T = 14, B = 40, X = t => L + (t - x[0]) / (x[NL - 1] - x[0] || 1) * (Wd - L - R), Y = t => H - B - (t - lo) / (hi - lo) * (H - B - T);
-  g.font = `12px ${FONT}`; g.fillStyle = '#4E6277'; g.strokeStyle = 'rgba(24,52,77,.12)'; g.lineWidth = 1;
+  g.font = `12px ${FONT}`; g.fillStyle = '#4E6277'; g.strokeStyle = 'rgba(50,54,59,.12)'; g.lineWidth = 1;
   const ticks = (a, z, n) => { const raw = (z - a) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => (z - a) / k <= n + 1) || 10 * p, o = []; for (let t = Math.ceil(a / st) * st; t <= z + 1e-12 * Math.abs(z); t += st) o.push(+t.toPrecision(12)); return o; };
   ticks(lo, hi, 5).forEach(t => { g.beginPath(); g.moveTo(L, Y(t)); g.lineTo(Wd - R, Y(t)); g.stroke(); g.textAlign = 'right'; g.fillText(fmt(t), L - 6, Y(t) + 4); });
   ticks(Math.min(x[0], x[NL - 1]), Math.max(x[0], x[NL - 1]), 6).forEach(t => { g.textAlign = 'center'; g.fillText(fmt(t), X(t), H - B + 16); });

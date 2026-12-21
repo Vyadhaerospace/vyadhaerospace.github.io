@@ -24,7 +24,7 @@ function npFit(all) { const seen = new Set(), pts = []; all.forEach(o => { if (s
 
 function draw(g, W, H, X) {
   const { K, s, B, t, MOB } = X, l = L0(s.load), CL = CLof(l.W, s.ias), de = trim(B, l.h, CL), al = CL / 4.6 / D2R - 1.5;   /* body attitude for level flight */
-  const sk = g.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, '#1C4E86'); sk.addColorStop(0.62, '#7FB2DE'); sk.addColorStop(0.63, '#5E7D5B'); sk.addColorStop(1, '#3F5A3E'); g.fillStyle = sk; g.fillRect(0, 0, W, H);
+  const sk = g.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, '#464B53'); sk.addColorStop(0.62, '#7FB2DE'); sk.addColorStop(0.63, '#5E7D5B'); sk.addColorStop(1, '#3F5A3E'); g.fillStyle = sk; g.fillRect(0, 0, W, H);
   /* clouds drifting past at the airspeed */ for (let i = 0; i < 6; i++) { const x = ((i * 260 + t * s.ias * 0.9) % (W + 300) + W + 300) % (W + 300) - 150, y = H * (0.12 + 0.08 * (i % 3)); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(x, y, 70, 14, 0, 0, 7); g.ellipse(x + 40, y - 8, 46, 12, 0, 0, 7); g.fill(); }
   /* the aircraft, side view: high wing, tricycle gear retracted out of view */
   const cx = W * (MOB ? 0.45 : 0.34), cy = H * 0.4, sc = MOB ? 2.3 : 2.6; g.save(); g.translate(cx, cy); g.rotate(al * D2R); g.scale(sc, sc);
@@ -36,13 +36,13 @@ function draw(g, W, H, X) {
   g.fillStyle = '#5F7790'; g.beginPath(); g.ellipse(-63, -2, 2.2, 9 + 2 * Math.sin(t * 60), 0, 0, 7); g.fill(); g.restore();
   K.text(`Elevator ${num(de, 1)}° (drawn ×2) · body attitude ${num(al, 1)}°`, cx - 120, cy + 70, { size: 13, c: '#F4F7FA' });
   /* instruments */ const px = MOB ? W * 0.06 : W * 0.68, py = MOB ? H * 0.66 : H * 0.1, pw = MOB ? W * 0.88 : W * 0.29, ph = MOB ? H * 0.31 : H * 0.8;
-  g.fillStyle = 'rgba(12,22,34,.92)'; g.fillRect(px, py, pw, ph); g.strokeStyle = '#2B3B4C'; g.lineWidth = 2; g.strokeRect(px, py, pw, ph);
-  const ar = MOB ? 70 : 82, ax = px + (MOB ? ar + 24 : pw / 2), ay = py + ar + 26; g.fillStyle = '#0A0F14'; g.beginPath(); g.arc(ax, ay, ar, 0, 7); g.fill(); g.strokeStyle = '#3B4B5C'; g.lineWidth = 3; g.stroke();
+  g.fillStyle = 'rgba(23,24,27,.92)'; g.fillRect(px, py, pw, ph); g.strokeStyle = '#3A3F46'; g.lineWidth = 2; g.strokeRect(px, py, pw, ph);
+  const ar = MOB ? 70 : 82, ax = px + (MOB ? ar + 24 : pw / 2), ay = py + ar + 26; g.fillStyle = '#0F1012'; g.beginPath(); g.arc(ax, ay, ar, 0, 7); g.fill(); g.strokeStyle = '#464B53'; g.lineWidth = 3; g.stroke();
   const ang = v => (-90 + (v - 40) / 140 * 320) * D2R, arc = (a, b, c, w, rr) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(ax, ay, rr, ang(a), ang(b)); g.stroke(); };
   arc(41, 85, '#F4F7FA', 5, ar - 14); arc(50, 129, '#2FB35A', 6, ar - 8); arc(129, 163, '#F5C46A', 6, ar - 8); g.strokeStyle = '#E03A3A'; g.lineWidth = 3; g.beginPath(); g.moveTo(ax + Math.cos(ang(163)) * (ar - 14), ay + Math.sin(ang(163)) * (ar - 14)); g.lineTo(ax + Math.cos(ang(163)) * (ar - 2), ay + Math.sin(ang(163)) * (ar - 2)); g.stroke();
   g.fillStyle = '#F4F7FA'; g.font = K.F(11); g.textAlign = 'center'; g.textBaseline = 'middle'; for (let v = 40; v <= 180; v += 20) { const a = ang(v); g.fillText(v, ax + Math.cos(a) * (ar - 28), ay + Math.sin(a) * (ar - 28)); }
   const na = ang(s.ias + 0.6 * Math.sin(t * 1.3)); g.strokeStyle = '#F4F7FA'; g.lineWidth = 3; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + Math.cos(na) * (ar - 12), ay + Math.sin(na) * (ar - 12)); g.stroke(); g.textBaseline = 'alphabetic'; K.text('KNOTS', ax, ay + 30, { size: 11, align: 'center', c: '#9FB6CC' });
-  const ex = MOB ? ax + ar + 40 : px + 26, ey = MOB ? py + 30 : ay + ar + 40, ew = MOB ? pw - (ax + ar + 40 - px) - 20 : pw - 52; K.text('Elevator position (° , down +)', ex, ey - 6, { size: 12 }); g.fillStyle = '#16232F'; g.fillRect(ex, ey, ew, 24);
+  const ex = MOB ? ax + ar + 40 : px + 26, ey = MOB ? py + 30 : ay + ar + 40, ew = MOB ? pw - (ax + ar + 40 - px) - 20 : pw - 52; K.text('Elevator position (° , down +)', ex, ey - 6, { size: 12 }); g.fillStyle = '#222529'; g.fillRect(ex, ey, ew, 24);
   for (let d = -15; d <= 15; d += 5) { const xx = ex + (d + 15) / 30 * ew; g.fillStyle = '#5F7790'; g.fillRect(xx - 0.5, ey, 1, 24); K.text(String(d), xx, ey + 40, { size: 11, align: 'center' }); }
   g.fillStyle = '#F5A623'; g.fillRect(ex + (Math.max(-15, Math.min(15, de + B.z)) + 15) / 30 * ew - 3, ey - 4, 6, 32);
   K.lcd(MOB ? ex : px + 26, MOB ? ey + 58 : ey + 74, MOB ? ew : pw - 52, num(l.W, 0) + ' kg', 'Weight from the fuel log', { h: 36 });

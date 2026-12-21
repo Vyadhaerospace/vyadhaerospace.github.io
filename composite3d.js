@@ -26,7 +26,7 @@ function fibreTex(kind) {
 function plyTex(kind, angle, rx, ry) { const t = fibreTex(kind).clone(); t.needsUpdate = true; t.center.set(0.5, 0.5); t.rotation = angle * Math.PI / 180; t.repeat.set(rx, ry); return t; }
 function label(text, sub) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
-  g.fillStyle = 'rgba(6,16,30,.78)'; g.beginPath(); g.roundRect(2, 8, 252, 48, 10); g.fill();
+  g.fillStyle = 'rgba(18,19,21,.78)'; g.beginPath(); g.roundRect(2, 8, 252, 48, 10); g.fill();
   g.fillStyle = '#fff'; g.font = '600 24px Archivo, system-ui, sans-serif'; g.textBaseline = 'middle'; g.fillText(text, 14, 32);
   if (sub) { g.fillStyle = '#9FB6CC'; g.font = '20px Archivo, system-ui, sans-serif'; g.fillText(sub, 132, 33); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
@@ -46,7 +46,7 @@ function init() {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, SMALL ? 1.5 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.85;
-  const bc = document.createElement('canvas'); bc.width = 4; bc.height = 256; const bx = bc.getContext('2d'), bg = bx.createLinearGradient(0, 0, 0, 256); bg.addColorStop(0, '#1B2F45'); bg.addColorStop(0.6, '#0F1E30'); bg.addColorStop(1, '#0A1522'); bx.fillStyle = bg; bx.fillRect(0, 0, 4, 256);
+  const bc = document.createElement('canvas'); bc.width = 4; bc.height = 256; const bx = bc.getContext('2d'), bg = bx.createLinearGradient(0, 0, 0, 256); bg.addColorStop(0, '#2F3339'); bg.addColorStop(0.6, '#1F2125'); bg.addColorStop(1, '#16171A'); bx.fillStyle = bg; bx.fillRect(0, 0, 4, 256);
   const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace; scene.background = bt;
   const camera = new THREE.PerspectiveCamera(34, 2, 0.02, 100), controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.enablePan = false; controls.maxPolarAngle = Math.PI * 0.52;
   cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) e.stopImmediatePropagation(); }, { capture: true });
@@ -55,7 +55,7 @@ function init() {
   const kc = key.shadow.camera; kc.left = -4; kc.right = 4; kc.top = 4; kc.bottom = -4; kc.near = 0.5; kc.far = 20; scene.add(key);
   const rim = new THREE.DirectionalLight(0x8FB8FF, 0.9); rim.position.set(4, 3, -4); scene.add(rim);
   const fill = new THREE.DirectionalLight(0xFFFFFF, 0.6); fill.position.set(1, 2, 6); scene.add(fill);
-  const fc = document.createElement('canvas'); fc.width = fc.height = 512; const fx = fc.getContext('2d'), fg = fx.createRadialGradient(256, 256, 0, 256, 256, 256); fg.addColorStop(0, '#2B3A4D'); fg.addColorStop(0.5, '#17243A'); fg.addColorStop(1, '#0A1522'); fx.fillStyle = fg; fx.fillRect(0, 0, 512, 512);
+  const fc = document.createElement('canvas'); fc.width = fc.height = 512; const fx = fc.getContext('2d'), fg = fx.createRadialGradient(256, 256, 0, 256, 256, 256); fg.addColorStop(0, '#3B4047'); fg.addColorStop(0.5, '#282B30'); fg.addColorStop(1, '#16171A'); fx.fillStyle = fg; fx.fillRect(0, 0, 512, 512);
   fx.strokeStyle = 'rgba(160,190,230,.05)'; for (let i = 0; i <= 512; i += 8) { fx.beginPath(); fx.moveTo(i, 0); fx.lineTo(i, 512); fx.stroke(); fx.beginPath(); fx.moveTo(0, i); fx.lineTo(512, i); fx.stroke(); }
   const ft = new THREE.CanvasTexture(fc); ft.colorSpace = THREE.SRGBColorSpace;
   const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 64), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.7, metalness: 0.15 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
@@ -110,7 +110,7 @@ function updateStack(V) {
 function buildRig(V) {
   if (G.rig) { G.scene.remove(G.rig.grp); G.rig.grp.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   const grp = new THREE.Group(), kind = V.P.mats[0].kind || 'carbon', bend = V.S.load === 'bending';
-  const paint = new THREE.MeshPhysicalMaterial({ color: 0x2C4A6B, roughness: 0.4, metalness: 0.2, clearcoat: 0.6 }), chrome = new THREE.MeshPhysicalMaterial({ color: 0xDDE3EA, roughness: 0.12, metalness: 1 });
+  const paint = new THREE.MeshPhysicalMaterial({ color: 0x464B53, roughness: 0.4, metalness: 0.2, clearcoat: 0.6 }), chrome = new THREE.MeshPhysicalMaterial({ color: 0xDDE3EA, roughness: 0.12, metalness: 1 });
   const steel = new THREE.MeshStandardMaterial({ color: 0x8C949C, roughness: 0.35, metalness: 0.9 }), dark = new THREE.MeshStandardMaterial({ color: 0x23282F, roughness: 0.6, metalness: 0.4 });
   const tabM = new THREE.MeshStandardMaterial({ color: 0x9FB89A, roughness: 0.55 });
   const faceTex = plyTex(kind, V.P.plies[0], 0.6, 6), coupM = new THREE.MeshPhysicalMaterial({ map: faceTex, roughness: kind === 'carbon' ? 0.3 : 0.45, metalness: kind === 'carbon' ? 0.25 : 0, clearcoat: 0.7, clearcoatRoughness: 0.2, emissive: 0x000000 });

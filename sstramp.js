@@ -3,8 +3,8 @@
    W A S D or the arrow keys, drag to look; near a part, a card says what it does. One unit is one metre. */
 import * as THREE from './three.module.min.js?v=4d8e72af';
 import { RoundedBoxGeometry } from './RoundedBoxGeometry.js?v=e8211bd7';
-import { buildSST, radius } from './sst3d.js?v=9f4e087d';
-import { standing, peopleMaterials, PALETTE } from './people3d.js?v=ba4c25e5';
+import { buildSST, radius } from './sst3d.js?v=f8dfe008';
+import { standing, peopleMaterials, PALETTE } from './people3d.js?v=66153410';
 import { makePost, loadSky } from './sstpost.js?v=d6a45d68';
 
 const $ = id => document.getElementById(id), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,7 +30,7 @@ function concrete() {
 }
 function asphalt() { const [c, g] = canvas(256, 256); g.fillStyle = '#55585C'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${Math.random() * 0.08})`; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } return tex(c, 300, 300); }
 function facade() {
-  const [c, g] = canvas(1024, 512), gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#9FB7CC'); gr.addColorStop(0.45, '#56708A'); gr.addColorStop(1, '#2E3E50'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+  const [c, g] = canvas(1024, 512), gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#9FB7CC'); gr.addColorStop(0.45, '#56708A'); gr.addColorStop(1, '#3E434A'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
   for (let i = 0; i < 26; i++) { const x = Math.random() * 1024, y = 150 + Math.random() * 330, w = 30 + Math.random() * 120; g.fillStyle = `rgba(255,226,170,${0.08 + Math.random() * 0.12})`; g.fillRect(x, y, w, 18 + Math.random() * 40); }
   g.fillStyle = '#2A3036'; for (let x = 0; x <= 1024; x += 128) g.fillRect(x - 3, 0, 6, 512); [0, 128, 256, 384, 508].forEach(y => g.fillRect(0, y - 3, 1024, 7));
   return tex(c, 20, 1);
@@ -84,7 +84,7 @@ function airport(scene) {
   const body = new THREE.Mesh(new THREE.BoxGeometry(36, 17, 260), [std(0xD8DADC, 0.7), std(0xD8DADC), std(0xD8DADC), std(0xD8DADC), std(0xD8DADC), std(0xD8DADC)]); body.position.set(18, 8.5, 0); term.add(body);
   const front = new THREE.Mesh(new THREE.PlaneGeometry(260, 14), glass); front.rotation.y = -Math.PI / 2; front.position.set(-0.05, 9.5, 0); term.add(front);
   term.add(place(new THREE.Mesh(new THREE.BoxGeometry(46, 0.8, 270), std(0xF2F3F4, 0.5)), 14, 17.4, 0)); term.add(place(new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.5, 260), std(0x8D9399, 0.8)), -0.3, 1.25, 0));
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(14, 2.2), new THREE.MeshBasicMaterial({ map: label('GATE 14', 512, 80, 54, '#FFFFFF', '#14365C') })); sign.rotation.y = -Math.PI / 2; sign.position.set(-0.4, 15.4, -16); term.add(sign);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(14, 2.2), new THREE.MeshBasicMaterial({ map: label('GATE 14', 512, 80, 54, '#FFFFFF', '#373B42') })); sign.rotation.y = -Math.PI / 2; sign.position.set(-0.4, 15.4, -16); term.add(sign);
   place(term, 62, 0, 0); scene.add(term);
   /* jet bridge: rotunda by the terminal, two telescopic tunnels, a wheeled support and the cab at the front door (left side) */
   const jb = new THREE.Group(), tunM = std(0xffffff, 0.5, 0.2, { map: tunnelTex() }), grey = std(0x9EA5AD, 0.55, 0.3), dark = std(0x30363D, 0.8);
@@ -99,16 +99,16 @@ function airport(scene) {
   /* pushback tug at the nose, with its tow bar on the nose gear */
   const tug = new THREE.Group(), tugM = std(0xE8E9EB, 0.45, 0.1), stripe = std(0xE3B417, 0.5);
   tug.add(place(new THREE.Mesh(new RoundedBoxGeometry(6.2, 1.3, 2.9, 3, 0.18), tugM), 0, 0.95, 0)); tug.add(place(new THREE.Mesh(new THREE.BoxGeometry(6.25, 0.22, 2.95), stripe), 0, 0.55, 0));
-  tug.add(place(new THREE.Mesh(new RoundedBoxGeometry(1.5, 1.1, 2.5, 2, 0.1), new THREE.MeshPhysicalMaterial({ color: 0x1D2833, roughness: 0.1, metalness: 0.4 })), 1.8, 2.1, 0));
+  tug.add(place(new THREE.Mesh(new RoundedBoxGeometry(1.5, 1.1, 2.5, 2, 0.1), new THREE.MeshPhysicalMaterial({ color: 0x272A2F, roughness: 0.1, metalness: 0.4 })), 1.8, 2.1, 0));
   [[-2.2, -1.45], [-2.2, 1.45], [2.2, -1.45], [2.2, 1.45]].forEach(([x, z]) => tug.add(place(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.45, 24).rotateX(Math.PI / 2), std(0x1B1C1E, 0.85)), x, 0.55, z)));
   place(tug, 25.6, 0, 0); scene.add(tug);
   scene.add(beam(new THREE.Vector3(22.4, 0.6, 0), new THREE.Vector3(17.9, 0.45, 0), 0.16, 0.16, std(0xE3B417, 0.5)));
   /* belt loader at the rear cargo door, a baggage-cart train and a ground power unit, on the right side */
   const bl = beam(new THREE.Vector3(-4.5, 0.9, 7.4), new THREE.Vector3(-1.2, 2.55, 2.4), 1.1, 0.35, std(0x2B3038, 0.8)); scene.add(bl);
   scene.add(place(new THREE.Mesh(new RoundedBoxGeometry(4.2, 1.0, 1.9, 2, 0.12), std(0xE8E9EB, 0.5)), -5.4, 0.85, 8.3, -0.6));
-  for (let i = 0; i < 3; i++) { const cart = new THREE.Group(), x = -9 - i * 3.6; cart.add(place(new THREE.Mesh(new RoundedBoxGeometry(3, 1.4, 1.6, 2, 0.06), std(0x5A6B80, 0.6)), 0, 1.1, 0)); cart.add(place(new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.08, 1.7), std(0x2D3A4A, 0.6)), 0, 1.85, 0));
+  for (let i = 0; i < 3; i++) { const cart = new THREE.Group(), x = -9 - i * 3.6; cart.add(place(new THREE.Mesh(new RoundedBoxGeometry(3, 1.4, 1.6, 2, 0.06), std(0x5A6B80, 0.6)), 0, 1.1, 0)); cart.add(place(new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.08, 1.7), std(0x3A3F46, 0.6)), 0, 1.85, 0));
     [-1.1, 1.1].forEach(dx => [-0.6, 0.6].forEach(dz => cart.add(place(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.15, 14).rotateX(Math.PI / 2), std(0x1B1C1E, 0.85)), dx, 0.22, dz))));
-    for (let b = 0; b < 4; b++) cart.add(place(new THREE.Mesh(new RoundedBoxGeometry(0.7, 0.45, 0.45, 2, 0.06), std([0x1F2933, 0x7A2E35, 0x3F5A4B, 0x6B7380][b], 0.7)), -0.9 + b * 0.6, 1.95, 0));
+    for (let b = 0; b < 4; b++) cart.add(place(new THREE.Mesh(new RoundedBoxGeometry(0.7, 0.45, 0.45, 2, 0.06), std([0x282B30, 0x7A2E35, 0x3F5A4B, 0x6B7380][b], 0.7)), -0.9 + b * 0.6, 1.95, 0));
     place(cart, x, 0, 10.2); scene.add(cart); }
   scene.add(place(new THREE.Mesh(new RoundedBoxGeometry(2.4, 1.6, 1.5, 2, 0.1), std(0x3D7A4E, 0.6)), 11, 0.85, 5.5));
   /* safety cones at the wing tips, the engines and the tail */
@@ -119,7 +119,7 @@ function airport(scene) {
   crew({ arms: 'point' }, 0xFF7A1A, 33, 3, Math.PI / 2); crew({ arms: 'side' }, 0xC7E23A, -6.8, 6.6, 2.4); crew({ arms: 'side' }, 0xFF7A1A, 28.6, -2.4, Math.PI / 2 + 0.3);
   /* the wider airport, in the haze: apron flood-light masts, a control tower and a hangar */
   for (let z = -90; z <= 90; z += 60) { const m = new THREE.Group(); m.add(place(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.4, 30, 12), std(0xB0B6BC, 0.5, 0.4)), 0, 15, 0)); m.add(place(new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 4), std(0x3A4048, 0.6)), 0, 30.4, 0)); place(m, 52, 0, z); scene.add(m); }
-  const tw = new THREE.Group(); tw.add(place(new THREE.Mesh(new THREE.CylinderGeometry(3, 4, 52, 20), std(0xD8DADC, 0.7)), 0, 26, 0)); tw.add(place(new THREE.Mesh(new THREE.CylinderGeometry(7, 5.5, 5, 20), new THREE.MeshPhysicalMaterial({ color: 0x24364A, roughness: 0.1, metalness: 0.5 })), 0, 55, 0)); tw.add(place(new THREE.Mesh(new THREE.CylinderGeometry(7.6, 7.6, 0.8, 20), std(0xE8E9EB, 0.5)), 0, 58, 0)); place(tw, 150, 0, -230); scene.add(tw);
+  const tw = new THREE.Group(); tw.add(place(new THREE.Mesh(new THREE.CylinderGeometry(3, 4, 52, 20), std(0xD8DADC, 0.7)), 0, 26, 0)); tw.add(place(new THREE.Mesh(new THREE.CylinderGeometry(7, 5.5, 5, 20), new THREE.MeshPhysicalMaterial({ color: 0x363A41, roughness: 0.1, metalness: 0.5 })), 0, 55, 0)); tw.add(place(new THREE.Mesh(new THREE.CylinderGeometry(7.6, 7.6, 0.8, 20), std(0xE8E9EB, 0.5)), 0, 58, 0)); place(tw, 150, 0, -230); scene.add(tw);
   const hg = new THREE.Mesh(new THREE.CylinderGeometry(40, 40, 120, 32, 1, false, 0, Math.PI), std(0xC9CED4, 0.7, 0.2)); hg.rotation.z = Math.PI / 2; hg.rotation.y = Math.PI / 2; hg.position.set(-260, 0, 260); scene.add(hg);
   return { tug };
 }

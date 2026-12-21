@@ -1,5 +1,5 @@
 /* Vyadh Rocket Lab: 3D launch scene. The rocket is built from the design inputs; the flight follows the page's simulation (stateAt). */
-import { makeStage, glowTexture, disposeGroup } from './lab3d.js?v=8f6210c3';
+import { makeStage, glowTexture, disposeGroup } from './lab3d.js?v=4e7eac7c';
 import { RoomEnvironment } from './RoomEnvironment.js?v=b5259152';
 const cv = document.getElementById('f3');
 try {
@@ -7,7 +7,7 @@ try {
   const { THREE, scene, camera, controls } = S;
   camera.far = 4000; camera.updateProjectionMatrix();
   /* instrumented launch range at dusk: graded sky, measured ground, range rings, distant ridges */
-  const skyU = { top: { value: new THREE.Color(0x0b2341) }, mid: { value: new THREE.Color(0x2a5d8f) }, bot: { value: new THREE.Color(0xe7a874) } };
+  const skyU = { top: { value: new THREE.Color(0x25282D) }, mid: { value: new THREE.Color(0x2a5d8f) }, bot: { value: new THREE.Color(0xe7a874) } };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1800, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
     vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: 'uniform vec3 top,mid,bot;varying vec3 p;void main(){float h=clamp(p.y,0.,1.);float sun=pow(max(0.,dot(normalize(vec3(-.8,.05,-.6)),p)),6.);vec3 c=mix(bot,mid,smoothstep(0.,.18,h));c=mix(c,top,smoothstep(.18,.75,h));c+=vec3(1.,.62,.32)*sun*.55*(1.-smoothstep(0.,.3,h));gl_FragColor=vec4(c,1.);}' }));
@@ -47,7 +47,7 @@ try {
     const l = label(r + ' m'); l.scale.set(r * .16, r * .04, 1); l.position.set(r * .7071, r * .025, r * .7071); scene.add(l); });
   /* two ridge lines on the horizon, lighter with distance */
   const rnd = (a => () => (a = (a * 16807) % 2147483647) / 2147483647)(7);
-  [[1450, 0x2b3446, 70, 150], [1150, 0x1c2433, 40, 95]].forEach(([R, c, h0, h1]) => { const n = 220, pos = [], idx = []; let y = h0;
+  [[1450, 0x383C43, 70, 150], [1150, 0x272A2E, 40, 95]].forEach(([R, c, h0, h1]) => { const n = 220, pos = [], idx = []; let y = h0;
     for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2; y = Math.max(h0 * .4, Math.min(h1, y + (rnd() - .5) * 22)); pos.push(Math.cos(a) * R, -2, Math.sin(a) * R, Math.cos(a) * R, y, Math.sin(a) * R); if (i < n) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
     const gm = new THREE.BufferGeometry(); gm.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gm.setIndex(idx);
     scene.add(new THREE.Mesh(gm, new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, fog: true }))); });
@@ -70,7 +70,7 @@ try {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
   const M = { body: new THREE.MeshPhysicalMaterial({ map: bodyTex, roughness: .35, clearcoat: .7 }), nose: new THREE.MeshPhysicalMaterial({ color: 0xe0452e, roughness: .3, clearcoat: .8 }),
     fin: new THREE.MeshPhysicalMaterial({ color: 0x1f5e99, roughness: .35, clearcoat: .6 }), noz: new THREE.MeshStandardMaterial({ color: 0x2a2f36, metalness: .6, roughness: .4 }),
-    band: new THREE.MeshStandardMaterial({ color: 0x0f2236, roughness: .5 }) };
+    band: new THREE.MeshStandardMaterial({ color: 0x222529, roughness: .5 }) };
   const glow = glowTexture(THREE, 'rgba(255,240,200,1)', 'rgba(255,120,40,0)');
   let rocket = null, flame = null, flameCore = null, flameLight = null, chute = null, cord = null, L = .3, R0 = .0124, I0, Rs;
   function build(I, R) {

@@ -117,12 +117,12 @@
     if (noAbs) line(g, noAbs.map(p => [p[0], p[1]]), X, Y, '#E0874A', 1.6, [5, 4], clip);
     line(g, mine.map(p => [p[0], p[1]]), X, Y, '#1F5E99', 2.6, null, clip);
     if (mode === 'base') { g.strokeStyle = '#16A37F'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(Math.SQRT2), 14); g.lineTo(X(Math.SQRT2), split - 8); g.stroke(); g.setLineDash([]); g.fillStyle = '#16A37F'; g.textAlign = 'left'; g.fillText('√2: isolation starts', X(Math.SQRT2) + 5, 28); }
-    if (S.mode !== 'free' && R.r <= rmax) { const v = mode === 'force' ? R.X * S.k / S.F0 : mode === 'base' ? R.X / R.p.Y : R.X * S.m / R.p.me; g.fillStyle = '#0F2236'; g.beginPath(); g.arc(X(R.r), Y(Math.min(v, ymax)), 6, 0, 7); g.fill(); }
+    if (S.mode !== 'free' && R.r <= rmax) { const v = mode === 'force' ? R.X * S.k / S.F0 : mode === 'base' ? R.X / R.p.Y : R.X * S.m / R.p.me; g.fillStyle = '#222529'; g.beginPath(); g.arc(X(R.r), Y(Math.min(v, ymax)), 6, 0, 7); g.fill(); }
     if (noAbs) legend(g, [['#1F5E99', 'with absorber'], ['#E0874A', 'without', [5, 4]]], W - 140, 30);
     /* phase */
     const [Xp, Yp] = axes(g, W, H, 54, 14, split + 6, 40, [0, rmax], [0, 180], 'Frequency ratio r = ω/ωₙ', 'Lag (°)');
     line(g, mine.map(p => [p[0], Math.min(180, p[2] > 270 ? p[2] - 360 : p[2])]), Xp, Yp, '#1F5E99', 2, null, [split + 6, H - 40]);
-    if (S.mode !== 'free' && R.r <= rmax) { g.fillStyle = '#0F2236'; g.beginPath(); g.arc(Xp(R.r), Yp(Math.min(180, R.Rp.lag * 180 / Math.PI)), 5, 0, 7); g.fill(); }
+    if (S.mode !== 'free' && R.r <= rmax) { g.fillStyle = '#222529'; g.beginPath(); g.arc(Xp(R.r), Yp(Math.min(180, R.Rp.lag * 180 / Math.PI)), 5, 0, 7); g.fill(); }
     $('c2c').textContent = S.mode === 'free' ? 'How this system would respond to a shaking force at each frequency. Its peak sits at the natural frequency you just let it ring at.' : S.mode === 'base' ? 'Transmissibility: below r = √2 a mount passes on more motion than it receives; above it, the mount isolates and less damping isolates better.' : base.abs.on ? 'The absorber splits the single resonance into two and pins the main mass near zero at its tuned frequency.' : 'Amplitude and phase lag against frequency ratio. Grey curves show other damping ratios; the dot is your excitation.';
   }
   function save() { try { localStorage.setItem('vyadh_lab_vib', JSON.stringify({ t: 'Vibration analysis', d: S.mode === 'free' ? `Free vibration of ${S.m} kg on ${g3(S.k)} N/m, ζ = ${S.zeta}\nNatural frequency ${f(R.s.fn, 2)} Hz` : `${({ force: 'Harmonic force', base: 'Base excitation', unbal: 'Rotating unbalance' })[S.mode]} at ${f(S.f, 2)} Hz on ${S.m} kg, ${g3(S.k)} N/m\nAmplitude ${g3(R.X * 1000)} mm at r = ${f(R.r, 2)}`, at: new Date().toISOString().slice(0, 10) })); } catch (e) {} }

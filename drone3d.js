@@ -1,26 +1,26 @@
 /* Vyadh Drone Design Studio: real-time 3D drone (Three.js). Rebuilds from the sizing results; drag to rotate, scroll to zoom. */
-import { makeStage, glowTexture, disposeGroup } from './lab3d.js?v=8f6210c3';
+import { makeStage, glowTexture, disposeGroup } from './lab3d.js?v=4e7eac7c';
 import { RoundedBoxGeometry } from './RoundedBoxGeometry.js?v=e8211bd7';
 const cv = document.getElementById('d3');
 try {
   const S = makeStage(cv, { cam: [1.6, 1.05, 2.1], fov: 32, groundY: 0, shadowSize: 2, autoRotateSpeed: 0.7, exposure: 1.1 });
   const { THREE, scene } = S;
   const M = {
-    carbon: new THREE.MeshPhysicalMaterial({ color: 0x1a222c, roughness: 0.38, metalness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.25 }),
+    carbon: new THREE.MeshPhysicalMaterial({ color: 0x222529, roughness: 0.38, metalness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.25 }),
     shell: new THREE.MeshPhysicalMaterial({ color: 0x48525e, roughness: 0.42, metalness: 0.15, clearcoat: 0.7, clearcoatRoughness: 0.3 }),
     accent: new THREE.MeshStandardMaterial({ color: 0x2e8fe0, roughness: 0.35, metalness: 0.3 }),
     motor: new THREE.MeshStandardMaterial({ color: 0x9aa7b5, roughness: 0.25, metalness: 0.95 }),
-    bell: new THREE.MeshStandardMaterial({ color: 0x2b3a4a, roughness: 0.3, metalness: 0.85 }),
+    bell: new THREE.MeshStandardMaterial({ color: 0x393E45, roughness: 0.3, metalness: 0.85 }),
     batt: new THREE.MeshStandardMaterial({ color: 0x24292f, roughness: 0.55, metalness: 0.15 }),
     label: new THREE.MeshStandardMaterial({ color: 0x8d99a6, roughness: 0.5, metalness: 0.4 }),
-    strap: new THREE.MeshStandardMaterial({ color: 0x0b0f14, roughness: 0.9 }),
-    blade: new THREE.MeshStandardMaterial({ color: 0x0d1117, roughness: 0.45, metalness: 0.1, side: THREE.DoubleSide }),
+    strap: new THREE.MeshStandardMaterial({ color: 0x0F1012, roughness: 0.9 }),
+    blade: new THREE.MeshStandardMaterial({ color: 0x121315, roughness: 0.45, metalness: 0.1, side: THREE.DoubleSide }),
     bladeTip: new THREE.MeshStandardMaterial({ color: 0x5b6672, roughness: 0.5, side: THREE.DoubleSide }),
     disc: new THREE.MeshBasicMaterial({ color: 0xdfe8f2, transparent: true, opacity: 0.11, depthWrite: false, side: THREE.DoubleSide }),
     ring: new THREE.MeshBasicMaterial({ color: 0xdfe8f2, transparent: true, opacity: 0.1, depthWrite: false }),
     cargo: new THREE.MeshStandardMaterial({ color: 0xc98a4b, roughness: 0.85 }),
     tape: new THREE.MeshStandardMaterial({ color: 0xe8d8b8, roughness: 0.7 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0x0a1320, roughness: 0.05, metalness: 0.2, clearcoat: 1 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x151619, roughness: 0.05, metalness: 0.2, clearcoat: 1 }),
     ledF: new THREE.MeshBasicMaterial({ color: 0x7de3c3 }), ledR: new THREE.MeshBasicMaterial({ color: 0xff5a4a })
   };
   const glow = glowTexture(THREE, 'rgba(255,255,255,1)', 'rgba(255,255,255,0)');

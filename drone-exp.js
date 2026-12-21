@@ -23,7 +23,7 @@ function solve(R) { const p = PROPS[R.p], A = Math.PI * p.D ** 2 / 4, rho = R.rh
 function draw(g, W, H, X) {
   const { K, s, B, t, MOB, recording, rec } = X; K.bg(W, H); const d = recording ? Math.min(1, 0.2 + rec / 2.4) : s.th / 100, q = point(B, s, d), p = PROPS[s.p];
   const bx = W * (MOB ? 0.12 : 0.1), gy = H * 0.86, cx = W * (MOB ? 0.42 : 0.33), cy = H * 0.42, R = (MOB ? 120 : 150) * p.D / 0.3048;
-  g.fillStyle = '#22405F'; g.fillRect(bx, gy, W * (MOB ? 0.76 : 0.5), 16); g.fillStyle = '#3B5470'; g.fillRect(cx - 12, cy + 30, 24, gy - cy - 30);
+  g.fillStyle = '#3F444C'; g.fillRect(bx, gy, W * (MOB ? 0.76 : 0.5), 16); g.fillStyle = '#464B53'; g.fillRect(cx - 12, cy + 30, 24, gy - cy - 30);
   g.fillStyle = '#5F7790'; g.fillRect(cx - 70, cy + 18, 160, 14); g.fillStyle = '#F5C46A'; g.fillRect(cx + 70, cy + 32, 26, 40); K.text('Load cell', cx + 100, cy + 58, { size: 12 }); g.fillStyle = '#C0392B'; g.fillRect(cx - 40, cy + 32, 22, 22); K.text('Torque cell', cx - 120, cy + 58, { size: 12 });
   /* motor, pointing up */ const mg = g.createLinearGradient(cx - 24, 0, cx + 24, 0); mg.addColorStop(0, '#2B3440'); mg.addColorStop(0.5, '#8C99A8'); mg.addColorStop(1, '#2B3440'); g.fillStyle = mg; g.fillRect(cx - 24, cy - 20, 48, 38); g.fillStyle = '#C9D6E2'; g.fillRect(cx - 4, cy - 34, 8, 14);
   /* propeller disc, seen edge-on */ const sp = q.n * 60, ang = t * q.n * TAU; g.fillStyle = `rgba(200,215,230,${0.10 + 0.25 * Math.min(1, sp / 8000)})`; g.beginPath(); g.ellipse(cx, cy - 34, R, 9, 0, 0, 7); g.fill();

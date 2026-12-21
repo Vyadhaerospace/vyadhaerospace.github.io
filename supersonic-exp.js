@@ -40,7 +40,7 @@ function solve2(R) { const rows = R.rows.map(q => ({ x: q.x, Mi: Mfp(q.p / R.p0)
 /* ---------- Schlieren drawing ---------- */
 function schlieren(g, W, H, X, mode) {
   const { K, s, B, t, MOB } = X; const M = Mx(B, s.M, 100), top = H * 0.16, bot = H * 0.84, x0 = W * 0.04, x1 = W * (MOB ? 0.96 : 0.72);
-  const bg = g.createLinearGradient(x0, 0, x1, 0); bg.addColorStop(0, '#5C6670'); bg.addColorStop(1, '#6E7882'); g.fillStyle = '#0B1E35'; g.fillRect(0, 0, W, H); g.fillStyle = bg; g.fillRect(x0, top, x1 - x0, bot - top);
+  const bg = g.createLinearGradient(x0, 0, x1, 0); bg.addColorStop(0, '#5C6670'); bg.addColorStop(1, '#6E7882'); g.fillStyle = '#1F2226'; g.fillRect(0, 0, W, H); g.fillStyle = bg; g.fillRect(x0, top, x1 - x0, bot - top);
   /* circular Schlieren field of view */ g.save(); g.beginPath(); g.arc((x0 + x1) / 2, (top + bot) / 2, Math.min(x1 - x0, bot - top) * 0.62, 0, 7); g.clip();
   g.fillStyle = '#7B858F'; g.fillRect(x0, top, x1 - x0, bot - top);
   for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},${i % 2 ? 255 : 0},0.025)`; g.fillRect(x0, top + (i * 37 + t * 30) % (bot - top), x1 - x0, 6); }
@@ -55,7 +55,7 @@ function schlieren(g, W, H, X, mode) {
     g.strokeStyle = 'rgba(20,20,24,.85)'; g.lineWidth = 2.5; g.beginPath(); for (let k = -1; k <= 1.0001; k += 0.05) { const yy = cy + k * 30, xx = px - 7 + 14 * k * k; k === -1 ? g.moveTo(xx, yy) : g.lineTo(xx, yy); } g.stroke();
     g.fillStyle = '#16181C'; g.fillRect(px, cy - 3, 500, 6); g.beginPath(); g.arc(px, cy, 3, 0, 7); g.fill(); }
   g.restore();
-  g.fillStyle = '#2B3B4C'; g.fillRect(x0, top - 14, x1 - x0, 14); g.fillRect(x0, bot, x1 - x0, 14);
+  g.fillStyle = '#3A3F46'; g.fillRect(x0, top - 14, x1 - x0, 14); g.fillRect(x0, bot, x1 - x0, 14);
   K.text(mode === 1 ? `Schlieren view, knife edge vertical · ${num(s.M, 1)} block, wedge half-angle ${s.w}°` : `Pitot probe at x = ${s.x} mm · ${num(s.M, 1)} block`, x0, bot + 36, { size: 13 });
   if (!MOB) { const p1 = B.p0 * pp0(M); K.lcd(W * 0.76, H * 0.2, 240, num(B.p0, 0) + ' kPa', 'Settling chamber p₀'); K.lcd(W * 0.76, H * 0.4, 240, num(mode === 1 ? p1 : B.p0 * pp0(Mx(B, s.M, s.x)), 1) + ' kPa', 'Wall static p');
     const p2 = mode === 1 ? (isFinite(betaOf(M, s.w * D2R)) ? p1 * p21(M, betaOf(M, s.w * D2R)) : NaN) : B.p0 * pp0(Mx(B, s.M, s.x)) * pitot(Mx(B, s.M, s.x)); K.lcd(W * 0.76, H * 0.6, 240, isFinite(p2) ? num(p2, 1) + ' kPa' : 'bow shock', mode === 1 ? 'Wedge surface tap p₂' : 'Pitot p₀₂'); }

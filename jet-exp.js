@@ -55,13 +55,13 @@ function draw(g, W, H, X) {
   const kr = recording ? 45 + Math.min(1, rec / 2.6) * 40 : s.sp, q = point(B, s.fu, kr * 1000 / ENG.Nmax), u = (kr - 40) / 50;
   const ex = MOB ? W * 0.08 : W * 0.06, ey = H * (MOB ? 0.36 : 0.33), L = W * (MOB ? 0.84 : 0.52), R = H * (MOB ? 0.13 : 0.13);
   /* thrust stand: the engine hangs on a carriage that pushes a load cell */
-  const push = Math.min(6, q.F / 40); g.fillStyle = '#22405F'; g.fillRect(ex - 10, ey + R + 34, L + 20, 12); g.fillStyle = '#3B5470'; g.fillRect(ex + L * 0.25, ey + R + 4, 14, 32); g.fillRect(ex + L * 0.6, ey + R + 4, 14, 32);
+  const push = Math.min(6, q.F / 40); g.fillStyle = '#3F444C'; g.fillRect(ex - 10, ey + R + 34, L + 20, 12); g.fillStyle = '#464B53'; g.fillRect(ex + L * 0.25, ey + R + 4, 14, 32); g.fillRect(ex + L * 0.6, ey + R + 4, 14, 32);
   g.fillStyle = '#F5C46A'; g.fillRect(ex + L * 0.06 - push, ey + R + 16, 18, 18); K.text('Load cell', ex + L * 0.06 - 8, ey + R + 64, { size: 12 });
   g.save(); g.translate(-push, 0);
   /* bellmouth */ g.strokeStyle = '#B9C7D6'; g.lineWidth = 3; g.beginPath(); g.moveTo(ex, ey - R * 1.5); g.quadraticCurveTo(ex + L * 0.04, ey - R * 0.72, ex + L * 0.12, ey - R * 0.70); g.moveTo(ex, ey + R * 1.5); g.quadraticCurveTo(ex + L * 0.04, ey + R * 0.72, ex + L * 0.12, ey + R * 0.70); g.stroke();
   /* casing */ const cg = g.createLinearGradient(0, ey - R, 0, ey + R); cg.addColorStop(0, '#5F7790'); cg.addColorStop(0.5, '#AEBCCB'); cg.addColorStop(1, '#4A5E73'); g.fillStyle = cg;
   g.beginPath(); g.moveTo(ex + L * 0.12, ey - R * 0.72); g.lineTo(ex + L * 0.30, ey - R); g.lineTo(ex + L * 0.78, ey - R); g.lineTo(ex + L * 0.95, ey - R * 0.55); g.lineTo(ex + L * 0.95, ey + R * 0.55); g.lineTo(ex + L * 0.78, ey + R); g.lineTo(ex + L * 0.30, ey + R); g.lineTo(ex + L * 0.12, ey + R * 0.72); g.closePath(); g.fill();
-  /* cutaway window: compressor, combustor glow, turbine */ g.fillStyle = '#0B1A2C'; g.fillRect(ex + L * 0.16, ey - R * 0.62, L * 0.62, R * 1.24);
+  /* cutaway window: compressor, combustor glow, turbine */ g.fillStyle = '#1B1D20'; g.fillRect(ex + L * 0.16, ey - R * 0.62, L * 0.62, R * 1.24);
   const ang = t * kr * 1000 / 60 * 0.02; g.strokeStyle = '#C9D6E2'; g.lineWidth = 2; for (let i = 0; i < 9; i++) { const a = ang + i * 0.7, yy = ey + Math.sin(a) * R * 0.5; g.beginPath(); g.moveTo(ex + L * 0.18, yy); g.lineTo(ex + L * 0.26, ey + Math.sin(a) * R * 0.25); g.stroke(); }
   K.text('Compressor', ex + L * 0.165, ey - R * 0.70, { size: 12, c: '#C9D8E6' });
   const glow = 0.25 + 0.75 * Math.min(1, (q.T3 - 700) / 500); for (let i = 0; i < 6; i++) { const gx = ex + L * (0.36 + i * 0.045), fl = 0.8 + 0.2 * Math.sin(t * 23 + i * 1.7); const rg = g.createRadialGradient(gx, ey, 2, gx, ey, R * 0.5);
@@ -78,7 +78,7 @@ function draw(g, W, H, X) {
   cells.forEach((c, i) => { const x = MOB ? dx + (i % 3) * (w + W * 0.035) : dx, y = MOB ? dy + Math.floor(i / 3) * 78 : dy + i * gap; if (MOB && i === 3) return; K.lcd(x, y, w, c[0], c[1], { c: i === 2 && q.T4 > 973 ? '#FFB27A' : undefined }); });
   if (!MOB) { /* bellmouth water manometer, compressor delivery gauge, thermocouple readouts */
     const my = H * 0.66, mh = H * 0.24, mx = W * 0.08, hmm = q.dp / 9.81, sc = mh * 0.8 / 260, lv = Math.min(mh * 0.45, hmm * sc / 2);
-    g.fillStyle = '#E8EEF4'; g.fillRect(mx - 4, my, 52, mh); g.strokeStyle = '#2B3B4C'; g.lineWidth = 1; for (let i = 0; i <= 10; i++) { g.beginPath(); g.moveTo(mx + 22, my + mh * 0.1 + i * mh * 0.08); g.lineTo(mx + 26, my + mh * 0.1 + i * mh * 0.08); g.stroke(); }
+    g.fillStyle = '#E8EEF4'; g.fillRect(mx - 4, my, 52, mh); g.strokeStyle = '#3A3F46'; g.lineWidth = 1; for (let i = 0; i <= 10; i++) { g.beginPath(); g.moveTo(mx + 22, my + mh * 0.1 + i * mh * 0.08); g.lineTo(mx + 26, my + mh * 0.1 + i * mh * 0.08); g.stroke(); }
     g.fillStyle = '#2E8FE0'; g.fillRect(mx + 4, my + mh * 0.5 - lv, 10, mh * 0.45 + lv); g.fillRect(mx + 34, my + mh * 0.5 + lv, 10, mh * 0.45 - lv); g.fillRect(mx + 4, my + mh * 0.9, 40, mh * 0.05);
     K.text('Bellmouth Δp', mx - 4, my - 8, { size: 13 }); K.text(Math.round(hmm) + ' mm water', mx + 58, my + mh * 0.5, { size: 13, c: '#C9D8E6' });
     K.meter(W * 0.34, my + mh * 0.78, mh * 0.62, (q.P2 - q.P1) / 1000, 0, 250, 'Compressor delivery', 'kPa gauge');

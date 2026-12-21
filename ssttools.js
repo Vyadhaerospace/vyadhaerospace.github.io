@@ -209,7 +209,7 @@
       for (var i = 0; i < waves.length; i++) { waves[i].x -= v * dt; waves[i].r += C * dt; }
       while (waves.length && waves[waves.length - 1].r > 520) waves.pop();
       ctx.setTransform(S.k, 0, 0, S.k, 0, 0);
-      ctx.fillStyle = '#071426'; ctx.fillRect(0, 0, LW, LH);
+      ctx.fillStyle = '#16181A'; ctx.fillRect(0, 0, LW, LH);
       ctx.lineWidth = 1.2;
       for (i = 0; i < waves.length; i++) {
         var w = waves[i], a = Math.max(0, 1 - w.r / 520);
@@ -261,13 +261,13 @@
     inp.addEventListener('input', function () { trace(); if (!live) draw(); }); trace();
     function draw() {
       ctx.setTransform(S.k, 0, 0, S.k, 0, 0);
-      var g = ctx.createLinearGradient(0, 0, 0, LH); g.addColorStop(0, '#061224'); g.addColorStop(0.55, '#0B2140'); g.addColorStop(1, '#1D3550');
+      var g = ctx.createLinearGradient(0, 0, 0, LH); g.addColorStop(0, '#151619'); g.addColorStop(0.55, '#25282C'); g.addColorStop(1, '#363A40');
       ctx.fillStyle = g; ctx.fillRect(0, 0, LW, LH);
       ctx.font = '12.5px Archivo, sans-serif'; ctx.fillStyle = '#7F94AA';
       ctx.strokeStyle = 'rgba(160,205,255,.25)'; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(0, py(ZT)); ctx.lineTo(LW, py(ZT)); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillText('Tropopause, 11 km', 30, py(ZT) - 7);
       ctx.fillText('Warmer air, faster sound', 30, py(1600));
-      ctx.fillStyle = '#21364C'; ctx.fillRect(0, py(0), LW, LH - py(0));
+      ctx.fillStyle = '#363A40'; ctx.fillRect(0, py(0), LW, LH - py(0));
       ctx.strokeStyle = 'rgba(160,205,255,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, py(0) + 0.5); ctx.lineTo(LW, py(0) + 0.5); ctx.stroke();
       var off = ((t * ray.V * 14) % 8000) / 8000;
       ctx.strokeStyle = 'rgba(160,205,255,.18)';

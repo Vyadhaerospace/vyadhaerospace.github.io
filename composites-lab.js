@@ -98,18 +98,18 @@
     const [X, Y] = axes(g, W, H, 58, 16, 16, 40, [0, xm], [0, ym], isM() ? 'Curvature κₓ (1/mm)' : 'Strain (%)', isM() ? 'Moment per width (N·m/m)' : 'Average stress (MPa)');
     g.beginPath(); cv.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.strokeStyle = '#1F5E99'; g.lineWidth = 2.5; g.stroke();
     pr.events.forEach((ev, i) => { const x = Math.abs(ev.strain) * (isM() ? 1 : 100), y = Math.abs(ev.value); g.fillStyle = ev.mode === 'fibre' ? '#C0392B' : '#E0874A'; g.beginPath(); g.arc(X(x), Y(y), 5, 0, 7); g.fill();
-      if (i === 0 || i === pr.events.length - 1) { g.fillStyle = '#0F2236'; g.font = '600 12px Archivo, system-ui'; g.textAlign = X(x) > W * 0.7 ? 'right' : 'left'; g.fillText(i === pr.events.length - 1 && ev.mode === 'fibre' ? 'fibres break' : i === 0 ? 'first ply cracks' : 'last ply cracks', X(x) + (X(x) > W * 0.7 ? -8 : 8), Y(y) - 8); } });
+      if (i === 0 || i === pr.events.length - 1) { g.fillStyle = '#222529'; g.font = '600 12px Archivo, system-ui'; g.textAlign = X(x) > W * 0.7 ? 'right' : 'left'; g.fillText(i === pr.events.length - 1 && ev.mode === 'fibre' ? 'fibres break' : i === 0 ? 'first ply cracks' : 'last ply cracks', X(x) + (X(x) > W * 0.7 ? -8 : 8), Y(y) - 8); } });
     /* current load on the curve */
     const v = Math.abs(valOf(lam)); if (v > 0) { g.strokeStyle = 'rgba(31,94,153,.35)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(0), Y(v)); g.lineTo(W - 16, Y(v)); g.stroke(); g.setLineDash([]);
       let px = 0; for (let i = 1; i < cv.length; i++) if (cv[i][1] >= v - 1e-9 && cv[i - 1][1] <= v + 1e-9) { const a = cv[i - 1], b = cv[i], u = b[1] > a[1] ? (v - a[1]) / (b[1] - a[1]) : 1; px = a[0] + (b[0] - a[0]) * u; break; }
-      if (v <= Math.max(...cv.map(p => p[1]))) { g.fillStyle = '#0F2236'; g.beginPath(); g.arc(X(px), Y(v), 6, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(X(px), Y(v), 2.5, 0, 7); g.fill(); } }
+      if (v <= Math.max(...cv.map(p => p[1]))) { g.fillStyle = '#222529'; g.beginPath(); g.arc(X(px), Y(v), 6, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(X(px), Y(v), 2.5, 0, 7); g.fill(); } }
   }
   function drawThick() {
     const c = $('tc'), g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H); if (!R) return;
     const L = P.L, vals = R.plies.flatMap(pp => pp.flatMap(p => p.s12)), mx = Math.max(10, ...vals.map(Math.abs)) * 1.1;
     const [X, Y] = axes(g, W, H, 58, 16, 16, 40, [-mx, mx], [L.h / 2, -L.h / 2], 'Stress in the ply axes (MPa)', 'z through the thickness (mm)');
     /* ply bands */
-    P.plies.forEach((a, k) => { g.fillStyle = k % 2 ? 'rgba(15,34,54,.035)' : 'rgba(15,34,54,0)'; g.fillRect(X(-mx), Y(L.z[k]), X(mx) - X(-mx), Y(L.z[k + 1]) - Y(L.z[k])); });
+    P.plies.forEach((a, k) => { g.fillStyle = k % 2 ? 'rgba(34,37,41,.035)' : 'rgba(34,37,41,0)'; g.fillRect(X(-mx), Y(L.z[k]), X(mx) - X(-mx), Y(L.z[k + 1]) - Y(L.z[k])); });
     g.strokeStyle = '#9AA8B6'; g.beginPath(); g.moveTo(X(0), Y(L.h / 2)); g.lineTo(X(0), Y(-L.h / 2)); g.stroke();
     [['#1F5E99', 0, 'σ₁ along the fibres'], ['#E0874A', 1, 'σ₂ across'], ['#16A37F', 2, 'τ₁₂ shear']].forEach(([col, j, lb], q) => {
       g.strokeStyle = col; g.lineWidth = 2.2; g.beginPath(); R.plies.forEach((pp, k) => { const a = pp[0], b = pp[1]; if (k) g.lineTo(X(a.s12[j]), Y(a.z)); else g.moveTo(X(a.s12[j]), Y(a.z)); g.lineTo(X(b.s12[j]), Y(b.z)); }); g.stroke();

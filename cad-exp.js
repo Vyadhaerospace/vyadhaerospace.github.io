@@ -21,19 +21,19 @@ function solve(R) { const n = R.sc.n - AR.tare, l = R.sc.l - AR.tare, r = R.sc.r
 
 function draw(g, W, H, X) {
   const { K, s, B, t, MOB } = X; K.bg(W, H); const gy = H * 0.72, sc = (W * (MOB ? 0.8 : 0.6)) / 9, ox = W * (MOB ? 0.12 : 0.1) + 2.2 * sc, X0 = x => ox + x * sc;
-  g.fillStyle = '#16304C'; g.fillRect(0, gy + 30, W, H - gy);
+  g.fillStyle = '#30343A'; g.fillRect(0, gy + 30, W, H - gy);
   /* aircraft side view on the scales, datum at the firewall */ const yb = gy - 0.95 * sc; g.save(); g.translate(X0(0), yb); const u = sc;
   g.fillStyle = '#E9EEF3'; g.beginPath(); g.moveTo(-1.25 * u, 0.05 * u); g.quadraticCurveTo(-1.2 * u, -0.45 * u, -0.6 * u, -0.5 * u); g.lineTo(0.6 * u, -0.55 * u); g.lineTo(5.4 * u, -0.25 * u); g.lineTo(6.6 * u, -0.2 * u); g.lineTo(6.6 * u, 0.05 * u); g.lineTo(5.2 * u, 0.12 * u); g.lineTo(0.4 * u, 0.35 * u); g.quadraticCurveTo(-1 * u, 0.35 * u, -1.25 * u, 0.05 * u); g.fill();
   g.fillStyle = '#9DB7CF'; g.beginPath(); g.moveTo(-0.5 * u, -0.48 * u); g.lineTo(0 * u, -0.95 * u); g.lineTo(1.5 * u, -0.95 * u); g.lineTo(1.7 * u, -0.55 * u); g.fill();
   g.fillStyle = '#D5DEE7'; g.fillRect(-0.1 * u, -1.05 * u, 1.75 * u, 0.13 * u); g.fillStyle = '#C8D3DE'; g.beginPath(); g.moveTo(5.2 * u, -0.25 * u); g.lineTo(6 * u, -1.3 * u); g.lineTo(6.55 * u, -1.3 * u); g.lineTo(6.6 * u, -0.2 * u); g.fill();
   g.fillStyle = '#5F7790'; g.fillRect(-1.3 * u, -0.25 * u, 0.06 * u, 0.6 * u);
-  g.strokeStyle = '#9FB6CC'; g.lineWidth = 3; [[AR.nose, 0.3], [AR.main, 0.32]].forEach(([x, y0]) => { g.beginPath(); g.moveTo(x * u, y0 * u); g.lineTo(x * u, 0.82 * u); g.stroke(); g.fillStyle = '#1C2630'; g.beginPath(); g.arc(x * u, 0.82 * u, 0.13 * u, 0, 7); g.fill(); });
+  g.strokeStyle = '#9FB6CC'; g.lineWidth = 3; [[AR.nose, 0.3], [AR.main, 0.32]].forEach(([x, y0]) => { g.beginPath(); g.moveTo(x * u, y0 * u); g.lineTo(x * u, 0.82 * u); g.stroke(); g.fillStyle = '#25282D'; g.beginPath(); g.arc(x * u, 0.82 * u, 0.13 * u, 0, 7); g.fill(); });
   g.restore();
   /* datum, MAC and CG marks */ g.strokeStyle = 'rgba(245,196,106,.8)'; g.setLineDash([4, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(X0(0), H * 0.1); g.lineTo(X0(0), gy + 30); g.stroke(); g.setLineDash([]); K.text('Datum (firewall)', X0(0) + 6, H * 0.12, { size: 12, c: '#F5C46A' });
   g.fillStyle = 'rgba(125,227,195,.35)'; g.fillRect(X0(AR.lemac), yb - 1.12 * sc, AR.mac * sc, 6); K.text('MAC', X0(AR.lemac) + 4, yb - 1.18 * sc, { size: 12, c: '#7DE3C3' });
-  const cgx = X0(B.xe); g.fillStyle = '#F4F7FA'; g.beginPath(); g.arc(cgx, yb - 0.1 * sc, 9, 0, 7); g.fill(); g.fillStyle = '#1C2630'; g.beginPath(); g.moveTo(cgx, yb - 0.1 * sc); g.arc(cgx, yb - 0.1 * sc, 9, 0, Math.PI / 2); g.lineTo(cgx, yb - 0.1 * sc); g.arc(cgx, yb - 0.1 * sc, 9, Math.PI, Math.PI * 1.5); g.fill();
+  const cgx = X0(B.xe); g.fillStyle = '#F4F7FA'; g.beginPath(); g.arc(cgx, yb - 0.1 * sc, 9, 0, 7); g.fill(); g.fillStyle = '#25282D'; g.beginPath(); g.moveTo(cgx, yb - 0.1 * sc); g.arc(cgx, yb - 0.1 * sc, 9, 0, Math.PI / 2); g.lineTo(cgx, yb - 0.1 * sc); g.arc(cgx, yb - 0.1 * sc, 9, Math.PI, Math.PI * 1.5); g.fill();
   /* scales */ const Rn = B.We * (AR.main - B.xe) / (AR.main - AR.nose), Rm = B.We - Rn;
-  [[AR.nose, Rn + AR.tare, 'Nose scale'], [AR.main, Rm * B.lr + AR.tare, 'Left main scale'], [AR.main, Rm * (1 - B.lr) + AR.tare, 'Right main scale']].forEach(([x, v, lab], i) => { if (i < 2) { g.fillStyle = '#3B5470'; g.fillRect(X0(x) - 0.45 * sc, gy + 6, 0.9 * sc, 22); }
+  [[AR.nose, Rn + AR.tare, 'Nose scale'], [AR.main, Rm * B.lr + AR.tare, 'Left main scale'], [AR.main, Rm * (1 - B.lr) + AR.tare, 'Right main scale']].forEach(([x, v, lab], i) => { if (i < 2) { g.fillStyle = '#464B53'; g.fillRect(X0(x) - 0.45 * sc, gy + 6, 0.9 * sc, 22); }
     const lw = MOB ? 210 : 170, lx = MOB ? 20 + i * 0 : W * 0.04 + i * (lw + 30), ly = MOB ? gy + 54 + i * 0 : gy + 58; if (!MOB || i === 0) K.lcd(MOB ? 20 : lx, ly, MOB ? W - 40 : lw, MOB ? `${num(Rn + AR.tare, 1)}  ${num(Rm * B.lr + AR.tare, 1)}  ${num(Rm * (1 - B.lr) + AR.tare, 1)}` : num(v, 1) + ' kg', MOB ? 'Nose, left main, right main (kg)' : lab, { h: 34 }); });
   K.text('Aircraft levelled on three platform scales · wheel chocks 3.0 kg each on the scales', 14, H - 12, { size: 12, c: '#7F9BB6' });
 }

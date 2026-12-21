@@ -15,7 +15,7 @@ export function makeStage(canvas, o = {}) {
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture;
   const camera = new THREE.PerspectiveCamera(o.fov || 35, 2, 0.01, 200);
   camera.position.set(...(o.cam || [3, 2, 4]));
-  const hemi = new THREE.HemisphereLight(0xcfe6ff, 0x0b1a2c, 0.6); scene.add(hemi);
+  const hemi = new THREE.HemisphereLight(0xcfe6ff, 0x1B1D20, 0.6); scene.add(hemi);
   const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(4, 7, 3); key.castShadow = true;
   key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); key.shadow.camera.near = 0.5; key.shadow.camera.far = 30;
   const sc = o.shadowSize || 3; Object.assign(key.shadow.camera, { left: -sc, right: sc, top: sc, bottom: -sc }); key.shadow.radius = 4; key.shadow.bias = -0.0004; scene.add(key);
@@ -32,7 +32,7 @@ export function makeStage(canvas, o = {}) {
   if (o.ground !== false) {
     ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.35 }));
     ground.rotation.x = -Math.PI / 2; ground.position.y = o.groundY || 0; ground.receiveShadow = true; scene.add(ground);
-    if (o.grid !== false) { const g = new THREE.GridHelper(20, 40, 0x2e5c8a, 0x1b3a5c); g.position.y = (o.groundY || 0) + 0.001; g.material.transparent = true; g.material.opacity = 0.35; scene.add(g); }
+    if (o.grid !== false) { const g = new THREE.GridHelper(20, 40, 0x2e5c8a, 0x3A3F46); g.position.y = (o.groundY || 0) + 0.001; g.material.transparent = true; g.material.opacity = 0.35; scene.add(g); }
   }
   const frames = [];
   function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }

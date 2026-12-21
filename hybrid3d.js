@@ -17,7 +17,7 @@ function init() {
   const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.45;
   /* dusk sky over a test range */
   const sk = document.createElement('canvas'); sk.width = 4; sk.height = 256; const sx = sk.getContext('2d'), gr = sx.createLinearGradient(0, 0, 0, 256);
-  gr.addColorStop(0, '#16263F'); gr.addColorStop(0.5, '#4B5E7C'); gr.addColorStop(0.78, '#B28A72'); gr.addColorStop(1, '#D9A77E'); sx.fillStyle = gr; sx.fillRect(0, 0, 4, 256);
+  gr.addColorStop(0, '#2A2D32'); gr.addColorStop(0.5, '#4B5E7C'); gr.addColorStop(0.78, '#B28A72'); gr.addColorStop(1, '#D9A77E'); sx.fillStyle = gr; sx.fillRect(0, 0, 4, 256);
   const bt = new THREE.CanvasTexture(sk); bt.colorSpace = THREE.SRGBColorSpace; scene.background = bt; scene.fog = new THREE.Fog(0x8E8079, 12, 60);
   const camera = new THREE.PerspectiveCamera(36, 2, 0.02, 400), controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
   scene.add(new THREE.HemisphereLight(0xB9C6DA, 0x4A3E36, 0.55)); const sun = new THREE.DirectionalLight(0xFFD7B0, 1.6); sun.position.set(-6, 5, -4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; scene.add(sun); scene.add(sun.target);

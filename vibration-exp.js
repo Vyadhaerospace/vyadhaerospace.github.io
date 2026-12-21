@@ -74,7 +74,7 @@ function rig(g, W, H, X, mode) {
   x = hist(t);
   const sc = MOB ? 2.1 : 2.4, cx = W * (MOB ? 0.3 : 0.26), top = H * 0.1, y0 = H * 0.5;   /* carriage centre at rest */
   /* frame */
-  g.fillStyle = '#22405F'; g.fillRect(cx - 150, top - 18, 300, 18); g.fillRect(cx - 150, H * 0.9, 300, 16); g.fillStyle = '#1A3550'; g.fillRect(cx - 140, top, 12, H * 0.9 - top); g.fillRect(cx + 128, top, 12, H * 0.9 - top);
+  g.fillStyle = '#3F444C'; g.fillRect(cx - 150, top - 18, 300, 18); g.fillRect(cx - 150, H * 0.9, 300, 16); g.fillStyle = '#34383E'; g.fillRect(cx - 140, top, 12, H * 0.9 - top); g.fillRect(cx + 128, top, 12, H * 0.9 - top);
   const cy = y0 + x * sc, ch = 34 + Math.round(m / 0.5) * 7;
   /* spring */
   const turns = 14, sy0 = top, sy1 = cy - ch / 2; g.strokeStyle = '#C9D6E2'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, sy0);
@@ -83,9 +83,9 @@ function rig(g, W, H, X, mode) {
   g.fillStyle = '#5F7790'; g.fillRect(cx - 60, cy - ch / 2, 120, 10);
   for (let i = 0; i < Math.round(m / 0.5); i++) { g.fillStyle = i % 2 ? '#7F8C99' : '#95A3B1'; g.fillRect(cx - 52, cy - ch / 2 + 10 + i * 7, 104, 6); }
   g.fillStyle = '#5F7790'; g.fillRect(cx - 60, cy + ch / 2 - 24, 120, 24);
-  if (ex) { const ang = t * s.rpm / 60 * TAU; g.fillStyle = '#2B4A6B'; g.fillRect(cx - 44, cy - ch / 2 - 40, 88, 40); [-20, 20].forEach((dx, i) => { const a = i ? -ang : ang; g.strokeStyle = '#F5C46A'; g.lineWidth = 2; g.beginPath(); g.arc(cx + dx, cy - ch / 2 - 20, 13, 0, 7); g.stroke(); g.fillStyle = '#F5C46A'; g.beginPath(); g.arc(cx + dx + 9 * Math.cos(a), cy - ch / 2 - 20 + 9 * Math.sin(a), 4.5, 0, 7); g.fill(); }); }
+  if (ex) { const ang = t * s.rpm / 60 * TAU; g.fillStyle = '#464B53'; g.fillRect(cx - 44, cy - ch / 2 - 40, 88, 40); [-20, 20].forEach((dx, i) => { const a = i ? -ang : ang; g.strokeStyle = '#F5C46A'; g.lineWidth = 2; g.beginPath(); g.arc(cx + dx, cy - ch / 2 - 20, 13, 0, 7); g.stroke(); g.fillStyle = '#F5C46A'; g.beginPath(); g.arc(cx + dx + 9 * Math.cos(a), cy - ch / 2 - 20 + 9 * Math.sin(a), 4.5, 0, 7); g.fill(); }); }
   /* damper */
-  if (d > 0) { const dy = H * 0.9; g.fillStyle = '#3B5470'; g.fillRect(cx - 18, dy - 120, 36, 120); g.fillStyle = '#9FB6CC'; g.fillRect(cx - 4, cy + ch / 2, 8, dy - 120 - (cy + ch / 2) + 30); g.fillStyle = '#7DB8F0'; g.fillRect(cx - 15, dy - 96 + Math.min(40, Math.max(-40, x * sc)) * 0.3, 30, 6); }
+  if (d > 0) { const dy = H * 0.9; g.fillStyle = '#464B53'; g.fillRect(cx - 18, dy - 120, 36, 120); g.fillStyle = '#9FB6CC'; g.fillRect(cx - 4, cy + ch / 2, 8, dy - 120 - (cy + ch / 2) + 30); g.fillStyle = '#7DB8F0'; g.fillRect(cx - 15, dy - 96 + Math.min(40, Math.max(-40, x * sc)) * 0.3, 30, 6); }
   else { g.strokeStyle = 'rgba(159,182,204,.4)'; g.setLineDash([4, 5]); g.beginPath(); g.moveTo(cx, cy + ch / 2); g.lineTo(cx, H * 0.9); g.stroke(); g.setLineDash([]); }
   /* pen arm and chart */
   const px = W * (MOB ? 0.56 : 0.52), cw = W * (MOB ? 0.4 : 0.4), py = cy; g.strokeStyle = '#B9C7D6'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + 60, cy - ch / 2 + 6); g.lineTo(px + cw - 6, py); g.stroke();

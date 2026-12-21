@@ -2,7 +2,7 @@
    Sets window.ACSPR = { light, trainer, jet } with the image, the CG and elevator positions in pixels, and the length in pixels. */
 import * as THREE from './three.module.min.js?v=4d8e72af';
 import { RoomEnvironment } from './RoomEnvironment.js?v=b5259152';
-import { buildAircraft } from './aircraft-model.js?v=93b1b243';
+import { buildAircraft } from './aircraft-model.js?v=213c32e3';
 const W = window.WingCAD;
 const JT = { name: 'Jet trainer', wing: { b: 10.4, cr: 2.5, lam: 0.42, sweep: 14, dih: 3, twist: -2, root: '2412', tip: '2410', pos: 'low' }, ht: { b: 4.4, cr: 1.25, lam: 0.5, sweep: 24, af: '0010', arm: 5.2, t: false }, vt: { h: 2.0, cr: 1.9, lam: 0.5, sweep: 40, af: '0010' }, fus: { d: 1.3, nose: 3.8, show: true } };
 const MAP = { light: ['trainer', W && W.PRESETS.trainer], trainer: ['jettrainer', JT], jet: ['jet', W && W.PRESETS.jet] };

@@ -39,11 +39,11 @@ function draw(g, W, H, X) {
   const { K, s, B, t, MOB, recording, rec } = X; K.bg(W, H);
   const firing = recording, S = X.L.S, Fnow = firing ? Math.min(1, rec / 0.15) : 0, cy = H * (MOB ? 0.38 : 0.45);
   const x0 = W * (MOB ? 0.22 : 0.2), x1 = W * (MOB ? 0.7 : 0.58), r = MOB ? 34 : 38;
-  /* stand */ g.fillStyle = '#22405F'; g.fillRect(W * 0.05, cy + r + 30, W * (MOB ? 0.8 : 0.62), 16); g.fillRect(W * 0.07, cy - r - 10, 20, 2 * r + 56);
-  /* load cell */ g.fillStyle = '#3B5470'; g.fillRect(W * 0.07 + 20, cy - 16, x0 - W * 0.07 - 26, 32); g.fillStyle = '#F5C46A'; g.fillRect((W * 0.07 + 20 + x0 - 6) / 2 - 8, cy - 20, 16, 40); K.text('Load cell', W * 0.07 + 18, cy - 26, { size: 12 });
+  /* stand */ g.fillStyle = '#3F444C'; g.fillRect(W * 0.05, cy + r + 30, W * (MOB ? 0.8 : 0.62), 16); g.fillRect(W * 0.07, cy - r - 10, 20, 2 * r + 56);
+  /* load cell */ g.fillStyle = '#464B53'; g.fillRect(W * 0.07 + 20, cy - 16, x0 - W * 0.07 - 26, 32); g.fillStyle = '#F5C46A'; g.fillRect((W * 0.07 + 20 + x0 - 6) / 2 - 8, cy - 20, 16, 40); K.text('Load cell', W * 0.07 + 18, cy - 26, { size: 12 });
   /* motor */ const cs = g.createLinearGradient(0, cy - r, 0, cy + r); cs.addColorStop(0, '#9FB6CC'); cs.addColorStop(0.5, '#E3ECF4'); cs.addColorStop(1, '#6E89A3'); g.fillStyle = cs; g.fillRect(x0, cy - r, x1 - x0, 2 * r);
   g.fillStyle = '#5F7790'; g.fillRect(x0 - 10, cy - r - 4, 14, 2 * r + 8); g.fillRect(x1 - 4, cy - r - 4, 14, 2 * r + 8);
-  for (let i = 1; i < 4; i++) { g.fillStyle = 'rgba(30,50,70,.35)'; g.fillRect(x0 + (x1 - x0) * i / 4 - 2, cy - r, 4, 2 * r); }
+  for (let i = 1; i < 4; i++) { g.fillStyle = 'rgba(49,53,59,.35)'; g.fillRect(x0 + (x1 - x0) * i / 4 - 2, cy - r, 4, 2 * r); }
   /* nozzle */ g.fillStyle = '#4E5F70'; g.beginPath(); g.moveTo(x1 + 10, cy - r * 0.7); g.lineTo(x1 + 34, cy - r * 0.22); g.lineTo(x1 + 70, cy - r * 0.55); g.lineTo(x1 + 70, cy + r * 0.55); g.lineTo(x1 + 34, cy + r * 0.22); g.lineTo(x1 + 10, cy + r * 0.7); g.closePath(); g.fill();
   /* plume */ if (firing && Fnow > 0) { const L = (MOB ? 220 : 300) * Fnow * (s.mox / 60) ** 0.5; for (let k = 0; k < 3; k++) { const pg = g.createLinearGradient(x1 + 70, 0, x1 + 70 + L, 0); pg.addColorStop(0, k ? 'rgba(255,170,70,.55)' : 'rgba(255,245,220,.95)'); pg.addColorStop(0.35, 'rgba(255,120,40,.45)'); pg.addColorStop(1, 'rgba(255,80,20,0)');
       g.fillStyle = pg; g.beginPath(); const w = r * (0.55 + 0.25 * k) * (1 + 0.06 * Math.sin(t * 40 + k)); g.moveTo(x1 + 70, cy - r * 0.5); g.quadraticCurveTo(x1 + 70 + L * 0.5, cy - w, x1 + 70 + L, cy); g.quadraticCurveTo(x1 + 70 + L * 0.5, cy + w, x1 + 70, cy + r * 0.5); g.fill(); }

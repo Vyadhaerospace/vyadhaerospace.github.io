@@ -101,7 +101,7 @@
   const col = t => { t = Math.max(0, Math.min(1, t)); const st = [[27, 58, 140], [31, 182, 232], [60, 208, 112], [242, 212, 58], [232, 64, 44]], f = t * 4, i = Math.min(3, Math.floor(f)), u = f - i, a = st[i], b = st[i + 1]; return `rgb(${a[0] + (b[0] - a[0]) * u | 0},${a[1] + (b[1] - a[1]) * u | 0},${a[2] + (b[2] - a[2]) * u | 0})`; };
   function paint() {
     if (!S.g || !S.cam) return; const g = S.g, { NI, NJ, X, Y } = g, c = S.cam, sx = x => (x - c.x) * c.s + W / 2, sy = y => H / 2 - (y - c.y) * c.s;
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#071426'; ctx.fillRect(0, 0, W, H);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#16181A'; ctx.fillRect(0, 0, W, H);
     const x0 = c.x - W / 2 / c.s, x1 = c.x + W / 2 / c.s, y0 = c.y - H / 2 / c.s, y1 = c.y + H / 2 / c.s;
     if (S.view !== 'mesh') {
       /* colour every visible cell by the chosen metric */
@@ -117,7 +117,7 @@
       $('lgq').hidden = false; if (S.view === 'ortho') { $('lgqT').textContent = 'Angle off 90° between grid lines'; $('lgq0').textContent = '0°'; $('lgq1').textContent = '45°+'; } else { $('lgqT').textContent = 'Cell area (log scale)'; $('lgq0').textContent = '10^' + Math.round(lo); $('lgq1').textContent = '10^' + Math.round(hi); }
     } else $('lgq').hidden = true;
     /* grid lines: skip lines that would be closer than about 1.2 px to keep it readable and fast */
-    ctx.lineWidth = 0.7; ctx.strokeStyle = S.view === 'mesh' ? 'rgba(125,184,240,.55)' : 'rgba(6,16,30,.35)'; ctx.beginPath();
+    ctx.lineWidth = 0.7; ctx.strokeStyle = S.view === 'mesh' ? 'rgba(125,184,240,.55)' : 'rgba(18,19,21,.35)'; ctx.beginPath();
     let lastJ = -1e9;
     for (let j = 0; j <= NJ; j++) { const yy = Y[j * NI + g.iT0 + g.Ns], dd = Math.abs(yy - (lastJ === -1e9 ? 1e9 : lastJ)); if (j > 0 && j < NJ && dd * c.s < 1.2 && Math.abs(X[j * NI + g.iT0 + g.Ns] - X[(j - 1) * NI + g.iT0 + g.Ns]) * c.s < 1.2 && j % 2) continue; lastJ = yy;
       let pen = false; for (let i = 0; i < NI; i++) { const k = j * NI + i, x = X[k], y = Y[k], inV = x > x0 - 50 / c.s && x < x1 + 50 / c.s && y > y0 - 50 / c.s && y < y1 + 50 / c.s; if (inV) { const px = sx(x), py = sy(y); if (pen) ctx.lineTo(px, py); else { ctx.moveTo(px, py); pen = true; } } else pen = false; } }
@@ -150,7 +150,7 @@
       if (s.mark) s.p.forEach(p => { const X = px(p[0]), Y = py(p[1]); x.beginPath(); if (s.mark === 'sq') x.rect(X - 4, Y - 4, 8, 8); else x.arc(X, Y, 4.5, 0, 7); s.hollow ? x.stroke() : x.fill(); });
       else { x.beginPath(); s.p.forEach((p, i) => i ? x.lineTo(px(p[0]), py(p[1])) : x.moveTo(px(p[0]), py(p[1]))); x.stroke(); } });
     x.restore(); x.setLineDash([]);
-    let ly = m.t + 6; (o.series || []).filter(s => s.n).forEach(s => { x.fillStyle = s.c; x.fillRect(w - m.r - 150, ly, 12, 3); x.fillStyle = '#33475B'; x.fillText(s.n, w - m.r - 132, ly + 5); ly += 18; });
+    let ly = m.t + 6; (o.series || []).filter(s => s.n).forEach(s => { x.fillStyle = s.c; x.fillRect(w - m.r - 150, ly, 12, 3); x.fillStyle = '#464B53'; x.fillText(s.n, w - m.r - 132, ly + 5); ly += 18; });
   }
   function plots() {
     if (!S.pred) return; const A = angles(), lo = Math.min(-2, A[0] - 2), hi = Math.max(14, A[A.length - 1] + 2), line = [], polar = [];

@@ -207,7 +207,7 @@
       new window.Razorpay({
         key: data.key_id, subscription_id: data.subscription_id, name: 'Vyadh Aerospace',
         description: 'Vyadh Discussion: Rs 9 per week, renews weekly until you cancel',
-        prefill: { email: me.email || '' }, theme: { color: '#0B1F33' },
+        prefill: { email: me.email || '' }, theme: { color: '#1E2124' },
         handler: () => { toast('Payment received. Your membership starts in a few seconds.'); setTimeout(loadMe, 6000); }
       }).open();
     } catch (e) { toast('Payment could not start. Check your connection.'); }

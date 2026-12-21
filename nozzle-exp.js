@@ -61,7 +61,7 @@ function draw(g2, W, H, X) {
   const pb = pbOf(B, s), F = flow(pb / s.p0), blow = recording ? Math.min(1, rec / 0.6) : 1;
   const x0 = W * (MOB ? 0.10 : 0.08), x1 = W * (MOB ? 0.90 : 0.62), cy = H * (MOB ? 0.30 : 0.42), sx = (x1 - x0) / (NZ.Ldiv - NZ.xin), r0 = sx * (MOB ? 1.0 : 1.1);
   const X2 = x => x0 + (x - NZ.xin) * sx, Rr = x => D(x) / 2 * r0;
-  /* plenum and dump */ gx.fillStyle = '#3B5470'; gx.fillRect(x0 - 40, cy - Rr(NZ.xin) - 14, 40, 2 * Rr(NZ.xin) + 28); K.text('Plenum', x0 - 44, cy - Rr(NZ.xin) - 22, { size: 12 });
+  /* plenum and dump */ gx.fillStyle = '#464B53'; gx.fillRect(x0 - 40, cy - Rr(NZ.xin) - 14, 40, 2 * Rr(NZ.xin) + 28); K.text('Plenum', x0 - 44, cy - Rr(NZ.xin) - 22, { size: 12 });
   /* flow field: colour by Mach number, painted in thin slices */
   for (let x = NZ.xin; x <= NZ.Ldiv; x += 0.5) { const r = F.at(x), M = Mp(r), c = K.heat(M, 0, 2.2), h = Rr(x); gx.fillStyle = c; gx.globalAlpha = 0.25 + 0.6 * blow; gx.fillRect(X2(x), cy - h, sx * 0.5 + 1, 2 * h); }
   gx.globalAlpha = 1;
@@ -72,7 +72,7 @@ function draw(g2, W, H, X) {
   /* taps */ TAPS.forEach((x, i) => { gx.fillStyle = '#F5C46A'; gx.fillRect(X2(x) - 2, cy - Rr(x) - 10, 4, 10); if (!MOB || i % 2 === 0) K.text(String(i + 1), X2(x) - 4, cy - Rr(x) - 14, { size: 11, c: '#F5C46A' }); });
   K.text('Throat', X2(0) - 18, cy + Rr(0) + 40, { size: 12 }); K.text('Exit', xe - 10, cy + he + 40, { size: 12 });
   /* pressure scanner bars */ const bx = MOB ? W * 0.08 : W * 0.68, by = MOB ? H * 0.56 : H * 0.12, bw = MOB ? W * 0.84 : W * 0.28, bh = MOB ? H * 0.30 : H * 0.72, n = TAPS.length + 2;
-  gx.fillStyle = '#0A1B30'; gx.fillRect(bx, by, bw, bh); gx.strokeStyle = '#1E3A56'; gx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+  gx.fillStyle = '#1D1F22'; gx.fillRect(bx, by, bw, bh); gx.strokeStyle = '#393E44'; gx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
   const vals = [s.p0].concat(TAPS.map(x => s.p0 * wall(F, x, B.sm))).concat([pb]), labs = ['p₀'].concat(TAPS.map((_, i) => String(i + 1))).concat(['p_b']);
   vals.forEach((v, i) => { const w = bw / n, hh = (bh - 36) * v / 620 * (recording ? blow : 1), xx = bx + i * w + w * 0.18; gx.fillStyle = i === 0 ? '#7DE3C3' : i === n - 1 ? '#F5C46A' : '#7DB8F0'; gx.fillRect(xx, by + bh - 20 - hh, w * 0.64, hh); K.text(labs[i], xx, by + bh - 6, { size: 10, c: '#9FB6CC' }); });
   K.text('Pressure scanner (kPa abs)', bx, by - 8, { size: 13 });
