@@ -53,8 +53,9 @@
 
   /* ---------------- PDF ---------------- */
   async function make(who, preview) {
-    if (typeof window.LabRecordData !== 'function') { const e = new Error('This lab has no record yet'); e.user = true; throw e; }
-    const D = window.LabRecordData();
+    const srcKey = btnRef && btnRef.dataset ? btnRef.dataset.labrec : '', fn = (srcKey && window.LabRecordSources && window.LabRecordSources[srcKey]) || window.LabRecordData;
+    if (typeof fn !== 'function') { const e = new Error('This lab has no record yet'); e.user = true; throw e; }
+    const D = fn();
     const user = m => { const e = new Error(m); e.user = true; return e; };
     if (!D) throw user('Run the lab first, then make the record');
     if (D.error) throw user(D.error);
