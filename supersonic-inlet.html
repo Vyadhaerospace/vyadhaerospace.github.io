@@ -189,6 +189,8 @@ table.st tr.cur td{background:#F1F7FD}table.st tr.des td:first-child::after{cont
   <div class="card"><h2>Operating map from your CFD runs</h2><canvas id="ch2" width="640" height="360"></canvas><p class="c">Each settled CFD run adds a point, using the mixed-out recovery at the engine face. The grey line is the one-dimensional theory for a choked engine plug with shock losses only: opening it beyond critical drops recovery at full mass flow (supercritical), closing it spills air at nearly constant recovery (subcritical). The CFD points sit a little below it because the duct also loses total pressure as its uneven flow mixes out.</p></div>
   <div class="card"><h2>What the CFD is showing</h2><div id="explain" style="font-size:15px;color:var(--mute);line-height:1.6"></div></div>
  </div>
+ <section id="lk" data-pay="https://rzp.io/rzp/vyadh-lab-records" aria-label="University lab experiments"></section>
+
  <section class="more">
   <h2>How a supersonic inlet works</h2>
   <div class="g">
@@ -698,6 +700,8 @@ rampSliders();syncCone();lockUI();calc();legend();chart2();explain();rebuild();r
 window.VInletLab={get sim(){return sim},get grid(){return grid},get S(){return S},engState,refW,bodyR,capture,get OD(){return OD}};
 })();
 </script>
+<script src="labkit.js?v=ad86e22f" defer></script>
+<script src="supersonic-exp.js?v=a4cd1c0d" defer></script>
 <script src="labrecord.js?v=00808a1f" defer></script>
 <script src="anim.js?v=6120de46" defer></script>
 <script src="fx.js?v=1bfd2a92" defer></script>

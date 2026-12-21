@@ -42,12 +42,13 @@ function autoRange(o) { const pts = o.s.flatMap(s => s.p || []).filter(q => isFi
 function plot(cv, o) {
   const g = cv.getContext('2d'), W = cv.width, H = cv.height, L = 82, R = 18, Tp = 16, Bm = 62, pw = W - L - R, ph = H - Tp - Bm, rg = autoRange(o);
   g.clearRect(0, 0, W, H); g.font = '15px Archivo, system-ui, sans-serif'; g.textBaseline = 'middle';
-  const [x0, x1] = rg.xr, [y0, y1] = rg.yr, lx = !!o.logx, X = x => L + ((lx ? Math.log10(x) : x) - (lx ? Math.log10(x0) : x0)) / ((lx ? Math.log10(x1) : x1) - (lx ? Math.log10(x0) : x0)) * pw, Y = y => Tp + ph - (y - y0) / (y1 - y0) * ph;
+  const [x0, x1] = rg.xr, [y0, y1] = rg.yr, lx = !!o.logx, ly = !!o.logy, X = x => L + ((lx ? Math.log10(x) : x) - (lx ? Math.log10(x0) : x0)) / ((lx ? Math.log10(x1) : x1) - (lx ? Math.log10(x0) : x0)) * pw, Y = y => Tp + ph - ((ly ? Math.log10(y) : y) - (ly ? Math.log10(y0) : y0)) / ((ly ? Math.log10(y1) : y1) - (ly ? Math.log10(y0) : y0)) * ph;
   const sx = o.xs || nice(x0, x1, 6), sy = o.ys || nice(y0, y1, 6), lab = v => (+v.toPrecision(6)).toString().replace('-', '−');
   g.strokeStyle = COL.grid; g.lineWidth = 1; g.fillStyle = COL.ax;
   if (lx) { for (let e = Math.floor(Math.log10(x0)); e <= Math.ceil(Math.log10(x1)); e++) for (const k of [1, 2, 5]) { const x = k * 10 ** e; if (x < x0 * 0.999 || x > x1 * 1.001) continue; g.beginPath(); g.moveTo(X(x), Tp); g.lineTo(X(x), Tp + ph); g.stroke(); g.textAlign = 'center'; g.fillText(lab(x), X(x), Tp + ph + 18); } }
   else for (let x = Math.ceil(x0 / sx - 1e-9) * sx; x <= x1 + 1e-9; x += sx) { g.beginPath(); g.moveTo(X(x), Tp); g.lineTo(X(x), Tp + ph); g.stroke(); g.textAlign = 'center'; g.fillText(lab(x), X(x), Tp + ph + 18); }
-  for (let y = Math.ceil(y0 / sy - 1e-9) * sy; y <= y1 + 1e-9; y += sy) { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(L + pw, Y(y)); g.stroke(); g.textAlign = 'right'; g.fillText(lab(y), L - 8, Y(y)); }
+  if (ly) { for (let e = Math.floor(Math.log10(y0)); e <= Math.ceil(Math.log10(y1)); e++) for (const k of [1, 2, 5]) { const y = k * 10 ** e; if (y < y0 * 0.999 || y > y1 * 1.001) continue; g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(L + pw, Y(y)); g.stroke(); g.textAlign = 'right'; g.fillText(lab(y), L - 8, Y(y)); } }
+  else for (let y = Math.ceil(y0 / sy - 1e-9) * sy; y <= y1 + 1e-9; y += sy) { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(L + pw, Y(y)); g.stroke(); g.textAlign = 'right'; g.fillText(lab(y), L - 8, Y(y)); }
   if (o.zero && y0 < 0 && y1 > 0) { g.strokeStyle = 'rgba(24,52,77,.3)'; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(L + pw, Y(0)); g.stroke(); }
   if (o.zx && x0 < 0 && x1 > 0) { g.strokeStyle = 'rgba(24,52,77,.3)'; g.beginPath(); g.moveTo(X(0), Tp); g.lineTo(X(0), Tp + ph); g.stroke(); }
   g.strokeStyle = 'rgba(24,52,77,.35)'; g.strokeRect(L, Tp, pw, ph); g.fillStyle = COL.ax; g.textAlign = 'center'; g.fillText(PLAIN(o.xl || ''), L + pw / 2, H - 14);
@@ -60,9 +61,9 @@ function plot(cv, o) {
   (o.marks || []).forEach(m => { g.fillStyle = m.c || COL.pub; g.font = '13px Archivo, system-ui, sans-serif'; g.textAlign = m.align || 'left'; g.fillText(PLAIN(m.t), X(m.x) + (m.dx || 6), Y(m.y) + (m.dy || -10)); });
   g.restore();
   const items = o.s.filter(s => s.lab); g.font = '14px Archivo, system-ui, sans-serif'; g.textAlign = 'left';
-  const lw = Math.max(0, ...items.map(s => g.measureText(PLAIN(s.lab)).width)) + 40; const lx0 = o.legR ? L + pw - lw - 4 : L + 10, ly = o.legB ? Tp + ph - 14 - (items.length - 1) * 21 : Tp + 14;
-  if (items.length) { g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(lx0 - 6, ly - 12, lw, items.length * 21 + 4); }
-  items.forEach((s, i) => { const y = ly + i * 21; g.strokeStyle = s.c; g.fillStyle = s.c; g.lineWidth = s.w || 2; g.setLineDash(s.dash || []);
+  const lw = Math.max(0, ...items.map(s => g.measureText(PLAIN(s.lab)).width)) + 40; const lx0 = o.legR ? L + pw - lw - 4 : L + 10, ly0 = o.legB ? Tp + ph - 14 - (items.length - 1) * 21 : Tp + 14;
+  if (items.length) { g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(lx0 - 6, ly0 - 12, lw, items.length * 21 + 4); }
+  items.forEach((s, i) => { const y = ly0 + i * 21; g.strokeStyle = s.c; g.fillStyle = s.c; g.lineWidth = s.w || 2; g.setLineDash(s.dash || []);
     if (s.k === 'line') { g.beginPath(); g.moveTo(lx0, y); g.lineTo(lx0 + 24, y); g.stroke(); } else { g.beginPath(); if (s.k === 'sq') g.rect(lx0 + 7, y - 4.5, 9, 9); else if (s.k === 'tri') { g.moveTo(lx0 + 12, y - 6); g.lineTo(lx0 + 17.5, y + 4); g.lineTo(lx0 + 6.5, y + 4); g.closePath(); } else g.arc(lx0 + 12, y, 4.5, 0, 2 * Math.PI); if (s.k === 'o') { g.lineWidth = 1.6; g.stroke(); } else g.fill(); }
     g.setLineDash([]); g.fillStyle = COL.ax; g.fillText(PLAIN(s.lab), lx0 + 32, y); });
 }
