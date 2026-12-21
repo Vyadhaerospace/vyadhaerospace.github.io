@@ -696,7 +696,7 @@ function record() {
   const e = S.exp, E = EX[e], sel = selRun(); if (!sel) return null;
   const R = sel.R, Q = solve(e, R), fig = (id, cap) => { const cv = $(id); return { src: cv.toDataURL('image/png'), fmt: 'PNG', w: cv.width, h: cv.height, caption: cap, maxW: 150 }; };
   const room = `Room ${num(C.Tc, 1)} °C, barometer ${num(C.phPa, 1)} hPa: ρ_air = ${num(C.air.rho, 4)} kg/m³, μ = ${num(C.air.mu * 1e5, 3)} × 10⁻⁵ Pa·s; water ρ_w = ${num(C.rhoW, 1)} kg/m³.`;
-  const base = { page: 'aerodynamics-lab.html', file: `Lab record - Aerodynamics Experiment ${E.no}`, short: E.short, title: `Experiment ${E.no}: ${E.title}`, aim: E.aim, apparatus: E.apparatus, theory: E.theory, procedure: E.procedure, viva: VIVA[e],
+  const base = { page: 'wind-tunnel.html', file: `Lab record - Aerodynamics Experiment ${E.no}`, short: E.short, title: `Experiment ${E.no}: ${E.title}`, aim: E.aim, apparatus: E.apparatus, theory: E.theory, procedure: E.procedure, viva: VIVA[e],
     figures: [{ src: tv.toDataURL('image/jpeg', 0.85), fmt: 'JPEG', w: tv.width, h: tv.height, caption: 'The test section during the run', maxW: 160 }, fig('g1', $('g1h').textContent), fig('g2', $('g2h').textContent)] };
   const sb = Math.sin(R.mano.beta * D2R);
   if (['bal', 'wake', 'bl'].includes(e)) return record2(e, sel, R, base, room);
@@ -763,4 +763,6 @@ if (location.hash && /^#(cal|cyl|af0|af4|bal|wake|bl)$/.test(location.hash)) S.e
 bench(); tabs(); controls(); sheet(); seed(); refresh(true); for (let i = 0; i < 32; i++) disp[i] = T.datum + C.zero[i]; ask(); hint(); cmp();
 const ef = () => { ensureField(); }; ef(); $('xt').addEventListener('click', () => { ef(); seed(); ask(); });
 requestAnimationFrame(frame);
+/* read-only view for the game missions (labfx.js) */
+window.AeroLabView = { get S() { return S; } };
 })();
