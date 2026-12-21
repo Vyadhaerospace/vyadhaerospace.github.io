@@ -43,7 +43,8 @@ V.lab({
   intro: 'Weighing an aircraft and finding its centre of gravity, the weight-and-balance exercise of the aircraft structures and maintenance laboratories, followed by a loading calculation checked against the CG envelope. Your roll number gives you your own aircraft.',
   bench, benchText: () => `<span>Aircraft <b>four-seat light aircraft</b></span><span>Wheel arms <b>nose −0.67 m, mains +1.47 m</b></span><span>MAC <b>1.49 m from 0.89 m</b></span><span>MTOW <b>${AR.mtow} kg</b></span>`,
   exps: {
-    wb: { no: 1, short: 'Weighing and CG', title: 'Weighing an aircraft and its weight-and-balance calculation',
+    wb: { sfx: { seq: [[0.1, 'clunk'], [0.45, 'beep'], [0.65, 'beep'], [0.85, 'beep']], end: 'done' },
+      no: 1, short: 'Weighing and CG', title: 'Weighing an aircraft and its weight-and-balance calculation',
       aim: 'To weigh an aircraft on three platform scales, find its empty weight and centre of gravity, and calculate the take-off weight and centre of gravity for a loading, checking them against the flight manual’s envelope.',
       apparatus: ['Four-seat light aircraft, levelled with jacks and a spirit level on the levelling lugs', 'Three electronic platform scales (0.5 kg), one under each wheel', 'Wheel chocks (3.0 kg each, left on the scales)', 'Measuring tape and plumb bob for the wheel arms from the datum'],
       theory: ['Each scale reads the wheel reaction plus its chock. Net reactions R_i and their arms x_i from the datum give', { f: 'W_e = ΣR_i,   x_e = Σ(R_i x_i) / W_e' }, 'The CG as a percentage of the mean aerodynamic chord:', { f: '%MAC = (x − x_LEMAC) / c̄ × 100' }, 'For a loading, add the moment of each item:', { f: 'W = W_e + Σw_j,   x = (W_e x_e + Σ w_j x_j) / W' }, 'The take-off and zero-fuel points must both lie inside the CG envelope, and the take-off weight below the maximum.'],

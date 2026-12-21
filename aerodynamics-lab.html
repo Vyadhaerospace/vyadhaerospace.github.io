@@ -108,7 +108,7 @@ table.ob{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric
     <div class="tb">
      <div class="vfd"><span>Fan</span><b id="vfd">00.0 Hz</b><i id="rpm"></i></div>
      <span class="st" id="st"></span>
-     <button class="go" type="button" id="take">Take reading</button>
+     <button class="go" type="button" id="take" data-sfx='{"start":"click","loop":"fan","ms":1500,"end":"beep"}'>Take reading</button>
     </div>
     <div class="cv" style="position:relative"><canvas class="vw" id="tun" width="1200" height="430" aria-label="Side view of the wind tunnel test section with the model and the air flowing past it"></canvas></div>
     <div class="mw"><canvas class="vw" id="man" width="1200" height="560" aria-label="Multi-tube manometer: liquid columns for each pressure tap"></canvas></div>
@@ -145,6 +145,7 @@ table.ob{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric
 <script src="wt-core.js?v=8619e9c5"></script>
 <script src="aerolab-core.js?v=5fef45eb"></script>
 <script src="aerolab-ref.js?v=01db889a"></script>
+<script src="labsound.js?v=4f4b9de3" defer></script>
 <script src="labrecord.js?v=00808a1f" defer></script>
 <script src="aerolab.js?v=bae1b6ed"></script>
 <script src="anim.js?v=6120de46" defer></script>

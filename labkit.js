@@ -31,6 +31,7 @@ const SUB = t => String(t).replace(/([A-Za-zΔσεγτδφαθμΓηρνωζβΘ
 const PLAIN = t => typeof t === 'string' ? t.replace(/_\{([^}]+)\}/g, '$1').replace(/([A-Za-zΔσεγτδφαθμΓηρνωζβΘΦ∞])_([A-Za-z0-9∞,]+)/g, '$1$2') : t;
 VLK.SUB = SUB; VLK.PLAIN = PLAIN;
 
+const FX = () => G.VLabFX || null, snd = (n, d) => { const F = FX(); if (F) F.sound.play(n, d); };
 VLK.lab = function (spec) { labs.push(spec); if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => mount(spec)); else mount(spec); } };
 
 /* ---------------- graphs ---------------- */
@@ -53,7 +54,7 @@ function plot(cv, o) {
   if (o.zx && x0 < 0 && x1 > 0) { g.strokeStyle = 'rgba(24,52,77,.3)'; g.beginPath(); g.moveTo(X(0), Tp); g.lineTo(X(0), Tp + ph); g.stroke(); }
   g.strokeStyle = 'rgba(24,52,77,.35)'; g.strokeRect(L, Tp, pw, ph); g.fillStyle = COL.ax; g.textAlign = 'center'; g.fillText(PLAIN(o.xl || ''), L + pw / 2, H - 14);
   g.save(); g.translate(18, Tp + ph / 2); g.rotate(-Math.PI / 2); g.fillText(PLAIN(o.yl || ''), 0, 0); g.restore();
-  g.save(); g.beginPath(); g.rect(L, Tp, pw, ph); g.clip();
+  g.save(); g.beginPath(); g.rect(L, Tp, pw * (o.reveal == null ? 1 : Math.max(0.001, o.reveal)), ph); g.clip();
   for (const s of o.s) { if (!s.p || !s.p.length) continue; g.strokeStyle = s.c; g.fillStyle = s.c; g.lineWidth = s.w || 2; g.setLineDash(s.dash || []);
     if (s.k === 'line') { g.beginPath(); let pen = false; s.p.forEach(q => { if (!isFinite(q[0]) || !isFinite(q[1])) { pen = false; return; } pen ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1])); pen = true; }); g.stroke(); }
     else s.p.forEach(q => { if (!isFinite(q[0]) || !isFinite(q[1])) return; const px = X(q[0]), py = Y(q[1]); g.beginPath(); if (s.k === 'sq') g.rect(px - 4.5, py - 4.5, 9, 9); else if (s.k === 'tri') { g.moveTo(px, py - 6); g.lineTo(px + 5.5, py + 4); g.lineTo(px - 5.5, py + 4); g.closePath(); } else g.arc(px, py, 4.5, 0, 2 * Math.PI); if (s.k === 'o') { g.lineWidth = 1.6; g.stroke(); } else g.fill(); });
@@ -161,7 +162,13 @@ const CSS = `.lk{margin-top:30px}.lk .lkh{display:flex;flex-wrap:wrap;align-item
 .lk .cmp td.n{text-align:right;white-space:nowrap}.lk .cmp .src{font-size:12.5px;color:var(--dim)}
 @media (max-width:1040px){.lk .lab{grid-template-columns:minmax(0,1fr)}.lk .out{grid-template-columns:repeat(2,minmax(0,1fr))}.lk .two,.lk .sheet .g{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.lk .bench{grid-template-columns:minmax(0,1fr)}.lk .tb{padding:8px}.lk .vfd b{font-size:15px}.lk .out b{font-size:18px}.lk .lrp{flex-direction:column;align-items:flex-start}.lk .ask .q{grid-template-columns:minmax(0,1fr) 96px 22px}.lk .lkh h2{font-size:21px}}
-@media (prefers-reduced-motion:reduce){.lk .go,.lk .xt button{transition:none}}`;
+.lk .lkh .gx{display:flex;gap:10px;align-items:center}.lk .stage .lkpg{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,#7DE3C3,#2E8FE0);opacity:0}
+.lk .tb .rt{display:flex;gap:8px;align-items:center}.lk .go:active,.lk .btn2:active,.lk .sx button:active,.lk .xt button:active{transform:scale(.97)}.lk .sx button{transition:border-color .2s,background .2s,color .2s}
+.lk.swap .lab,.lk.swap .two,.lk.swap .sheet{animation:lkfade .32s ease both}@keyframes lkfade{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lk .ask .m.ok,.lk .ask .m.bad{animation:lkpop .35s cubic-bezier(.2,1.6,.4,1)}@keyframes lkpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.lk .ask input.ok{border-color:var(--ok);background:#F0FAF5}.lk .ask input.bad{border-color:var(--bad);background:#FFF5F4}
+.lk .out div{transition:background .4s}.lk .out.fresh div{animation:lkfade .45s ease both}
+@media (prefers-reduced-motion:reduce){.lk .go,.lk .xt button{transition:none}.lk.swap .lab,.lk.swap .two,.lk.swap .sheet,.lk .ask .m.ok,.lk .ask .m.bad,.lk .out.fresh div{animation:none}}`;
 
 /* ---------------- the section ---------------- */
 function mount(L) {
@@ -171,12 +178,12 @@ function mount(L) {
   const pay = root.dataset.pay || (document.querySelector('[data-labrec][data-pay]') || { dataset: {} }).dataset.pay || 'shop.html';
   const $ = s => root.querySelector(s);
   root.classList.add('lk');
-  root.innerHTML = `<div class="lkh"><div><h2>${esc(L.heading || 'University lab experiments')}</h2><p>${L.intro || ''}</p></div></div>
+  root.innerHTML = `<div class="lkh"><div><h2>${esc(L.heading || 'University lab experiments')}</h2><p>${L.intro || ''}</p></div><div class="gx" data-k="gx"></div></div>
    <div class="bench"><label>Your roll number<input data-k="roll" maxlength="24" autocomplete="off" spellcheck="false" placeholder="e.g. 21BAE042"></label><div class="cond" data-k="cond"></div></div>
    <nav class="xt" data-k="xt" aria-label="Experiments"></nav>
    <div class="lab"><aside class="panel" data-k="ctl" aria-label="Experiment settings"></aside>
-    <section aria-label="Test rig"><div class="stage"><div class="tb"><div class="vfd"><span data-k="ldl"></span><b data-k="ld"></b><i data-k="ld2"></i></div><span class="st" data-k="st"></span><button class="go" type="button" data-k="take"></button></div>
-     <canvas class="vw" data-k="rig" width="${MOB ? 760 : 1200}" height="${MOB ? 600 : 520}" aria-label="The test rig"></canvas><div class="hintbar" data-k="hint"></div></div>
+    <section aria-label="Test rig"><div class="stage"><div class="tb"><div class="vfd"><span data-k="ldl"></span><b data-k="ld"></b><i data-k="ld2"></i></div><span class="st" data-k="st"></span><span class="rt" data-k="rt"><button class="go" type="button" data-k="take"></button></span></div>
+     <canvas class="vw" data-k="rig" width="${MOB ? 760 : 1200}" height="${MOB ? 600 : 520}" aria-label="The test rig"></canvas><div class="hintbar" data-k="hint"></div><i class="lkpg" data-k="pg"></i></div>
      <ul class="warn" data-k="warn"></ul><div class="out" data-k="out"></div></section></div>
    <div class="two"><div class="card"><h3 data-k="obh">Observation table</h3><div class="runs" data-k="runs"></div><div class="tw"><table class="ob" data-k="ob"></table></div><p class="c" data-k="obc"></p></div>
     <div class="card"><h3>Work it out <small>from your own readings</small></h3><div class="ask" data-k="ask"></div></div></div>
@@ -202,7 +209,7 @@ function mount(L) {
   function bench() { E('cond').innerHTML = (L.benchText ? L.benchText(B) : '') + `<p>${S.roll ? `Specimens and instruments for roll number ${esc(S.roll)}: the same roll number always gives the same readings.` : 'Enter your roll number to get your own specimen and readings. Until then you are on the demonstration bench.'}</p>`; }
   function tabs() { E('xt').innerHTML = ids.map((k, i) => `<button type="button" data-x="${k}" aria-pressed="${S.exp === k}"><span>Experiment ${L.exps[k].no || i + 1}</span><b>${esc(L.exps[k].short)}</b></button>`).join('');
     E('xt').style.display = ids.length > 1 ? '' : 'none';
-    E('xt').querySelectorAll('button').forEach(b => b.onclick = () => { if (S.exp === b.dataset.x) return; S.exp = b.dataset.x; save(); all(); }); }
+    E('xt').querySelectorAll('button').forEach(b => b.onclick = () => { if (S.exp === b.dataset.x) return; S.exp = b.dataset.x; save(); snd('select'); root.classList.remove('swap'); root.offsetWidth; root.classList.add('swap'); all(); }); }
   const FMT = {};
   function controls() {
     const x = X(), s = S.set[S.exp]; let h = `<h3>${esc(x.title)}</h3>`;
@@ -212,22 +219,29 @@ function mount(L) {
     });
     if (x.note) h += `<p class="muted">${SUB(x.note)}</p>`;
     E('ctl').innerHTML = h;
-    E('ctl').querySelectorAll('.sx').forEach(el => el.querySelectorAll('button').forEach(b => b.onclick = () => { const c = x.controls.find(q => q.id === el.dataset.c); s[c.id] = isNaN(+b.dataset.v) || b.dataset.v === '' ? b.dataset.v : +b.dataset.v; el.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); save(); if (c.rebuild) controls(); live(); }));
-    E('ctl').querySelectorAll('input[type=range]').forEach(i => { const id = i.dataset.c, upd = () => { s[id] = +i.value; E('ctl').querySelector(`[data-v="${id}"]`).textContent = FMT[id](s[id], B); save(); live(); };
+    E('ctl').querySelectorAll('.sx').forEach(el => el.querySelectorAll('button').forEach(b => b.onclick = () => { const c = x.controls.find(q => q.id === el.dataset.c); s[c.id] = isNaN(+b.dataset.v) || b.dataset.v === '' ? b.dataset.v : +b.dataset.v; el.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); save(); snd('select'); if (c.rebuild) controls(); live(); sfxChange(c.id); }));
+    E('ctl').querySelectorAll('input[type=range]').forEach(i => { const id = i.dataset.c, upd = () => { s[id] = +i.value; E('ctl').querySelector(`[data-v="${id}"]`).textContent = FMT[id](s[id], B); save(); live(); tickSnd(); sfxChange(id); };
       i.oninput = upd; i.parentNode.querySelectorAll('.steps button').forEach(b => b.onclick = () => { i.value = Math.min(+i.max, Math.max(+i.min, +i.value + (+b.dataset.d) * (+i.step))); upd(); }); });
   }
+  let lastTick = 0; const tickSnd = () => { const t = performance.now(); if (t - lastTick > 55) { lastTick = t; snd('tick'); } };
+  const sfxOf = x => typeof x.sfx === 'function' ? x.sfx(S.set[S.exp], B) : x.sfx;
+  function sfxChange(id) { const F = FX(), x = X(), sp = sfxOf(x); if (!F || !sp || E('take').disabled) return; if (sp.change && sp.change[id]) snd(sp.change[id]); if (sp.preview) { const p = sp.preview(S.set[S.exp], B); if (p) F.sound.preview(p[0], p[1], p[2]); } }
   let LV = {};
-  function live() { const x = X(); LV = x.live ? x.live(B, S.set[S.exp]) : {}; E('ldl').textContent = LV.label || ''; E('ld').textContent = LV.value || ''; E('ld').style.display = LV.value ? '' : 'none'; E('ld2').textContent = LV.sub || '';
+  function live() { const x = X(); LV = x.live ? x.live(B, S.set[S.exp]) : {}; E('ldl').textContent = LV.label || ''; E('ld').textContent = LV.value || ''; E('ld').style.display = LV.value ? '' : 'none'; E('ld2').innerHTML = SUB(esc(LV.sub || ''));
     E('st').textContent = LV.state || ''; E('st').className = 'st' + (LV.hot ? ' on' : ''); E('warn').innerHTML = (LV.warn || []).map(t => `<li>${SUB(esc(t))}</li>`).join(''); }
   /* take a reading */
-  let rec = 0;
-  E('take').onclick = () => { const id = S.exp, x = X(), s = runKey(x, S.set[id]), Ls = S.runs[id], k = Ls.findIndex(r => JSON.stringify(r) === JSON.stringify(s));
-    const done = () => { if (k >= 0) S.sel[id] = k; else { Ls.push(s); if (Ls.length > 40) Ls.shift(); S.sel[id] = Ls.length - 1; } S.shown[id] = false; save();
-      E('hint').textContent = k >= 0 ? 'You already took these readings; they are selected below.' : (x.taken || 'Readings recorded in the observation table.'); E('take').disabled = false; E('take').textContent = x.button || 'Take readings'; panels(); ask(); };
-    if (k >= 0) return done();
-    E('take').disabled = true; E('take').textContent = 'Recording…'; rec = performance.now(); setTimeout(done, x.recordMs || 900); };
-  function panels() { table(); results(); graphs(); }
-  function table() {
+  let rec = 0, takes = 0;
+  E('take').onclick = () => { const id = S.exp, x = X(), s = runKey(x, S.set[id]), Ls = S.runs[id], k = Ls.findIndex(r => JSON.stringify(r) === JSON.stringify(s)), ms = x.recordMs || 900, pg = E('pg');
+    let stopSnd = () => {};
+    const done = () => { stopSnd(); if (k >= 0) S.sel[id] = k; else { Ls.push(s); if (Ls.length > 40) Ls.shift(); S.sel[id] = Ls.length - 1; } S.shown[id] = false; save(); takes++;
+      pg.style.transition = 'opacity .5s'; pg.style.opacity = 0;
+      E('hint').textContent = k >= 0 ? 'You already took these readings; they are selected below.' : (x.taken || 'Readings recorded in the observation table.'); E('take').disabled = false; E('take').textContent = x.button || 'Take readings'; panels(k < 0); ask(); };
+    if (k >= 0) { snd('select'); return done(); }
+    const F = FX(); if (F) { F.sound.play('click'); stopSnd = F.sound.run(sfxOf(x), ms); }
+    pg.style.transition = 'none'; pg.style.width = '0'; pg.style.opacity = 1; pg.offsetWidth; pg.style.transition = `width ${ms}ms linear`; pg.style.width = '100%';
+    E('take').disabled = true; E('take').textContent = x.recording || 'Recording…'; rec = performance.now(); setTimeout(done, ms); };
+  function panels(fresh) { table(fresh); results(fresh); graphs(fresh); }
+  function table(fresh) {
     const id = S.exp, x = X(), Ls = S.runs[id], sel = selRun(), shown = !!S.shown[id];
     E('runs').innerHTML = Ls.length ? Ls.map((s, i) => `<button type="button" data-i="${i}" aria-pressed="${sel && sel.i === i}">${SUB(esc(x.label ? x.label(s, B) : 'Run ' + (i + 1)))}</button>`).join('') + '<button type="button" class="x" data-clear="1">Clear</button>' : '';
     E('runs').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { S.sel[id] = +b.dataset.i; save(); panels(); ask(); });
@@ -237,14 +251,18 @@ function mount(L) {
     E('obh').innerHTML = 'Observation table' + (x.label ? ' · ' + SUB(esc(x.label(sel.s, B))) : '');
     E('ob').innerHTML = '<tr>' + T.head.map(h => `<th>${SUB(h)}</th>`).join('') + '</tr>' + T.rows.map((r, i) => `<tr${(T.hl === i || (T.hl && T.hl.includes && T.hl.includes(i))) ? ' class="hl"' : ''}>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
     E('obc').innerHTML = SUB(T.caption || '');
+    if (fresh && FX()) FX().motion.reveal([...E('ob').querySelectorAll('tr')].slice(1), Math.max(12, 520 / T.rows.length));
   }
-  function results() { const sel = selRun(); if (!sel || !X().results) { E('out').innerHTML = ''; return; } const sh = !!S.shown[S.exp];
-    E('out').innerHTML = X().results(sel.R, sel.Q, Object.assign(ctx(), { s: sel.s, H: v => sh ? v : '?' })).map(([t, v, s]) => `<div><span>${SUB(t)}</span><b>${SUB(v)}</b>${s ? `<small>${SUB(s)}</small>` : ''}</div>`).join(''); }
+  function results(fresh) { const sel = selRun(); if (!sel || !X().results) { E('out').innerHTML = ''; return; } const sh = !!S.shown[S.exp];
+    E('out').innerHTML = X().results(sel.R, sel.Q, Object.assign(ctx(), { s: sel.s, H: v => sh ? v : '?' })).map(([t, v, s]) => `<div><span>${SUB(t)}</span><b>${SUB(v)}</b>${s ? `<small>${SUB(s)}</small>` : ''}</div>`).join('');
+    E('out').classList.remove('fresh'); if (fresh || fresh === 'count') { E('out').offsetWidth; E('out').classList.add('fresh'); if (FX() && sh) FX().motion.countUp(E('out'), 650); } }
   let GC = [];
-  function graphs() {
+  let graf = 0;
+  function graphs(fresh) {
     const sel = selRun(), x = X(), list = x.graphs ? x.graphs(sel && sel.R, sel && sel.Q, Object.assign(ctx(), { s: sel && sel.s })) : [];
     if (E('gr').children.length !== list.length) { E('gr').innerHTML = list.map((_, i) => `<div class="card"><h3 data-g="h${i}"></h3><canvas data-g="c${i}" width="${MOB ? 480 : 760}" height="${MOB ? 440 : 500}"></canvas><p class="c" data-g="p${i}"></p></div>`).join(''); }
-    GC = list.map((o, i) => { E('gr').querySelector(`[data-g="h${i}"]`).innerHTML = SUB(esc(o.h)); E('gr').querySelector(`[data-g="p${i}"]`).innerHTML = SUB(o.cap || ''); const c = E('gr').querySelector(`[data-g="c${i}"]`); plot(c, o); return { c, h: o.h }; });
+    GC = list.map((o, i) => { E('gr').querySelector(`[data-g="h${i}"]`).innerHTML = SUB(esc(o.h)); E('gr').querySelector(`[data-g="p${i}"]`).innerHTML = SUB(o.cap || ''); const c = E('gr').querySelector(`[data-g="c${i}"]`); plot(c, o); return { c, h: o.h, o }; });
+    cancelAnimationFrame(graf); if (fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const t0 = performance.now(), step = () => { const u = Math.min(1, (performance.now() - t0) / 750), e = 1 - Math.pow(1 - u, 2); GC.forEach(q => plot(q.c, Object.assign({}, q.o, { reveal: e }))); if (u < 1) graf = requestAnimationFrame(step); }; step(); }
   }
   function ask() {
     const id = S.exp, x = X(), sel = selRun(), el = E('ask');
@@ -257,9 +275,10 @@ function mount(L) {
     el.querySelector('[data-a="chk"]').onclick = () => { const o = readA(); let good = 0; const tips = [];
       qs.forEach(q => { const v = parseFloat(String(o[q.k] || '').replace('−', '-').replace(',', '.')), m = el.querySelector(`[data-m="${q.k}"]`);
         if (!isFinite(v)) { m.textContent = ''; m.className = 'm'; tips.push(`${PLAIN(q.q)}: no answer yet.`); return; }
-        const ok = Math.abs(v - q.a) <= Math.max((q.rel || 0) * Math.abs(q.a), q.abs || 0); m.textContent = ok ? '✓' : '✗'; m.className = 'm ' + (ok ? 'ok' : 'bad'); if (ok) good++; else tips.push(`${PLAIN(q.q)}: ${q.hint}`); });
+        const ok = Math.abs(v - q.a) <= Math.max((q.rel || 0) * Math.abs(q.a), q.abs || 0); m.textContent = ok ? '✓' : '✗'; m.className = 'm'; m.offsetWidth; m.className = 'm ' + (ok ? 'ok' : 'bad'); el.querySelector(`input[data-q="${q.k}"]`).className = ok ? 'ok' : 'bad'; if (ok) good++; else tips.push(`${PLAIN(q.q)}: ${q.hint}`); });
+      if (good === qs.length) { snd('allok'); G.VyadhFX && G.VyadhFX.confetti && G.VyadhFX.confetti(); } else snd(good ? 'ok' : 'bad');
       el.querySelector('.fb').innerHTML = good === qs.length ? 'All correct. Your full calculation is now shown in the table and the results.' : tips.map(t => SUB(esc(t))).join('<br>');
-      if (good === qs.length) { S.shown[id] = true; save(); panels(); el.querySelector('[data-a="rev"]').textContent = 'Hide the calculation'; } };
+      if (good === qs.length) { S.shown[id] = true; save(); panels(); results('count'); el.querySelector('[data-a="rev"]').textContent = 'Hide the calculation'; } };
     el.querySelector('[data-a="rev"]').onclick = e => { S.shown[id] = !S.shown[id]; save(); panels(); e.target.textContent = S.shown[id] ? 'Hide the calculation' : 'Show the full calculation'; };
   }
   function sheet() { const x = X(), th = (x.theory || []).map(t => typeof t === 'string' ? `<p>${SUB(t)}</p>` : `<p class="eq">${SUB(t.f)}</p>`).join('');
@@ -296,6 +315,19 @@ function mount(L) {
   };
 
   function all() { bench(); tabs(); controls(); live(); sheet(); panels(); ask(); E('take').textContent = X().button || 'Take readings'; E('hint').textContent = X().hint || 'Set up the apparatus, then take a full set of readings.'; }
+  /* sound button and the guided walkthrough */
+  const F0 = FX(); if (F0) { E('rt').insertBefore(F0.sound.button(), E('take')); E('gx').append(F0.guide.button('Guide me through it', () => F0.guide.start(guideSteps(), { title: L.title || 'Lab', endText: 'Take readings at other settings to fill your graphs, try the other experiments, then make your lab record.' }))); }
+  function guideSteps() { const x = X(), gd = x.guide || {}, ctlNames = (x.controls || []).filter(c => !c.live).map(c => c.label.toLowerCase()).filter(Boolean); let t0 = 0;
+    return [{ el: () => E('roll'), title: 'Your roll number', text: 'Type your college roll number. It gives you your own specimen and your own instrument errors, so your readings are yours alone, and your teacher can regenerate them from the same number.', pad: 10 },
+      ids.length > 1 && { el: () => E('xt'), title: 'Choose an experiment', text: `This lab has ${ids.length} experiments. Pick one; its aim, theory and procedure are further down the page.` },
+      { el: () => E('ctl'), title: 'Set up the apparatus', text: gd.setup || (ctlNames.length ? `Choose ${ctlNames.slice(0, -1).join(', ')}${ctlNames.length > 1 ? ' and ' : ''}${ctlNames[ctlNames.length - 1]}.` + ' The apparatus on the right follows every change.' : 'This experiment needs no settings: the procedure is fixed.') },
+      { el: () => E('rig'), title: 'The apparatus', text: gd.watch || 'Watch the instruments: they respond as they would on the real bench. Turn the sound on with the speaker button to hear it run.' },
+      { el: () => E('take'), title: x.button || 'Take readings', text: gd.take || 'Press the green button to record a full set of readings at these settings.', wait: () => takes > t0 && !E('take').disabled, doText: `Press ${esc(x.button || 'Take readings')} now.`, before: () => { t0 = takes; } },
+      { el: () => E('ob').closest('.card'), title: 'Your observation table', text: 'These are your own readings. The calculated columns show a question mark until you have worked them out yourself.', block: 'start' },
+      { el: () => E('ask').closest('.card'), title: 'Work it out', text: 'Calculate each value from your readings with your calculator, type it in and press Check my answers. A wrong answer shows the formula to use; when all are right the full calculation appears in the table.', block: 'start' },
+      { el: () => E('gr'), title: 'Your graphs', text: gd.graphs || 'Your readings plotted against theory or published data, as a lab report asks.', block: 'start' },
+      { el: () => root.querySelector('.lrp'), title: 'Lab record', text: 'Make a lab record PDF with the aim, apparatus, theory, procedure, your table, calculations, graphs, result and viva questions.' },
+      { el: () => E('sheet'), title: 'Aim, theory and viva', text: 'Everything for your file is here: the aim, apparatus, theory and procedure, then viva questions with answers, and how the lab is checked against published results.', block: 'start' }].filter(Boolean); }
   all(); checks(); requestAnimationFrame(frame);
 }
 })(typeof window !== 'undefined' ? window : globalThis);
