@@ -520,6 +520,40 @@
     pill(`ln(W₀/W₁) ${F(Math.log(m0 / m1), 3)}  ·  ${F(r.E, 1)} h  ·  ${F(r.burn, 2)} kg/km`, W / 2, H - 12, { a: 'center', c: C.mute, s: nar ? 11 : 12.5 });
   };
 
+  SC['lift-coefficient-calculator'] = (o, r, t, dt) => {
+    sky('#25282D', '#1E2024');
+    const nar = W < 520, CL = r.CL || 0, clm = Math.max(.05, o.clm || 1.6), n = Math.max(.1, o.n || 1);
+    /* flow and wing section: the tilt grows with C_L (illustrative, not a computed angle of attack) */
+    const gx = nar ? W - 64 : W - 92, xc = nar ? W * .4 : W * .38, yc = H * (nar ? .36 : .38), c = Math.min(gx - 120, nar ? W * .42 : 250), al = clamp(CL / clm, 0, 1.25) * (nar ? .19 : .24);
+    const sp = 30 + 140 * clamp((o.V || 0) / 600, 0, 1), dw = clamp(CL, 0, 3) * (nar ? 5 : 7);
+    g.save(); g.beginPath(); g.rect(0, 0, gx - 18, H - 58); g.clip();
+    [-3, -2, -1, 1, 2, 3].forEach(k => { const y0 = yc + k * (nar ? 17 : 21) + (k > 0 ? 6 : -4), pts = [];
+      for (let x = 0; x <= gx - 18; x += 6) { const u = (x - xc) / c, bump = (k < 0 ? -1 : .5) * dw * Math.exp(-u * u * 3) / Math.abs(k) * 1.6, down = dw * 1.2 / (1 + Math.exp(-(u - .45) / .18)); pts.push([x, y0 + bump + down - dw * .5]); }
+      g.lineDashOffset = RM ? 0 : -t * sp; line(pts, k < 0 ? 'rgba(165,212,255,.42)' : 'rgba(165,212,255,.26)', 1.4, [14, 10]); });
+    g.lineDashOffset = 0; g.restore();
+    g.save(); g.translate(xc, yc); g.rotate(al); g.fillStyle = '#D9DEE6'; g.beginPath();
+    const N = 40, up = [], lo = []; for (let i = 0; i <= N; i++) { const x = (1 - Math.cos(Math.PI * i / N)) / 2, yt = .6 * (.2969 * Math.sqrt(x) - .126 * x - .3516 * x * x + .2843 * x ** 3 - .1015 * x ** 4), ycm = x < .4 ? .02 / .16 * (.8 * x - x * x) : .02 / .36 * (.2 + .8 * x - x * x); up.push([(x - .3) * c, -(ycm + yt) * c]); lo.push([(x - .3) * c, -(ycm - yt) * c]); }
+    up.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); lo.reverse().forEach(q => g.lineTo(q[0], q[1])); g.closePath(); g.fill(); g.restore();
+    /* lift = n W, weight W */
+    const LW = nar ? 26 : 32, la = Math.min(H * .3, LW * n), stl = CL > clm;
+    arrow(xc, yc - 8, xc, yc - 8 - la, stl ? C.red : C.grn, 2.6); txt(`L = ${F(n, 2)} W`, xc + 10, yc - 10 - la * .6, { c: stl ? C.red : C.grn, w: 600, s: 12 });
+    arrow(xc, yc + 10, xc, yc + 10 + LW * .9, '#E5685A', 2.2); txt('W', xc + 8, yc + 10 + LW * .9, { c: '#E5685A', w: 600, s: 12 });
+    /* C_L gauge */
+    const top = 22, bot = H - 72, cmax = Math.max(clm * 1.2, CL * 1.05), Yg = v => bot - (bot - top) * clamp(v / cmax, 0, 1), bw = 14;
+    g.fillStyle = 'rgba(165,212,255,.12)'; rr(gx, top, bw, bot - top, 7); g.fill();
+    const fr = CL / clm, col = fr > 1 ? C.red : fr > .8 ? C.gold : C.grn; g.fillStyle = col; rr(gx, Yg(CL), bw, Math.max(4, bot - Yg(CL)), 7); g.fill();
+    line([[gx - 6, Yg(clm)], [gx + bw + 6, Yg(clm)]], C.red, 2); txt('stall', gx + bw + 8, Yg(clm) + 4, { c: C.red, s: 10.5 });
+    txt('CL', gx + bw / 2, bot + 15, { a: 'center', c: C.mute, s: 11 }); txt(F(CL, 2), gx - 6, Yg(CL) + 4, { a: 'right', c: '#fff', w: 600, s: 12 });
+    /* wing loading strip, log scale, reference values at maximum mass (approximate) */
+    const sy = H - 36, x0 = 18, x1 = W - 18, L0 = Math.log10(2), L1 = Math.log10(1500), X = v => x0 + (x1 - x0) * clamp((Math.log10(Math.max(v, 1e-9)) - L0) / (L1 - L0), 0, 1);
+    line([[x0, sy], [x1, sy]], 'rgba(165,212,255,.3)', 1);
+    let lastR = -1e9; [[4, 'Paraglider'], [33, 'Glider'], [70, 'Light aircraft'], [640, 'Airliner']].forEach(([v, nm]) => { const x = X(v); g.fillStyle = 'rgba(165,212,255,.55)'; g.beginPath(); g.arc(x, sy, 3, 0, 7); g.fill();
+      g.font = '400 10.5px Archivo, system-ui, sans-serif'; const w = g.measureText(nm).width, a = x - w / 2 < 6 ? 'left' : x + w / 2 > W - 6 ? 'right' : 'center', l = a === 'left' ? x - 2 : a === 'right' ? x - w : x - w / 2; if (l < lastR + 10) return; lastR = l + w; txt(nm, a === 'left' ? x - 2 : x, sy + 16, { a, c: C.mute, s: 10.5 }); });
+    const wx = X(r.wsk || 1); g.fillStyle = C.or; g.beginPath(); g.arc(wx, sy, 6, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
+    txt(`wing loading ${F(r.wsk, 0)} kg/m²`, clamp(wx, 80, W - 80), sy - 11, { a: 'center', c: '#fff', s: 11.5, w: 600 });
+    pill(nar ? `q ${F(r.q, 0)} Pa` : `q ${F(r.q, 0)} Pa  ·  ρ ${F(r.rho, 3)} kg/m³`, 12, 20, { c: C.mute });
+  };
+
   function frame(ts) {
     if (!vis || document.hidden) { run = false; return; }
     const now = ts / 1000, dt = Math.min(.05, now - (last || now)); last = now;
