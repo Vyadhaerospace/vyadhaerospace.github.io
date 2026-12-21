@@ -221,7 +221,7 @@
     [1, -1].forEach(s => { cx.beginPath(); for (let x = 0; x <= f.xmax; x += 0.02) { const q = T(x, s * f.rb(x)); x ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1]); } cx.stroke(); }); cx.restore();
     /* base wake */
     if (f.hasB) { const a = T(D.cut.x, 0), b = T(f.xw, 0), gw = cx.createLinearGradient(a[0], 0, b[0], 0);
-      if (f.closed) { gw.addColorStop(0, 'rgba(18,34,78,.96)'); gw.addColorStop(1, 'rgba(40,70,130,.9)'); } else { gw.addColorStop(0, 'rgba(30,44,70,.95)'); gw.addColorStop(1, 'rgba(30,44,70,0)'); }
+      if (f.closed) { gw.addColorStop(0, 'rgba(47,51,57,.96)'); gw.addColorStop(1, 'rgba(70,75,83,.9)'); } else { gw.addColorStop(0, 'rgba(49,53,59,.95)'); gw.addColorStop(1, 'rgba(49,53,59,0)'); }
       wakePath(); cx.fillStyle = gw; cx.fill(); if (f.closed) { cx.strokeStyle = 'rgba(150,200,255,.45)'; cx.lineWidth = dpr; cx.stroke(); } }
     /* particles */
     cx.save(); cx.globalCompositeOperation = 'lighter';
@@ -230,13 +230,13 @@
     cx.restore();
     /* hardware: plug (both halves), thrusters, cowl */
     const side = geometryPath(), mg = cx.createLinearGradient(0, T(0, C.rs)[1], 0, T(0, -C.rs)[1]);
-    mg.addColorStop(0, '#5B6B7E'); mg.addColorStop(0.5, '#2C3744'); mg.addColorStop(1, '#5B6B7E');
+    mg.addColorStop(0, '#5B6B7E'); mg.addColorStop(0.5, '#373B42'); mg.addColorStop(1, '#5B6B7E');
     [1, -1].forEach(s => { side(s); cx.fillStyle = mg; cx.fill(); cx.strokeStyle = 'rgba(220,232,243,.85)'; cx.lineWidth = 1.3 * dpr; cx.stroke(); });
     if (f.hasB) { const a = T(D.cut.x, D.cut.r), b = T(D.cut.x, -D.cut.r); cx.strokeStyle = '#E8C27A'; cx.lineWidth = 2.2 * dpr; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); }
     [1, -1].forEach(s => drawThruster(s));
     /* labels */
     cx.font = `${11.5 * dpr}px ${FONT}`; cx.textAlign = 'left';
-    const lab = (x, r, t, c) => { const q = T(x, r); const w = cx.measureText(t).width + 10 * dpr; cx.fillStyle = 'rgba(6,16,30,.72)'; cx.fillRect(q[0] - 5 * dpr, q[1] - 11 * dpr, w, 17 * dpr); cx.fillStyle = c || '#DCE8F3'; cx.fillText(t, q[0], q[1] + 2 * dpr); };
+    const lab = (x, r, t, c) => { const q = T(x, r); const w = cx.measureText(t).width + 10 * dpr; cx.fillStyle = 'rgba(18,19,21,.72)'; cx.fillRect(q[0] - 5 * dpr, q[1] - 11 * dpr, w, 17 * dpr); cx.fillStyle = c || '#DCE8F3'; cx.fillText(t, q[0], q[1] + 2 * dpr); };
     const small = W < 700 * dpr; cx.font = `${(small ? 10.5 : 11.5) * dpr}px ${FONT}`;
     const jt = small ? 'jet boundary' : 'jet boundary at ambient pressure', tw = cx.measureText(jt).width / view.sc + 0.1, xr = clamp(C.L * 0.55, 0.3, (W - view.ox) / view.sc - tw - 0.15);
     lab(xr, Math.min(f.rb(xr) + 0.12, f.rmax - 0.12), jt, '#FFD666');
@@ -272,7 +272,7 @@
 
   /* ---------- charts ---------- */
   function axes(c, x0, x1, y0, y1, xl, yl, o) {
-    o = o || {}; const g = c.getContext('2d'), W = c.width, H = c.height, L = 56, B = 42, T0 = 16, Rr = 16; g.clearRect(0, 0, W, H); g.font = `12px ${FONT}`; g.fillStyle = '#4E6277'; g.strokeStyle = 'rgba(24,52,77,.12)'; g.lineWidth = 1;
+    o = o || {}; const g = c.getContext('2d'), W = c.width, H = c.height, L = 56, B = 42, T0 = 16, Rr = 16; g.clearRect(0, 0, W, H); g.font = `12px ${FONT}`; g.fillStyle = '#4E6277'; g.strokeStyle = 'rgba(50,54,59,.12)'; g.lineWidth = 1;
     const lg = o.log, ty = y => lg ? Math.log10(y) : y, Y0 = ty(y0), Y1 = ty(y1);
     const X = x => L + (x - x0) / (x1 - x0) * (W - L - Rr), Y = y => H - B - (ty(Math.max(y, lg ? 1e-12 : -1e12)) - Y0) / (Y1 - Y0) * (H - B - T0);
     const yt = o.yt || (lg ? (() => { const a = []; for (let e = Math.ceil(Y0); e <= Math.floor(Y1); e++) a.push(Math.pow(10, e)); return a; })() : nice(y0, y1));
@@ -298,11 +298,11 @@
       if (D.Ab > 1e-4) { g.fillStyle = 'rgba(31,111,184,.07)'; let a = null; rows.forEach((r, i) => { if (!r.open && a == null) a = r.h; if ((r.open || i === rows.length - 1) && a != null) { g.fillRect(X(a), Y(hi), X(r.h) - X(a), Y(lo) - Y(hi)); a = null; } });
         const first = rows.find(r => !r.open); if (first) { g.fillStyle = '#1F6FB8'; g.font = `11.5px ${FONT}`; g.textAlign = 'left'; g.fillText('wake closed', X(first.h) + 5, Y(hi) + 14); } }
       const hd = S.hd; g.strokeStyle = 'rgba(123,63,184,.4)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(hd), Y(lo)); g.lineTo(X(hd), Y(hi)); g.stroke(); g.setLineDash([]); g.fillStyle = '#7B3FB8'; g.font = `11.5px ${FONT}`; g.textAlign = 'left'; g.fillText('design', X(hd) + 4, Y(lo) - 6);
-      line(g, X, Y, rows.map(r => [r.h, r.ideal]), '#0F2236', 1.4, [6, 4]); line(g, X, Y, rows.map(r => [r.h, r.bell]), '#D9822B', 2.4);
+      line(g, X, Y, rows.map(r => [r.h, r.ideal]), '#222529', 1.4, [6, 4]); line(g, X, Y, rows.map(r => [r.h, r.bell]), '#D9822B', 2.4);
       if (S.tr < 0.995 || S.bleed > 0 || S.kind === 'cluster') line(g, X, Y, rows.map(r => [r.h, r.full]), '#1F6FB8', 1.6, [3, 3]);
       line(g, X, Y, rows.map(r => [r.h, r.me]), '#7B3FB8', 2.8);
       const a = Math.min(80, S.alt), pa = V.patm(a * 1000) / P; dot(g, X(a), Y(D.at(pa).cf * cs), '#7B3FB8'); dot(g, X(a), Y(D.bell(pa).cf * cs), '#D9822B');
-      const it = [['Your plug nozzle', '#7B3FB8'], ['Bell, same area ratio', '#D9822B'], ['Ideal nozzle at every altitude', '#0F2236', [6, 4]]]; if (S.tr < 0.995 || S.bleed > 0 || S.kind === 'cluster') it.splice(1, 0, ['Full-length annular plug', '#1F6FB8', [3, 3]]);
+      const it = [['Your plug nozzle', '#7B3FB8'], ['Bell, same area ratio', '#D9822B'], ['Ideal nozzle at every altitude', '#222529', [6, 4]]]; if (S.tr < 0.995 || S.bleed > 0 || S.kind === 'cluster') it.splice(1, 0, ['Full-length annular plug', '#1F6FB8', [3, 3]]);
       done(); legend(g, X(36), Y(lo) - 18 * it.length + 2, it); }
     /* B: pressure along the plug */
     { const pa = V.patm(S.alt * 1000) / P, wl = D.wall(pa), x0 = Math.min(0, D.C.xs), L = D.C.L, xn = x => (x - x0) / (L - x0) * 100;
@@ -320,7 +320,7 @@
       const rows = cases.map(([t, h]) => { const r = D.at(h >= 200 ? 0 : V.patm(h * 1000) / P), k = (1 + D.bleed) * P * geo.At / 1000; return { t, a: r.Ft * k, b: r.Fw * k, c: r.Fb * k }; });
       const mx = Math.max(...rows.map(r => r.a + r.b + Math.max(0, r.c))) * 1.08, L = 96, Rr = 20, X = v => L + v / mx * (W - L - Rr), bh = 30, gap = (H - 60 - rows.length * bh) / (rows.length + 1);
       const cols = ['#2E8FE0', '#7B3FB8', '#D9822B'];
-      rows.forEach((r, i) => { const y = 14 + gap + i * (bh + gap); g.fillStyle = '#0F2236'; g.textAlign = 'right'; g.fillText(r.t, L - 10, y + bh / 2 + 4);
+      rows.forEach((r, i) => { const y = 14 + gap + i * (bh + gap); g.fillStyle = '#222529'; g.textAlign = 'right'; g.fillText(r.t, L - 10, y + bh / 2 + 4);
         let x = 0; [r.a, r.b, Math.max(0, r.c)].forEach((v, k) => { if (v <= 0) return; g.fillStyle = cols[k]; g.fillRect(X(x), y, X(x + v) - X(x), bh); x += v; });
         g.fillStyle = '#4E6277'; g.textAlign = 'left'; const tot = r.a + r.b + r.c; g.fillText(`${tot >= 1000 ? n(tot / 1000, 2) + ' MN' : n(tot, 0) + ' kN'}`, X(x) + 6, y + bh / 2 + 4); });
       const nar = W < 600; legend(g, nar ? 16 : L, H - 22, [[nar ? 'Thrusters' : 'Thrusters (flow leaving them)', cols[0]]]); legend(g, (nar ? 16 : L) + (nar ? 130 : 210), H - 22, [['Plug wall', cols[1]]]); legend(g, (nar ? 16 : L) + (nar ? 240 : 320), H - 22, [['Base', cols[2]]]); }
@@ -330,10 +330,10 @@
       const rows = ts.map(t => { const d = V.design(Object.assign({}, o, { tr: t })); return [t * 100, d.at(P0).cf / base.sl * 100, d.at(0).cf / base.vac * 100, d.at(h0).cf / base.here * 100]; });
       const lo = Math.min(97, Math.floor(Math.min(...rows.flatMap(r => [r[1], r[2]])) - 0.5)), hi = 101;
       const c = $('chD'), { g, X, Y, done } = axes(c, 0, 100, lo, hi, 'Plug length (% of the ideal plug)', 'Isp, % of the full-length plug', { yd: 0, xt: [0, 20, 40, 60, 80, 100] });
-      line(g, X, Y, rows.map(r => [r[0], r[1]]), '#D9822B', 2.4); line(g, X, Y, rows.map(r => [r[0], r[2]]), '#0F2236', 2.4);
-      const cur = rows.reduce((a, r) => Math.abs(r[0] - S.tr * 100) < Math.abs(a[0] - S.tr * 100) ? r : a, rows[0]); dot(g, X(cur[0]), Y(cur[1]), '#D9822B'); dot(g, X(cur[0]), Y(cur[2]), '#0F2236');
+      line(g, X, Y, rows.map(r => [r[0], r[1]]), '#D9822B', 2.4); line(g, X, Y, rows.map(r => [r[0], r[2]]), '#222529', 2.4);
+      const cur = rows.reduce((a, r) => Math.abs(r[0] - S.tr * 100) < Math.abs(a[0] - S.tr * 100) ? r : a, rows[0]); dot(g, X(cur[0]), Y(cur[1]), '#D9822B'); dot(g, X(cur[0]), Y(cur[2]), '#222529');
       g.strokeStyle = 'rgba(123,63,184,.45)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(S.tr * 100), Y(lo)); g.lineTo(X(S.tr * 100), Y(hi)); g.stroke(); g.setLineDash([]);
-      done(); legend(g, X(40), Y(lo) - 44, [['At sea level', '#D9822B'], ['In vacuum', '#0F2236']]); }
+      done(); legend(g, X(40), Y(lo) - 44, [['At sea level', '#D9822B'], ['In vacuum', '#222529']]); }
     /* the momentum check */
     const pe = DF.pe, k = DF.at(pe).cf / DF.etaCl, id = DF.ideal(pe);
     $('chk').textContent = `Momentum check, run on every change: the full-length plug at its design pressure gives C_F = ${n(k, 5)} against ${n(id, 5)} for the one-dimensional ideal nozzle (${n((k / id - 1) * 100, 3)}%).`;

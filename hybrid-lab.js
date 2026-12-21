@@ -145,7 +145,7 @@
     if (!R) return; const g = G, c = ctx, st = at(tt), now = (clock || performance.now()) / 1000, P = H.PAIRS[S.pair];
     const fire = playing && st.F > 0, wax = S.pair.indexOf('paraffin') > 0, n2o = S.pair.indexOf('n2o') === 0;
     c.clearRect(0, 0, W, Hc);
-    const bg = c.createLinearGradient(0, 0, 0, Hc); bg.addColorStop(0, '#081527'); bg.addColorStop(1, '#050D19'); c.fillStyle = bg; c.fillRect(0, 0, W, Hc);
+    const bg = c.createLinearGradient(0, 0, 0, Hc); bg.addColorStop(0, '#17191C'); bg.addColorStop(1, '#0F1012'); c.fillStyle = bg; c.fillRect(0, 0, W, Hc);
     c.strokeStyle = 'rgba(125,184,240,.045)'; c.lineWidth = 1;
     for (let x = 0; x < W; x += 40) { c.beginPath(); c.moveTo(x + .5, 0); c.lineTo(x + .5, Hc); c.stroke(); }
     for (let y = 0; y < Hc; y += 40) { c.beginPath(); c.moveTo(0, y + .5); c.lineTo(W, y + .5); c.stroke(); }
@@ -153,7 +153,7 @@
 
     /* oxidizer tank */
     const tx = g.tx, ty = cy - g.th / 2, tw = g.tw, th = g.th, rr = th / 2, left = Math.max(0, st.ox) / S.oxMass;
-    c.save(); c.beginPath(); c.roundRect(tx, ty, tw, th, rr); c.fillStyle = '#0C1B2D'; c.fill(); c.clip();
+    c.save(); c.beginPath(); c.roundRect(tx, ty, tw, th, rr); c.fillStyle = '#1C1E22'; c.fill(); c.clip();
     if (n2o) { const ly = ty + th * (1 - 0.92 * left); const lg = c.createLinearGradient(0, ly, 0, ty + th); lg.addColorStop(0, 'rgba(120,196,240,.85)'); lg.addColorStop(1, 'rgba(40,104,170,.9)'); c.fillStyle = lg; c.fillRect(tx, ly, tw, ty + th - ly);
       c.fillStyle = 'rgba(160,210,245,.10)'; c.fillRect(tx, ty, tw, ly - ty); if (fire) { c.fillStyle = 'rgba(220,240,255,.5)'; for (let b = 0; b < 7; b++) { const bx = tx + 14 + ((b * 53 + now * 40) % (tw - 28)), by = ly + 6 + ((b * 29 + now * 60) % Math.max(4, ty + th - ly - 10)); c.beginPath(); c.arc(bx, by, 1.6, 0, 7); c.fill(); } } }
     else { c.fillStyle = `rgba(125,227,195,${0.08 + 0.32 * left})`; c.fillRect(tx, ty, tw, th); }
@@ -171,7 +171,7 @@
 
     /* casing */
     const x0 = g.xi - 4, x1 = g.xn, top = cy - Rg - wall, bot = cy + Rg + wall;
-    c.fillStyle = '#0A1422'; c.fillRect(x0, cy - Rg, x1 - x0, 2 * Rg);
+    c.fillStyle = '#16171A'; c.fillRect(x0, cy - Rg, x1 - x0, 2 * Rg);
     c.fillStyle = metal(top, top + wall); c.fillRect(x0, top, x1 - x0, wall); c.fillStyle = metal(bot - wall, bot); c.fillRect(x0, bot - wall, x1 - x0, wall);
     c.fillStyle = '#7C8B9C'; c.fillRect(g.xi - 6, cy - Rg, 6, 2 * Rg);
     /* chamber gas */
@@ -265,7 +265,7 @@
     const fg = c.createRadialGradient(ex, ey, rp, ex, ey, er); fg.addColorStop(0, fuelE); fg.addColorStop(1, fuelC); c.fillStyle = fg; c.beginPath(); c.arc(ex, ey, er, 0, 7); c.fill();
     c.beginPath(); c.arc(ex, ey, rp, 0, 7);
     if (fire) { const pg = c.createRadialGradient(ex, ey, 0, ex, ey, rp); pg.addColorStop(0, 'rgba(255,245,215,.95)'); pg.addColorStop(0.7, 'rgba(255,160,70,.8)'); pg.addColorStop(1, 'rgba(255,110,40,.9)'); c.fillStyle = pg; }
-    else c.fillStyle = '#0A1422';
+    else c.fillStyle = '#16171A';
     c.fill();
     c.strokeStyle = fire ? `rgba(255,230,170,${0.7 + 0.3 * Math.sin(now * 20)})` : 'rgba(220,232,243,.6)'; c.lineWidth = 1.6; c.stroke();
     /* where the burning surface was: one ring per eighth of the burn */
@@ -302,7 +302,7 @@
     const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
     const L = 64, Rr = o.y2 ? 64 : 20, T = 40, B = 52, pw = W - L - Rr, ph = Hh - T - B;
     const X = v => L + (v - o.x[0]) / (o.x[1] - o.x[0]) * pw, Y = v => T + ph - (v - o.y[0]) / (o.y[1] - o.y[0]) * ph, Y2 = o.y2 ? v => T + ph - (v - o.y2[0]) / (o.y2[1] - o.y2[0]) * ph : Y;
-    c.font = `13px ${FONT}`; c.lineWidth = 1; c.strokeStyle = 'rgba(24,52,77,.09)'; c.fillStyle = '#4E6277'; c.textAlign = 'right'; c.textBaseline = 'middle';
+    c.font = `13px ${FONT}`; c.lineWidth = 1; c.strokeStyle = 'rgba(50,54,59,.09)'; c.fillStyle = '#4E6277'; c.textAlign = 'right'; c.textBaseline = 'middle';
     niceTicks(o.y[0], o.y[1], 5).t.forEach(v => { const y = Y(v); c.beginPath(); c.moveTo(L, y + .5); c.lineTo(L + pw, y + .5); c.stroke(); c.fillText(fmtTick(v), L - 8, y); });
     if (o.y2) { c.textAlign = 'left'; niceTicks(o.y2[0], o.y2[1], 5).t.forEach(v => c.fillText(fmtTick(v), L + pw + 8, Y2(v))); }
     c.textAlign = 'center'; c.textBaseline = 'top';
@@ -317,9 +317,9 @@
       path(); c.strokeStyle = s.c; c.lineWidth = s.w || 2; c.setLineDash(s.dash || []); c.stroke(); c.setLineDash([]); });
     c.restore();
     (o.marks || []).forEach(m => { const yf = m.axis2 ? Y2 : Y, px = X(m.x), py = yf(m.y); c.fillStyle = m.c; c.beginPath(); c.arc(px, py, m.r || 5, 0, 7); c.fill(); if (m.ring) { c.strokeStyle = m.c; c.lineWidth = 1.5; c.beginPath(); c.arc(px, py, (m.r || 5) + 4, 0, 7); c.stroke(); }
-      if (m.label) { c.font = `12.5px ${FONT}`; c.fillStyle = '#0F2236'; c.textAlign = m.al || 'left'; c.textBaseline = 'bottom'; c.fillText(m.label, px + (m.al === 'right' ? -9 : m.al === 'center' ? 0 : 9), py - 7); } });
+      if (m.label) { c.font = `12.5px ${FONT}`; c.fillStyle = '#222529'; c.textAlign = m.al || 'left'; c.textBaseline = 'bottom'; c.fillText(m.label, px + (m.al === 'right' ? -9 : m.al === 'center' ? 0 : 9), py - 7); } });
     let lx = L; c.font = `13px ${FONT}`; c.textAlign = 'left'; c.textBaseline = 'middle';
-    o.series.filter(s => s.label).forEach(s => { c.strokeStyle = s.c; c.lineWidth = 2.5; c.setLineDash(s.dash || []); c.beginPath(); c.moveTo(lx, 18); c.lineTo(lx + 18, 18); c.stroke(); c.setLineDash([]); c.fillStyle = '#0F2236'; c.fillText(s.label, lx + 24, 18); lx += 34 + c.measureText(s.label).width; });
+    o.series.filter(s => s.label).forEach(s => { c.strokeStyle = s.c; c.lineWidth = 2.5; c.setLineDash(s.dash || []); c.beginPath(); c.moveTo(lx, 18); c.lineTo(lx + 18, 18); c.stroke(); c.setLineDash([]); c.fillStyle = '#222529'; c.fillText(s.label, lx + 24, 18); lx += 34 + c.measureText(s.label).width; });
     return { X, Y, Y2 };
   }
   function charts() {

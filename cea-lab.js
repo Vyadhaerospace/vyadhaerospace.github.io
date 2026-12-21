@@ -161,7 +161,7 @@ function run(m) { const V = self.VCEA, o = m.o;
     return { Rc, Re, Lc, Lv, x0, Ld, Lt: x0 + Ld, r, Rmax: Math.max(Rc, Re) }; }
   function xAt(g, eps, sub) { const rr = Math.sqrt(eps); if (sub) { if (rr >= g.Rc) return 0; let a = g.Lc, b = g.x0; for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (g.r(m) > rr) a = m; else b = m; } return (a + b) / 2; }
     if (rr <= 1) return g.x0; let a = g.x0, b = g.Lt; for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (g.r(m) < rr) a = m; else b = m; } return (a + b) / 2; }
-  const CMAP = { T: [[0, '#1B1F5E'], [0.22, '#4B2991'], [0.42, '#A3307E'], [0.6, '#E0533A'], [0.78, '#F59E2E'], [0.92, '#FCE38A'], [1, '#FFFBEA']], m: [[0, '#0D3B66'], [0.25, '#1F6FB8'], [0.5, '#2BA6A0'], [0.75, '#8CCB5E'], [1, '#F3E96B']], u: [[0, '#1A2350'], [0.3, '#3A4FB0'], [0.6, '#5BA4E6'], [0.85, '#A8E0F5'], [1, '#F2FBFF']] };
+  const CMAP = { T: [[0, '#1B1F5E'], [0.22, '#4B2991'], [0.42, '#A3307E'], [0.6, '#E0533A'], [0.78, '#F59E2E'], [0.92, '#FCE38A'], [1, '#FFFBEA']], m: [[0, '#393D44'], [0.25, '#1F6FB8'], [0.5, '#2BA6A0'], [0.75, '#8CCB5E'], [1, '#F3E96B']], u: [[0, '#34383E'], [0.3, '#3A4FB0'], [0.6, '#5BA4E6'], [0.85, '#A8E0F5'], [1, '#F2FBFF']] };
   const RANGE = { T: [300, 3800], m: [0, 6], u: [0, 5000] };
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   function cmap(k, v) { const st = CMAP[k], [a, b] = RANGE[k], t = Math.max(0, Math.min(1, (v - a) / (b - a))); let i = 0; while (i < st.length - 2 && st[i + 1][0] < t) i++; const f = (t - st[i][0]) / (st[i + 1][0] - st[i][0]), A = hex(st[i][1]), B = hex(st[i + 1][1]); return `rgb(${A.map((c, j) => Math.round(c + (B[j] - c) * f)).join(',')})`; }
@@ -180,7 +180,7 @@ function run(m) { const V = self.VCEA, o = m.o;
     const key = S.col, A = key === 'T' ? P.T : key === 'm' ? P.m : P.u;
     /* plume: underexpanded spreads, overexpanded narrows */
     const ratio = P.tags.pa > 0 ? P.tags.pe / P.tags.pa : 50, spread = Math.max(-0.35, Math.min(0.9, Math.log10(ratio) * 0.35)), Re = g.Re * sc, Lp = CW - xe;
-    if (Lp > 4) { const gr = u.createLinearGradient(xe, 0, CW, 0); gr.addColorStop(0, cmap(key, A[NG - 1]).replace('rgb', 'rgba').replace(')', ',.55)')); gr.addColorStop(1, 'rgba(10,20,40,0)'); u.fillStyle = gr;
+    if (Lp > 4) { const gr = u.createLinearGradient(xe, 0, CW, 0); gr.addColorStop(0, cmap(key, A[NG - 1]).replace('rgb', 'rgba').replace(')', ',.55)')); gr.addColorStop(1, 'rgba(25,27,29,0)'); u.fillStyle = gr;
       u.beginPath(); u.moveTo(xe, cy - Re); u.bezierCurveTo(xe + Lp * 0.4, cy - Re * (1 + spread), xe + Lp * 0.7, cy - Re * (1 + spread * 1.2), CW, cy - Re * (1 + spread * 1.1)); u.lineTo(CW, cy + Re * (1 + spread * 1.1)); u.bezierCurveTo(xe + Lp * 0.7, cy + Re * (1 + spread * 1.2), xe + Lp * 0.4, cy + Re * (1 + spread), xe, cy + Re); u.closePath(); u.fill(); }
     /* gas inside the nozzle, coloured along the axis */
     const path = () => { u.beginPath(); u.moveTo(X(0), cy - g.r(0) * sc); for (let i = 1; i <= 160; i++) { const x = g.Lt * i / 160; u.lineTo(X(x), cy - g.r(x) * sc); } for (let i = 160; i >= 0; i--) { const x = g.Lt * i / 160; u.lineTo(X(x), cy + g.r(x) * sc); } u.closePath(); };
@@ -201,7 +201,7 @@ function run(m) { const V = self.VCEA, o = m.o;
     u.strokeStyle = '#7F93A8'; u.lineWidth = 6 * k; u.beginPath(); u.moveTo(X(0), cy - g.Rc * sc - 2 * k); u.lineTo(X(0), cy + g.Rc * sc + 2 * k); u.stroke();
     u.setLineDash([5 * k, 6 * k]); u.strokeStyle = 'rgba(255,255,255,.25)'; u.lineWidth = 1 * k; u.beginPath(); u.moveTo(X(0), cy); u.lineTo(CW, cy); u.stroke(); u.setLineDash([]);
     /* labels */
-    u.font = `${(small ? 10.5 : 12) * k}px ${FONT}`; const tag = (x, y, t, al) => { const w = u.measureText(t).width + 12 * k; const x0 = al === 'r' ? x - w : al === 'c' ? x - w / 2 : x; u.fillStyle = 'rgba(6,16,30,.78)'; u.beginPath(); u.roundRect ? u.roundRect(x0, y - 15 * k, w, 21 * k, 6 * k) : u.rect(x0, y - 15 * k, w, 21 * k); u.fill(); u.fillStyle = '#E6EEF6'; u.textAlign = 'left'; u.fillText(t, x0 + 6 * k, y); };
+    u.font = `${(small ? 10.5 : 12) * k}px ${FONT}`; const tag = (x, y, t, al) => { const w = u.measureText(t).width + 12 * k; const x0 = al === 'r' ? x - w : al === 'c' ? x - w / 2 : x; u.fillStyle = 'rgba(18,19,21,.78)'; u.beginPath(); u.roundRect ? u.roundRect(x0, y - 15 * k, w, 21 * k, 6 * k) : u.rect(x0, y - 15 * k, w, 21 * k); u.fill(); u.fillStyle = '#E6EEF6'; u.textAlign = 'left'; u.fillText(t, x0 + 6 * k, y); };
     const tg = P.tags, yT = Math.max(16 * k, cy - g.Rmax * sc - 4 * k);
     tag(X(0), Math.max(16 * k, cy - g.Rc * sc - 10 * k), small ? `${n(tg.c.T, 0)} K` : `Chamber ${n(tg.c.T, 0)} K · ${n(tg.c.p / BAR, 0)} bar`, 'l');
     if (!small || g.x0 * sc > 120 * k) tag(X(g.x0), cy + 1 * sc + 26 * k, small ? 'Mach 1' : `Throat ${n(tg.t.T, 0)} K · Mach 1`, 'c');
@@ -233,7 +233,7 @@ function run(m) { const V = self.VCEA, o = m.o;
   /* ---------- charts ---------- */
   function nice(a, b) { const span = b - a, raw = span / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => span / k <= 6) || 10 * p, o = []; for (let v = Math.ceil(a / st - 1e-9) * st; v <= b + 1e-9; v += st) o.push(+v.toFixed(6)); return o; }
   function axes(c, x0, x1, y0, y1, xl, yl, o) {
-    o = o || {}; const g = c.getContext('2d'), W = c.width, H = c.height, L = 56, B = 42, T0 = 36, Rr = o.r2 ? 56 : 16; g.clearRect(0, 0, W, H); g.font = `12px ${FONT}`; g.fillStyle = '#4E6277'; g.strokeStyle = 'rgba(24,52,77,.12)'; g.lineWidth = 1;
+    o = o || {}; const g = c.getContext('2d'), W = c.width, H = c.height, L = 56, B = 42, T0 = 36, Rr = o.r2 ? 56 : 16; g.clearRect(0, 0, W, H); g.font = `12px ${FONT}`; g.fillStyle = '#4E6277'; g.strokeStyle = 'rgba(50,54,59,.12)'; g.lineWidth = 1;
     const lx = o.logx, tx = x => lx ? Math.log10(x) : x, X0 = tx(x0), X1 = tx(x1);
     const X = x => L + (tx(x) - X0) / (X1 - X0) * (W - L - Rr), Y = y => H - B - (y - y0) / (y1 - y0) * (H - B - T0);
     nice(y0, y1).forEach(y => { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(W - Rr, Y(y)); g.stroke(); g.textAlign = 'right'; g.fillText(n(y, o.yd || 0), L - 6, Y(y) + 4); });

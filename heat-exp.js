@@ -84,7 +84,7 @@ function drawFin(g, W, H, X) {
   const { K, s, B, t, MOB } = X; K.bg(W, H); const F = finState(B, s);
   const dx0 = W * (MOB ? 0.12 : 0.06), dx1 = W * (MOB ? 0.94 : 0.62), dy0 = H * 0.2, dy1 = H * 0.72;
   /* duct (cut-away) */
-  g.fillStyle = '#0E2A44'; g.fillRect(dx0, dy0, dx1 - dx0, dy1 - dy0); g.strokeStyle = '#5F7790'; g.lineWidth = 6; g.strokeRect(dx0, dy0, dx1 - dx0, dy1 - dy0);
+  g.fillStyle = '#282B30'; g.fillRect(dx0, dy0, dx1 - dx0, dy1 - dy0); g.strokeStyle = '#5F7790'; g.lineWidth = 6; g.strokeRect(dx0, dy0, dx1 - dx0, dy1 - dy0);
   /* air streaks */
   if (s.mode === 'forced') { g.strokeStyle = 'rgba(159,200,240,.35)'; g.lineWidth = 1.5; const sp = F.Vel * 40; for (let i = 0; i < 26; i++) { const y = dy0 + 12 + (i * 37 % (dy1 - dy0 - 24)), x = dx0 + ((t * sp + i * 97) % (dx1 - dx0)); g.beginPath(); g.moveTo(x, y); g.lineTo(Math.max(dx0, x - 26), y); g.stroke(); } }
   else { g.strokeStyle = 'rgba(245,196,106,.22)'; g.lineWidth = 1.5; for (let i = 0; i < 10; i++) { const x = dx0 + 120 + i * 26, ph = (t * 18 + i * 13) % 80; g.beginPath(); g.moveTo(x, (dy0 + dy1) / 2 - 10 - ph); g.lineTo(x + 4 * Math.sin(t * 2 + i), (dy0 + dy1) / 2 - 30 - ph); g.stroke(); } }
@@ -108,7 +108,7 @@ function drawHX(g, W, H, X) {
   for (let i = 0; i < 60; i++) { const xa = x0 + (x1 - x0) * i / 60, w = (x1 - x0) / 60 + 1; g.fillStyle = K.heat(P[i][2], Tlo, Thi); g.fillRect(xa, yc - ro, w, ro - ri); g.fillRect(xa, yc + ri, w, ro - ri); g.fillStyle = K.heat(P[i][1], Tlo, Thi); g.fillRect(xa, yc - ri + 3, w, 2 * ri - 6); }
   g.strokeStyle = '#B9C7D6'; g.lineWidth = 3; g.strokeRect(x0, yc - ro, x1 - x0, 2 * ro); g.strokeStyle = '#D8A86A'; g.lineWidth = 3; [yc - ri, yc + ri].forEach(y => { g.beginPath(); g.moveTo(x0 - 40, y); g.lineTo(x1 + 40, y); g.stroke(); });
   /* flow arrows */ const arr = (x, y, dir, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x + 9 * dir, y); g.lineTo(x - 7 * dir, y - 6); g.lineTo(x - 7 * dir, y + 6); g.fill(); };
-  for (let i = 0; i < 8; i++) { const f = ((t * 0.25 + i / 8) % 1); arr(x0 + (x1 - x0) * f, yc, 1, 'rgba(255,255,255,.75)'); const fc = Hs.counter ? 1 - f : f; arr(x0 + (x1 - x0) * fc, yc - (ro + ri) / 2, Hs.counter ? -1 : 1, 'rgba(10,30,60,.7)'); arr(x0 + (x1 - x0) * fc, yc + (ro + ri) / 2, Hs.counter ? -1 : 1, 'rgba(10,30,60,.7)'); }
+  for (let i = 0; i < 8; i++) { const f = ((t * 0.25 + i / 8) % 1); arr(x0 + (x1 - x0) * f, yc, 1, 'rgba(255,255,255,.75)'); const fc = Hs.counter ? 1 - f : f; arr(x0 + (x1 - x0) * fc, yc - (ro + ri) / 2, Hs.counter ? -1 : 1, 'rgba(34,37,41,.7)'); arr(x0 + (x1 - x0) * fc, yc + (ro + ri) / 2, Hs.counter ? -1 : 1, 'rgba(34,37,41,.7)'); }
   const lab = (x, y, txt) => K.text(txt, x, y, { size: 14, align: 'center', c: '#DCE8F3' });
   lab(x0 - 10, yc - ro - 18, `Hot in ${num(Hs.Thi + B.tc[0], 1)} °C`); lab(x1 + 10, yc - ro - 18, `Hot out ${num(Hs.Tho + B.tc[1], 1)} °C`);
   if (Hs.counter) { lab(x1 + 10, yc + ro + 30, `Cold in ${num(Hs.Tci + B.tc[2], 1)} °C`); lab(x0 - 10, yc + ro + 30, `Cold out ${num(Hs.Tco + B.tc[3], 1)} °C`); } else { lab(x0 - 10, yc + ro + 30, `Cold in ${num(Hs.Tci + B.tc[2], 1)} °C`); lab(x1 + 10, yc + ro + 30, `Cold out ${num(Hs.Tco + B.tc[3], 1)} °C`); }

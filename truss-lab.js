@@ -195,7 +195,7 @@
   }
   function draw() {
     if (!M) return; if (!view) fitView(); const c = ctx;
-    c.clearRect(0, 0, W, H); const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0A1B30'); bg.addColorStop(1, '#071426'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    c.clearRect(0, 0, W, H); const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1D1F22'); bg.addColorStop(1, '#16181A'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
     /* 1 m grid */
     c.lineWidth = 1; const gx0 = Math.floor(WX(0)), gx1 = Math.ceil(WX(W)), gy0 = Math.floor(WY(H)), gy1 = Math.ceil(WY(0)), step = view.s < 25 ? 2 : 1;
     for (let x = gx0; x <= gx1; x += step) { c.strokeStyle = x % 5 === 0 ? 'rgba(125,184,240,.10)' : 'rgba(125,184,240,.045)'; c.beginPath(); c.moveTo(SX(x) + .5, 0); c.lineTo(SX(x) + .5, H); c.stroke(); }
@@ -237,12 +237,12 @@
     if (ok && showF) M.members.forEach((m, k) => {
       const [x0, y0] = P(m.a), [x1, y1] = P(m.b), f = R.members[k].N, z = Math.abs(f) < 1e-6 * Nmax;
       if (mob && !(sel && sel.type === 'member' && sel.i === k) && !(cr && cr.e === k)) return;
-      pill(c, (x0 + x1) / 2, (y0 + y1) / 2, z ? '0' : (f > 0 ? '+' : '−') + n(Math.abs(f) / 1000, 1), z ? 'rgba(94,115,137,.92)' : f > 0 ? 'rgba(18,58,98,.94)' : 'rgba(98,38,18,.94)', z ? '#DCE8F3' : f > 0 ? '#BFE0FF' : '#FFD2BF');
+      pill(c, (x0 + x1) / 2, (y0 + y1) / 2, z ? '0' : (f > 0 ? '+' : '−') + n(Math.abs(f) / 1000, 1), z ? 'rgba(94,115,137,.92)' : f > 0 ? 'rgba(57,62,68,.94)' : 'rgba(98,38,18,.94)', z ? '#DCE8F3' : f > 0 ? '#BFE0FF' : '#FFD2BF');
     });
     /* joints */
     M.nodes.forEach((p, j) => {
       const [x, y] = P(j), on = sel && sel.type === 'node' && sel.i === j, pd = pend === j, r = (mob ? 7 : 5.5);
-      c.fillStyle = on || pd ? '#7DE3C3' : '#E8F0F7'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = '#071426'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = on || pd ? '#7DE3C3' : '#E8F0F7'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = '#16181A'; c.lineWidth = 2; c.stroke();
       if (on || pd) { c.strokeStyle = '#7DE3C3'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, r + 5, 0, 7); c.stroke(); }
       if (!mob || on) { c.font = fz(11); c.fillStyle = '#8FA6BD'; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText(j + 1, x + 7, y - 6); }
     });

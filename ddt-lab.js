@@ -21,11 +21,11 @@
     x.save(); x.beginPath(); x.rect(m.l, m.t, w - m.l - m.r, h - m.t - m.b); x.clip();
     (o.bands || []).forEach(b => { x.fillStyle = b.c; if (b.y) x.fillRect(m.l, py(b.y[1]), w - m.l - m.r, py(b.y[0]) - py(b.y[1])); });
     (o.series || []).forEach(s => { x.strokeStyle = s.c; x.fillStyle = s.c; x.lineWidth = s.w || 2.2; x.setLineDash(s.dash || []);
-      if (s.mark) s.p.forEach(p => { const X = px(p[0]), Y = py(p[1]), r = s.r || 6; x.fillStyle = p[2] || s.c; x.beginPath(); if (s.mark === 'sq') x.rect(X - r, Y - r, 2 * r, 2 * r); else x.arc(X, Y, r, 0, 7); x.fill(); if (s.ring) { x.lineWidth = 2.5; x.strokeStyle = '#0F2236'; x.stroke(); } });
+      if (s.mark) s.p.forEach(p => { const X = px(p[0]), Y = py(p[1]), r = s.r || 6; x.fillStyle = p[2] || s.c; x.beginPath(); if (s.mark === 'sq') x.rect(X - r, Y - r, 2 * r, 2 * r); else x.arc(X, Y, r, 0, 7); x.fill(); if (s.ring) { x.lineWidth = 2.5; x.strokeStyle = '#222529'; x.stroke(); } });
       else { x.beginPath(); s.p.forEach((p, i) => i ? x.lineTo(px(p[0]), py(p[1])) : x.moveTo(px(p[0]), py(p[1]))); x.stroke(); } });
     x.restore(); x.setLineDash([]);
-    (o.labels || []).forEach(l => { x.fillStyle = l.c || '#33475B'; x.font = '12.5px Archivo, system-ui'; x.fillText(l.t, px(l.x) + (l.dx || 6), py(l.y) + (l.dy || -6)); });
-    let lyy = m.t + 4; (o.series || []).filter(s => s.n).forEach(s => { x.fillStyle = s.c; x.fillRect(w - m.r - 170, lyy + 3, 14, 3); x.fillStyle = '#33475B'; x.font = '12.5px Archivo, system-ui'; x.fillText(s.n, w - m.r - 150, lyy + 8); lyy += 18; });
+    (o.labels || []).forEach(l => { x.fillStyle = l.c || '#464B53'; x.font = '12.5px Archivo, system-ui'; x.fillText(l.t, px(l.x) + (l.dx || 6), py(l.y) + (l.dy || -6)); });
+    let lyy = m.t + 4; (o.series || []).filter(s => s.n).forEach(s => { x.fillStyle = s.c; x.fillRect(w - m.r - 170, lyy + 3, 14, 3); x.fillStyle = '#464B53'; x.font = '12.5px Archivo, system-ui'; x.fillText(s.n, w - m.r - 150, lyy + 8); lyy += 18; });
   }
 
   /* ---------- mode switch ---------- */
@@ -59,7 +59,7 @@
   function size() { DPR = Math.min(2, devicePixelRatio || 1); PW = pc.parentElement.getBoundingClientRect().width; PH = Math.round(Math.max(240, Math.min(380, PW * 0.42))); XH = Math.round(Math.max(150, Math.min(260, PW * 0.26)));
     pc.width = PW * DPR; pc.height = PH * DPR; pc.style.height = PH + 'px'; xt.width = PW * DPR; xt.height = XH * DPR; xt.style.height = XH + 'px'; if (S.mode === 'hot') { drawP(); drawXT(); } else if (S.mode === 'det') det(); else if (S.mode === 'cells') { drawCells(); drawFoil(); } else fuel(); }
   function drawP() {
-    const x = pc.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = '#071426'; x.fillRect(0, 0, PW, PH); const d = S.run; if (!d || S.mode !== 'hot') return;
+    const x = pc.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = '#16181A'; x.fillRect(0, 0, PW, PH); const d = S.run; if (!d || S.mode !== 'hot') return;
     const k = S.k, N = d.N, m = { l: 52, r: 14, t: 16, b: 30 }, gx = i => m.l + (i / (N - 1)) * (PW - m.l - m.r), pm = Math.max(1.2 * d.S.pvn, 1.05 * d.pmax), py = v => PH - m.b - v / pm * (PH - m.t - m.b), Tm = 14, ty = v => PH - m.b - v / Tm * (PH - m.t - m.b);
     x.strokeStyle = 'rgba(255,255,255,.07)'; x.lineWidth = 1; for (let g = 0; g <= 4; g++) { const y = m.t + g * (PH - m.t - m.b) / 4; x.beginPath(); x.moveTo(m.l, y); x.lineTo(PW - m.r, y); x.stroke(); }
     /* hot spot extent and CJ lines */
@@ -74,7 +74,7 @@
     $('vt').textContent = 't = ' + d.t[k].toFixed(1);
   }
   function drawXT() {
-    const d = S.run, x = xt.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#071426'; x.fillRect(0, 0, xt.width, xt.height); if (!d || S.mode !== 'hot') return;
+    const d = S.run, x = xt.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#16181A'; x.fillRect(0, 0, xt.width, xt.height); if (!d || S.mode !== 'hot') return;
     const N = d.N, F = d.F, w = xt.width, h = xt.height, img = x.createImageData(w, h), A = S.view === 'p' ? d.P : S.view === 'T' ? d.T : d.Y, lo = S.view === 'p' ? 0 : S.view === 'T' ? 1.5 : 0, hi = S.view === 'p' ? Math.log(Math.max(2, d.pmax)) : S.view === 'T' ? 14 : 1;
     const st = [[7, 20, 38], [27, 58, 140], [31, 182, 232], [60, 208, 112], [242, 212, 58], [232, 64, 44], [255, 240, 230]];
     for (let yy = 0; yy < h; yy++) { const fk = Math.min(F - 1, Math.floor((h - 1 - yy) / h * F)); for (let xx = 0; xx < w; xx++) { const i = Math.min(N - 1, Math.floor(xx / w * N)); let v = A[fk * N + i]; v = S.view === 'p' ? Math.log(Math.max(1, v)) / hi : (v - lo) / (hi - lo); v = Math.max(0, Math.min(1, v)); const f = v * 6, a = Math.min(5, Math.floor(f)), u = f - a, c0 = st[a], c1 = st[a + 1], o = (yy * w + xx) * 4; img.data[o] = c0[0] + (c1[0] - c0[0]) * u; img.data[o + 1] = c0[1] + (c1[1] - c0[1]) * u; img.data[o + 2] = c0[2] + (c1[2] - c0[2]) * u; img.data[o + 3] = 255; } }
@@ -89,9 +89,9 @@
     if (S.mode !== 'hot') return; const pts = DATA.map.filter(p => p.id !== 'na');
     chart($('c1'), { x: [0.2, 5], y: [0.8, 40], logx: true, logy: true, xl: 'ξ', yl: 'ε', fx: v => v, fy: v => v, bands: [], series: [
       { p: pts.map(p => [p.xi, p.eps, COL[p.id]]), c: '#999', mark: 'o', r: 7 },
-      { p: [[S.xi, S.eps, '#0F2236']], c: '#0F2236', mark: 'o', r: 5, ring: false },
-      { p: [[1, 0.8], [1, 40]], c: 'rgba(15,34,54,.35)', dash: [4, 4], w: 1.2 }],
-      labels: [{ x: 1, y: 30, t: 'ξ = 1', c: '#5B6B7C' }, { x: S.xi, y: S.eps, t: 'you', c: '#0F2236', dx: 9, dy: 4 }] });
+      { p: [[S.xi, S.eps, '#222529']], c: '#222529', mark: 'o', r: 5, ring: false },
+      { p: [[1, 0.8], [1, 40]], c: 'rgba(34,37,41,.35)', dash: [4, 4], w: 1.2 }],
+      labels: [{ x: 1, y: 30, t: 'ξ = 1', c: '#5B6B7C' }, { x: S.xi, y: S.eps, t: 'you', c: '#222529', dx: 9, dy: 4 }] });
     $('c1h').textContent = 'Regime map (ξ-ε)'; $('c1n').innerHTML = Object.keys(NAMES).map(k => `<span style="color:${COL[k]}">●</span> ${NAMES[k]}`).join(' &nbsp; ') + '. Each dot is a run of this solver; the dark dot is your setting. Detonation needs a large ε and ξ not far from 1.';
   }
   function tauChart() {
@@ -106,7 +106,7 @@
   function det() {
     $('vQ').textContent = S.Q; $('vgm').textContent = S.g.toFixed(2); $('vEa').textContent = S.Ea; if (S.mode !== 'det') return;
     const m = D.mixture({ g: S.g, Q: S.Q, Ea: S.Ea }), z0 = D.znd(m, 1), z = D.znd(m, z0.half), c = z.cj, P = z.prof;
-    const x = pc.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = '#071426'; x.fillRect(0, 0, PW, PH);
+    const x = pc.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = '#16181A'; x.fillRect(0, 0, PW, PH);
     const ml = 52, mr = 14, mt = 18, mb = 30, X1 = 6, gx = v => ml + v / X1 * (PW - ml - mr), py = v => PH - mb - v / (c.pvn * 1.1) * (PH - mt - mb), ty = v => PH - mb - v / (c.Tcj * 1.15) * (PH - mt - mb);
     x.strokeStyle = 'rgba(255,255,255,.07)'; for (let g = 0; g <= 6; g++) { x.beginPath(); x.moveTo(gx(g), mt); x.lineTo(gx(g), PH - mb); x.stroke(); }
     const line = (f, col, w) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(gx(0), f({ p: 1, T: 1, lam: 0 }, true)); x.lineTo(gx(0), f(P[0])); P.forEach(s => { if (s.x <= X1) x.lineTo(gx(s.x), f(s)); }); x.lineTo(gx(X1), f(P[P.length - 1])); x.stroke(); };
@@ -120,7 +120,7 @@
     /* Hugoniot and Rayleigh line in (v, p) */
     const g = S.g, Q = S.Q, hug = q => { const out = []; for (let v = 0.12; v <= 1.4; v += 0.004) { const p = ((g + 1) / (g - 1) - v + 2 * q * 1 / 1) / ((g + 1) / (g - 1) * v - 1); /* p0 = v0 = 1, Q in RT0 units */ const pp = (2 * q + (g + 1) / (g - 1) - v) / ((g + 1) / (g - 1) * v - 1); if (pp > 0 && pp < 80 && ((g + 1) / (g - 1) * v - 1) > 0) out.push([v, pp]); } return out; };
     const vcj = 1 / (c.rcj), vvn = 1 / c.rvn, ray = [[1, 1], [vvn, c.pvn]];
-    chart($('c1'), { x: [0, 1.3], y: [0, Math.ceil(c.pvn * 1.15 / 10) * 10], xl: 'specific volume v / v₀', yl: 'p / p₀', fx: v => v.toFixed(1), series: [{ p: hug(0), c: '#7DB8F0', n: 'shock Hugoniot (unburnt)' }, { p: hug(Q), c: '#E8402C', n: 'product Hugoniot' }, { p: ray, c: '#0F2236', dash: [5, 4], w: 1.6, n: 'Rayleigh line at D_CJ' }, { p: [[vcj, c.pcj], [vvn, c.pvn], [1, 1]], c: '#0F2236', mark: 'o', r: 5 }],
+    chart($('c1'), { x: [0, 1.3], y: [0, Math.ceil(c.pvn * 1.15 / 10) * 10], xl: 'specific volume v / v₀', yl: 'p / p₀', fx: v => v.toFixed(1), series: [{ p: hug(0), c: '#7DB8F0', n: 'shock Hugoniot (unburnt)' }, { p: hug(Q), c: '#E8402C', n: 'product Hugoniot' }, { p: ray, c: '#222529', dash: [5, 4], w: 1.6, n: 'Rayleigh line at D_CJ' }, { p: [[vcj, c.pcj], [vvn, c.pvn], [1, 1]], c: '#222529', mark: 'o', r: 5 }],
       labels: [{ x: vcj, y: c.pcj, t: 'CJ' }, { x: vvn, y: c.pvn, t: 'von Neumann' }, { x: 1, y: 1, t: 'unburnt', dy: -10 }] });
     $('c1h').textContent = 'Hugoniot and Rayleigh line'; $('c1n').textContent = 'The detonation state lies where the Rayleigh line touches the product Hugoniot: that tangency is the Chapman-Jouguet condition. The line also crosses the unburnt Hugoniot at the von Neumann spike.';
     chart($('c2'), { x: [0, 400], y: [5.5, 8.5], xl: 'distance run (L½)', yl: 'front speed', fx: v => v, series: [{ p: DATA.check.map(r => [r[0], r[1]]), c: '#2E8FE0', mark: 'o', r: 5, n: 'this lab\u2019s solver' }, { p: DATA.check.map(r => [r[0], r[1]]), c: '#2E8FE0', w: 1.5 }, { p: [[0, 6.809], [400, 6.809]], c: '#E8402C', dash: [6, 4], n: 'CJ speed 6.81' }] });
@@ -160,7 +160,7 @@
   const pal = (v, o, i) => { v = Math.max(0, Math.min(1, v)); const f = v * 6, a = Math.min(5, Math.floor(f)), u = f - a, c0 = PAL[a], c1 = PAL[a + 1]; o[i] = c0[0] + (c1[0] - c0[0]) * u; o[i + 1] = c0[1] + (c1[1] - c0[1]) * u; o[i + 2] = c0[2] + (c1[2] - c0[2]) * u; o[i + 3] = 255; };
   let offC = null;
   function drawCells() {
-    const x = pc.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = '#071426'; x.fillRect(0, 0, PW, PH); const R = CS.run;
+    const x = pc.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = '#16181A'; x.fillRect(0, 0, PW, PH); const R = CS.run;
     if (!R || !R.p) { x.fillStyle = '#9FB6CC'; x.font = '15px Archivo, system-ui'; const s = 'Press “Run the 2D simulation” to start a detonation in a channel.'; x.fillText(s, (PW - x.measureText(s).width) / 2, PH / 2); return; }
     const NX = R.NX, NY = R.NY; if (!offC || offC.width !== NX || offC.height !== NY) { offC = document.createElement('canvas'); offC.width = NX; offC.height = NY; }
     const oc = offC.getContext('2d'), img = oc.createImageData(NX, NY), o = img.data, P = R.p, Rh = R.r, lpm = Math.log(3.5 * R.pcj), lp0 = Math.log(0.3 * R.pcj);
@@ -181,16 +181,16 @@
   }
   function foilCols() { const R = CS.run; return R ? Math.max(10, Math.floor(R.NY * xt.width / xt.height)) : 0; }
   function drawFoil() {
-    const x = xt.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#071426'; x.fillRect(0, 0, xt.width, xt.height); const R = CS.run; if (!R || !R.foil) return;
+    const x = xt.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#16181A'; x.fillRect(0, 0, xt.width, xt.height); const R = CS.run; if (!R || !R.foil) return;
     const NT = R.NT, NY = R.NY, cols = Math.min(NT, foilCols()), fr = Math.round(R.front / R.dx), a = R.done ? Math.max(0, Math.min(NT - cols, R.pan || 0)) : Math.max(0, Math.min(NT - cols, fr - cols + 8));
     const c = document.createElement('canvas'); c.width = cols; c.height = NY; const cx = c.getContext('2d'), img = cx.createImageData(cols, NY), o = img.data, lo = Math.log(0.75 * R.pvn), hi = Math.log(2.6 * R.pvn);
     for (let j = 0; j < NY; j++) for (let i = 0; i < cols; i++) { const v0 = R.foil[j * NT + a + i], q = ((NY - 1 - j) * cols + i) * 4; let col;
       if (!(v0 > 2)) col = SEP[0]; else { const v = Math.max(0, Math.min(1, (Math.log(v0) - lo) / (hi - lo))), f = 1 + v * 3, k = Math.min(3, Math.floor(f)), u = f - k, c0 = SEP[k], c1 = SEP[Math.min(4, k + 1)]; col = [c0[0] + (c1[0] - c0[0]) * u, c0[1] + (c1[1] - c0[1]) * u, c0[2] + (c1[2] - c0[2]) * u]; }
       o[q] = col[0]; o[q + 1] = col[1]; o[q + 2] = col[2]; o[q + 3] = 255; }
     cx.putImageData(img, 0, 0); x.imageSmoothingEnabled = true; const sw = cols * xt.height / NY; x.drawImage(c, 0, 0, sw, xt.height);
-    x.font = (12 * DPR) + 'px Archivo, system-ui'; x.fillStyle = 'rgba(15,34,54,.85)'; const lbl = 'soot foil: peak pressure each point has seen'; x.fillStyle = 'rgba(7,20,38,.72)'; x.fillRect(6 * DPR, 6 * DPR, x.measureText(lbl).width + 14 * DPR, 20 * DPR); x.fillStyle = '#DCE8F3'; x.fillText(lbl, 13 * DPR, 20 * DPR);
-    const x0 = a * R.dx - 0.55 * R.Lw, step = 10; x.fillStyle = 'rgba(7,20,38,.72)'; for (let v = Math.ceil(x0 / step) * step; v < x0 + cols * R.dx; v += step) { if (v < 0) continue; const px = (v - x0) / R.dx * xt.height / NY; x.fillRect(px - 1, xt.height - 8 * DPR, 2, 8 * DPR); }
-    const tl = R.done ? 'drag the slider to move along the foil' : 'distance run, ticks every 10 L½'; x.fillStyle = 'rgba(7,20,38,.72)'; x.fillRect(xt.width - x.measureText(tl).width - 22 * DPR, xt.height - 30 * DPR, x.measureText(tl).width + 14 * DPR, 20 * DPR); x.fillStyle = '#DCE8F3'; x.fillText(tl, xt.width - x.measureText(tl).width - 15 * DPR, xt.height - 16 * DPR);
+    x.font = (12 * DPR) + 'px Archivo, system-ui'; x.fillStyle = 'rgba(34,37,41,.85)'; const lbl = 'soot foil: peak pressure each point has seen'; x.fillStyle = 'rgba(22,24,26,.72)'; x.fillRect(6 * DPR, 6 * DPR, x.measureText(lbl).width + 14 * DPR, 20 * DPR); x.fillStyle = '#DCE8F3'; x.fillText(lbl, 13 * DPR, 20 * DPR);
+    const x0 = a * R.dx - 0.55 * R.Lw, step = 10; x.fillStyle = 'rgba(22,24,26,.72)'; for (let v = Math.ceil(x0 / step) * step; v < x0 + cols * R.dx; v += step) { if (v < 0) continue; const px = (v - x0) / R.dx * xt.height / NY; x.fillRect(px - 1, xt.height - 8 * DPR, 2, 8 * DPR); }
+    const tl = R.done ? 'drag the slider to move along the foil' : 'distance run, ticks every 10 L½'; x.fillStyle = 'rgba(22,24,26,.72)'; x.fillRect(xt.width - x.measureText(tl).width - 22 * DPR, xt.height - 30 * DPR, x.measureText(tl).width + 14 * DPR, 20 * DPR); x.fillStyle = '#DCE8F3'; x.fillText(tl, xt.width - x.measureText(tl).width - 15 * DPR, xt.height - 16 * DPR);
     if (R.done) $('vt').textContent = `${Math.max(0, x0).toFixed(0)}–${(x0 + cols * R.dx).toFixed(0)} L½`;
   }
   function cellsKV() {
@@ -241,7 +241,7 @@
     const ser = FUELS.map(([f, n, c]) => ({ p: DATA.fuels.filter(q => q.fuel === f).sort((a, b) => a.phi - b.phi).map(q => [q.phi, key === 'D' ? q.D : key === 'p' ? q.P : q.sigma]), c, n }));
     const lab = { D: ['CJ detonation speed (m/s)', [1300, 2200]], p: ['CJ pressure (bar)', [8, 21]], s: ['expansion ratio σ', [3, 9]] }[key];
     /* stage chart drawn into the dark canvas via a light offscreen and copy */
-    const off = document.createElement('canvas'); off.width = Math.round(PW * DPR); off.height = Math.round(PH * DPR); chart(off, { x: [0.3, 1.5], y: lab[1], xl: 'φ', yl: lab[0], fx: v => v.toFixed(1), series: ser.concat([{ p: [[S.phi, key === 'D' ? r.D : key === 'p' ? r.P : r.sigma]], c: '#0F2236', mark: 'o', r: 6 }], key === 's' ? [{ p: [[0.3, 3.75], [1.5, 3.75]], c: '#5B6B7C', dash: [6, 4], w: 1.4, n: 'σ* ≈ 3.75 (H₂-air, ~300 K)' }] : []) });
+    const off = document.createElement('canvas'); off.width = Math.round(PW * DPR); off.height = Math.round(PH * DPR); chart(off, { x: [0.3, 1.5], y: lab[1], xl: 'φ', yl: lab[0], fx: v => v.toFixed(1), series: ser.concat([{ p: [[S.phi, key === 'D' ? r.D : key === 'p' ? r.P : r.sigma]], c: '#222529', mark: 'o', r: 6 }], key === 's' ? [{ p: [[0.3, 3.75], [1.5, 3.75]], c: '#5B6B7C', dash: [6, 4], w: 1.4, n: 'σ* ≈ 3.75 (H₂-air, ~300 K)' }] : []) });
     const x = pc.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, pc.width, pc.height); x.drawImage(off, 0, 0);
     $('stageN').textContent = 'Equilibrium CJ and constant-pressure combustion, computed with Cantera (GRI-Mech 3.0 thermodynamics)';
     const lam = Math.max(0.01, +$('lam').value || 10), L = Math.max(0.001, +$('Lg').value || 1), fa = S.fuel === 'H2' ? (r.sigma > 3.75) : null, ddt = L * 1000 > 7 * lam;

@@ -63,7 +63,7 @@
     const fmtRoot = e => e[1] ? n(e[0], 3) + ' ± ' + n(Math.abs(e[1]), 3) + 'j' : n(e[0], 3);
     const uniq = MO.eig.filter(e => e[1] >= 0);
     $('out').innerHTML = (realSplit
-      ? `<div><span>Pitch motion</span><b style="color:#C0392B">Unstable</b><small>A real root at +${n(big, 3)} 1/s: any disturbance doubles every ${n(Math.log(2) / big, 1)} s. With the CG behind the neutral point the short-period mode has split into real roots.</small>${lvl(4)}</div>` +
+      ? `<div><span>Pitch motion</span><b style="color:#DD7469">Unstable</b><small>A real root at +${n(big, 3)} 1/s: any disturbance doubles every ${n(Math.log(2) / big, 1)} s. With the CG behind the neutral point the short-period mode has split into real roots.</small>${lvl(4)}</div>` +
         `<div><span>All four roots (1/s)</span><b style="font-size:17px;line-height:1.35">${uniq.map(fmtRoot).join('<br>')}</b><small>${MO.classic ? '' : 'The classic short-period and phugoid pairs no longer exist.'}</small></div>`
       : `<div><span>Short period</span><b>${sp.a}</b><small>${sp.b} · ${MO.sp.osc ? 'period ' + n(MO.sp.T, 2) + ' s, halves in ' + n(MO.sp.th, 2) + ' s' : sp.c}</small>${lvl(LV.sp)}</div>` +
         `<div><span>Phugoid</span><b>${MO.ph.osc ? 'T = ' + n(MO.ph.T, 1) + ' s' : ph.a}</b><small>${ph.b} · ${MO.ph.osc ? (MO.ph.re > 0 ? ph.c : 'halves in ' + n(MO.ph.th, 0) + ' s') : ph.c}</small>${lvl(LV.ph)}</div>`) +
@@ -109,7 +109,7 @@
       const Y = v => y0 + sh - (v - lo) / (hi - lo) * sh;
       g.fillStyle = '#F6F9FC'; g.fillRect(L, y0, w - L - R, sh);
       g.fillStyle = 'rgba(232,130,111,.16)'; let on = null; RUN.forEach(p => { if (p.de && on == null) on = p.t; if (!p.de && on != null) { g.fillRect(X(on), y0, X(p.t) - X(on), sh); on = null; } }); if (on != null) g.fillRect(X(on), y0, X(T) - X(on), sh);
-      g.strokeStyle = 'rgba(24,52,77,.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(w - R, Y(0)); g.stroke();
+      g.strokeStyle = 'rgba(50,54,59,.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(w - R, Y(0)); g.stroke();
       g.fillStyle = '#4E6277'; g.font = FONT(11.5); g.textAlign = 'left'; g.fillText(s[1] + ' (' + s[2] + ')', L + 6, y0 + 13);
       g.textAlign = 'right'; g.fillStyle = '#8796A8'; g.font = FONT(10.5); g.fillText(fmtAx(hi - pad), L - 6, y0 + 10); g.fillText(fmtAx(lo + pad), L - 6, y0 + sh - 2);
       const col = s[3] === '#7DE3C3' ? '#1E9E7A' : s[3] === '#FFC56E' ? '#C98A16' : s[3] === '#C9A7FF' ? '#7B55C9' : '#1F6FB8';
@@ -131,15 +131,15 @@
       const X = v => x0 + pw / 2 + v / rx * pw / 2, Y = v => 20 + ph / 2 - v / ry * ph / 2;
       g.fillStyle = '#F6F9FC'; g.fillRect(x0, 20, pw, ph);
       g.fillStyle = 'rgba(192,57,43,.06)'; g.fillRect(X(0), 20, x0 + pw - X(0), ph);
-      g.strokeStyle = 'rgba(24,52,77,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, Y(0)); g.lineTo(x0 + pw, Y(0)); g.moveTo(X(0), 20); g.lineTo(X(0), 20 + ph); g.stroke();
-      g.fillStyle = '#0F2236'; g.font = FONT(12.5); g.textAlign = 'left'; g.fillText(title, x0, 13);
+      g.strokeStyle = 'rgba(50,54,59,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, Y(0)); g.lineTo(x0 + pw, Y(0)); g.moveTo(X(0), 20); g.lineTo(X(0), 20 + ph); g.stroke();
+      g.fillStyle = '#222529'; g.font = FONT(12.5); g.textAlign = 'left'; g.fillText(title, x0, 13);
       g.fillStyle = '#8796A8'; g.font = FONT(10.5); g.textAlign = 'right'; g.fillText('Re ' + (rx >= 1 ? rx.toFixed(0) : rx.toFixed(2)) + ' 1/s', x0 + pw - 4, Y(0) - 4);
       g.textAlign = 'left'; g.fillText('Im ' + (ry >= 1 ? ry.toFixed(0) : ry.toFixed(2)), X(0) + 4, 32);
       g.textAlign = 'center'; g.fillText('stable', x0 + (X(0) - x0) / 2, 20 + ph + 14); g.fillText('unstable', X(0) + (x0 + pw - X(0)) / 2, 20 + ph + 14);
       g.save(); g.beginPath(); g.rect(x0, 20, pw, ph); g.clip();
       SWEEP.forEach((s, i) => { const f = i / (SWEEP.length - 1); g.fillStyle = `hsl(${210 - 210 * f},70%,${48 + 4 * f}%)`;
         s.eig.forEach(e => { g.beginPath(); g.arc(X(e[0]), Y(e[1]), 2.1, 0, 7); g.fill(); }); });
-      MO.eig.forEach(e => { g.beginPath(); g.arc(X(e[0]), Y(e[1]), 6.5, 0, 7); g.strokeStyle = '#0F2236'; g.lineWidth = 2; g.stroke(); g.beginPath(); g.arc(X(e[0]), Y(e[1]), 3, 0, 7); g.fillStyle = '#0F2236'; g.fill(); });
+      MO.eig.forEach(e => { g.beginPath(); g.arc(X(e[0]), Y(e[1]), 6.5, 0, 7); g.strokeStyle = '#222529'; g.lineWidth = 2; g.stroke(); g.beginPath(); g.arc(X(e[0]), Y(e[1]), 3, 0, 7); g.fillStyle = '#222529'; g.fill(); });
       g.restore();
     };
     let sx = 0.5, sy = 0.5, px = 0.02, py = 0.02;
@@ -195,7 +195,7 @@
       g.strokeStyle = shade; g.lineWidth = 1; g.beginPath(); g.moveTo(8, -17); g.lineTo(6, -9); g.stroke();
       g.fillStyle = shade; g.beginPath(); g.moveTo(-6, 4); g.lineTo(12, 5); g.lineTo(-14, 7); g.closePath(); g.fill();
       g.fillStyle = acc; g.fillRect(-44, -2, 80, 2.2);
-      g.fillStyle = '#2A3A4C'; g.beginPath(); g.ellipse(-57, -1, 2, 3.5, 0, 0, 7); g.fill();
+      g.fillStyle = '#3A3F45'; g.beginPath(); g.ellipse(-57, -1, 2, 3.5, 0, 0, 7); g.fill();
     } else {
       g.fillStyle = shade; g.beginPath(); g.moveTo(-30, -6); g.lineTo(-46, -30); g.lineTo(-54, -30); g.lineTo(-52, -5); g.closePath(); g.fill();
       g.fillStyle = body; g.beginPath(); g.moveTo(50, 1); g.quadraticCurveTo(46, -6, 34, -7); g.lineTo(-40, -6); g.quadraticCurveTo(-54, -5, -58, -2); g.lineTo(-56, 2); g.lineTo(-30, 5); g.lineTo(30, 6); g.quadraticCurveTo(46, 6, 50, 1); g.closePath(); g.fill();
@@ -222,7 +222,7 @@
     const vex = Math.max(1, Math.min(200, Math.floor((h * 0.34) / (maxDh * pxm)))); const vexN = vex >= 10 ? Math.floor(vex / 5) * 5 : vex;
     const hy = h * 0.9 + Math.max(-h * 0.25, Math.min(h * 0.3, st.h * pxm * vexN * 0.15));
     /* sky with haze toward the horizon and the Sun high on the right */
-    const sk = g.createLinearGradient(0, 0, 0, hy); sk.addColorStop(0, '#1C4F8C'); sk.addColorStop(0.55, '#4A85C4'); sk.addColorStop(0.92, '#9CC2E6'); sk.addColorStop(1, '#C9DDEE');
+    const sk = g.createLinearGradient(0, 0, 0, hy); sk.addColorStop(0, '#464B53'); sk.addColorStop(0.55, '#4A85C4'); sk.addColorStop(0.92, '#9CC2E6'); sk.addColorStop(1, '#C9DDEE');
     g.fillStyle = sk; g.fillRect(0, 0, w, hy + 1);
     const sx = w * 0.86, sy = h * 0.1, sg = g.createRadialGradient(sx, sy, 0, sx, sy, h * 0.75); sg.addColorStop(0, 'rgba(255,250,232,.85)'); sg.addColorStop(0.08, 'rgba(255,244,214,.35)'); sg.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = sg; g.fillRect(0, 0, w, hy);
     /* farmland far below, hazy near the horizon */
@@ -258,7 +258,7 @@
     const flags = [];
     flags.push(`<span class="k">t ${n(t, 1)} s${S.win === 'ph' ? ' · 20× speed' : ''}</span>`);
     flags.push(`<span>θ ${n(st.th, 2)}°</span><span>α ${n(st.a, 2)}°</span><span>q ${n(st.q, 2)} °/s</span><span>ΔV ${n(st.u, 2)} m/s</span><span>Δh ${n(st.h, 1)} m</span>`);
-    if (st.de) flags.push(`<span style="background:rgba(232,130,111,.9);color:#fff">Elevator ${n(-st.de, 2)}° up</span>`);
+    if (st.de) flags.push(`<span style="background:rgba(232,130,111,0.9);color:#1A1408}° up</span>`);
     $('hud').innerHTML = flags.join('');
     $('note').textContent = `Angles drawn ×${EX} · height ×${vexN}`;
     $('msg').style.display = RUN.diverged && t >= RUN[RUN.length - 1].t - 0.05 ? 'block' : 'none';

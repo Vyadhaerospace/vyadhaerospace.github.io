@@ -119,7 +119,7 @@ const S3 = (x, y, z) => new THREE.Vector3(x / RE, z / RE, -y / RE);
 function labelSprite(text, color) {
   const c = document.createElement('canvas'), cx = c.getContext('2d'), fs = 44; cx.font = `500 ${fs}px ${FONT}`;
   const w = Math.ceil(cx.measureText(text).width) + 36; c.width = w; c.height = fs + 26;
-  cx.font = `500 ${fs}px ${FONT}`; cx.fillStyle = 'rgba(5,13,25,.72)'; cx.beginPath(); cx.roundRect ? cx.roundRect(0, 0, w, c.height, 14) : cx.rect(0, 0, w, c.height); cx.fill();
+  cx.font = `500 ${fs}px ${FONT}`; cx.fillStyle = 'rgba(15,16,18,.72)'; cx.beginPath(); cx.roundRect ? cx.roundRect(0, 0, w, c.height, 14) : cx.rect(0, 0, w, c.height); cx.fill();
   cx.fillStyle = color; cx.textBaseline = 'middle'; cx.fillText(text, 18, c.height / 2 + 2);
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true, sizeAttenuation: false }));
@@ -129,8 +129,8 @@ function glowTex(r, g, b) { const c = document.createElement('canvas'); c.width 
 function satelliteModel() {
   /* a small Earth-observation satellite: gold-foil bus, two solar wings, a downward antenna. Not to scale. */
   const g = new THREE.Group(), gold = new THREE.MeshStandardMaterial({ color: 0xD4A94E, metalness: 0.6, roughness: 0.38 }), grey = new THREE.MeshStandardMaterial({ color: 0x9AA3AD, metalness: 0.7, roughness: 0.4 }), white = new THREE.MeshStandardMaterial({ color: 0xE8ECEF, metalness: 0.1, roughness: 0.5, side: THREE.DoubleSide });
-  const c = document.createElement('canvas'); c.width = 256; c.height = 80; const x = c.getContext('2d'); x.fillStyle = '#0d1f45'; x.fillRect(0, 0, 256, 80);
-  for (let i = 0; i < 16; i++) for (let j = 0; j < 5; j++) { const gr = x.createLinearGradient(i * 16, j * 16, i * 16 + 15, j * 16 + 15); gr.addColorStop(0, '#1d3f86'); gr.addColorStop(1, '#0f2a5e'); x.fillStyle = gr; x.fillRect(i * 16 + 1, j * 16 + 1, 14, 14); }
+  const c = document.createElement('canvas'); c.width = 256; c.height = 80; const x = c.getContext('2d'); x.fillStyle = '#282B30'; x.fillRect(0, 0, 256, 80);
+  for (let i = 0; i < 16; i++) for (let j = 0; j < 5; j++) { const gr = x.createLinearGradient(i * 16, j * 16, i * 16 + 15, j * 16 + 15); gr.addColorStop(0, '#464B53'); gr.addColorStop(1, '#363A40'); x.fillStyle = gr; x.fillRect(i * 16 + 1, j * 16 + 1, 14, 14); }
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
   const cell = new THREE.MeshStandardMaterial({ map: tx, metalness: 0.25, roughness: 0.3, side: THREE.DoubleSide });
   g.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1.3), gold));
@@ -142,7 +142,7 @@ function satelliteModel() {
 }
 function earthTexture(land) {
   const W = 2048, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const oc = x.createLinearGradient(0, 0, 0, H); oc.addColorStop(0, '#16385A'); oc.addColorStop(0.5, '#0E2D4D'); oc.addColorStop(1, '#16385A'); x.fillStyle = oc; x.fillRect(0, 0, W, H);
+  const oc = x.createLinearGradient(0, 0, 0, H); oc.addColorStop(0, '#373B42'); oc.addColorStop(0.5, '#2D3036'); oc.addColorStop(1, '#373B42'); x.fillStyle = oc; x.fillRect(0, 0, W, H);
   const X = lo => (lo + 180) / 360 * W, Y = la => (90 - la) / 180 * H;
   landPath(x, X, Y);
   x.fillStyle = '#4C7A63'; x.fill('evenodd'); x.strokeStyle = 'rgba(190,225,205,.55)'; x.lineWidth = 1.4; x.stroke();
@@ -157,7 +157,7 @@ function init3D(land) {
   const cv = $('v3'); let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); } catch (e) { $('nogl').hidden = false; return; }
   const mobile = innerWidth < 760; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor(0x040A14, 1);
+  renderer.setClearColor(0x0C0D0E, 1);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 2, 0.01, 2000);
   const controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 1.5; controls.maxDistance = 60; controls.enablePan = false;
   scene.add(new THREE.AmbientLight(0x9bb4d0, 0.22)); const sun = new THREE.DirectionalLight(0xfff4e6, 3.0); scene.add(sun);
@@ -287,8 +287,8 @@ DAYIMG.src = 'earth-day-2k.jpg'; NIGHTIMG.src = 'earth-lights-2k.jpg';
 function bakeLand() {
   landCv = document.createElement('canvas'); const dpr = Math.min(2, devicePixelRatio || 1); landCv.width = MW * dpr; landCv.height = MH * dpr; const x = landCv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
   const X = lo => (lo + 180) / 360 * MW, Y = la => (90 - la) / 180 * MH;
-  if (imgOK) { x.drawImage(DAYIMG, 0, 0, MW, MH); x.fillStyle = 'rgba(3,10,22,.18)'; x.fillRect(0, 0, MW, MH); }
-  else { const bg = x.createLinearGradient(0, 0, 0, MH); bg.addColorStop(0, '#0B2440'); bg.addColorStop(0.5, '#0A2038'); bg.addColorStop(1, '#0B2440'); x.fillStyle = bg; x.fillRect(0, 0, MW, MH);
+  if (imgOK) { x.drawImage(DAYIMG, 0, 0, MW, MH); x.fillStyle = 'rgba(12,13,15,.18)'; x.fillRect(0, 0, MW, MH); }
+  else { const bg = x.createLinearGradient(0, 0, 0, MH); bg.addColorStop(0, '#25282C'); bg.addColorStop(0.5, '#202327'); bg.addColorStop(1, '#25282C'); x.fillStyle = bg; x.fillRect(0, 0, MW, MH);
     landPath(x, X, Y); x.fillStyle = '#2B4B4A'; x.fill('evenodd'); x.strokeStyle = 'rgba(160,205,190,.45)'; x.lineWidth = 0.8; x.stroke(); }
   x.strokeStyle = 'rgba(220,235,250,.13)'; x.lineWidth = 1; x.font = `12px ${FONT}`; x.fillStyle = 'rgba(225,238,250,.7)'; x.textBaseline = 'top';
   for (let lo = -180; lo <= 180; lo += 30) { x.beginPath(); x.moveTo(X(lo) + .5, 0); x.lineTo(X(lo) + .5, MH); x.stroke(); if (lo > -180 && lo < 180) { x.textAlign = 'center'; x.fillText((lo === 0 ? '0' : Math.abs(lo) + (lo < 0 ? '°W' : '°E')), X(lo), MH - 18); } }
@@ -308,7 +308,7 @@ function drawMap(tt, st) {
   if (!EL) return; if (tt == null) tt = t; if (!st) st = O.state(EL, tt, S.j2);
   if (!landCv) bakeLand(); const c = mctx; c.drawImage(landCv, 0, 0, MW, MH);
   /* night side with city lights, and a twilight band */
-  c.save(); nightPath(c, tt, 0); c.fillStyle = 'rgba(2,7,18,.42)'; c.fill(); nightPath(c, tt, -12 * D); c.fillStyle = 'rgba(2,7,18,.3)'; c.fill();
+  c.save(); nightPath(c, tt, 0); c.fillStyle = 'rgba(10,11,12,.42)'; c.fill(); nightPath(c, tt, -12 * D); c.fillStyle = 'rgba(10,11,12,.3)'; c.fill();
   if (nightOK) { nightPath(c, tt, -6 * D); c.clip(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.9; c.drawImage(NIGHTIMG, 0, 0, MW, MH); }
   c.restore();
   { const se = sunECI(tt), g = GR(se, tt), sx = MX(g.lon), sy = MY(g.lat), gl = c.createRadialGradient(sx, sy, 0, sx, sy, 14); gl.addColorStop(0, 'rgba(255,236,170,.95)'); gl.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = gl; c.beginPath(); c.arc(sx, sy, 14, 0, 7); c.fill(); }
@@ -368,10 +368,10 @@ function hohDraw() {
    <tr><td><b>Total</b></td><td><b>${n(h.total, 3)} km/s</b></td><td>Transfer time ${h.tof < 86400 ? n(h.tof / 3600, 2) + ' h' : n(h.tof / 86400, 2) + ' days'}</td></tr>` +
    (HS.di > 0 ? `<tr><td colspan="3" class="nb">Turning the plane as a separate burn in the target orbit would cost ${n(h.planeOnly, 3)} km/s, a total of ${n(sep, 3)} km/s. Combining it with the second burn saves ${n(sep - h.total, 3)} km/s.</td></tr>` : '');
   const cv = $('hoh'), dpr = Math.min(2, devicePixelRatio || 1), W = 640, H = 420, fk = cv.clientWidth && cv.clientWidth < 480 ? 1.75 : 1; cv.width = W * dpr; cv.height = H * dpr; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  c.fillStyle = '#050D19'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#0F1012'; c.fillRect(0, 0, W, H);
   const big = Math.max(r1, r2), s = 175 / big, cx = W / 2, cy = H / 2 + 6;
   const lin = Math.max(r1, r2) / Math.min(r1, r2) < 20, sc = r => lin ? r * s : 175 * Math.log(r / RE * 1.4) / Math.log(big / RE * 1.4);
-  c.fillStyle = '#1E4A73'; c.beginPath(); c.arc(cx, cy, Math.max(4, sc(RE)), 0, 7); c.fill();
+  c.fillStyle = '#464B53'; c.beginPath(); c.arc(cx, cy, Math.max(4, sc(RE)), 0, 7); c.fill();
   c.lineWidth = 1.6; c.strokeStyle = 'rgba(125,184,240,.75)'; c.beginPath(); c.arc(cx, cy, sc(r1), 0, 7); c.stroke();
   c.strokeStyle = 'rgba(245,166,35,.75)'; c.beginPath(); c.arc(cx, cy, sc(r2), 0, 7); c.stroke();
   /* transfer ellipse: perigee on the right at r1, apogee on the left at r2 */

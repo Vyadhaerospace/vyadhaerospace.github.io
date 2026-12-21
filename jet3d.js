@@ -424,8 +424,8 @@ function init() {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, SMALL ? 1.5 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.9;
-  const bg = canvasTex(4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#13283F'); g.addColorStop(0.55, '#0D1B2C'); g.addColorStop(1, '#070F1A'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
-  scene.background = bg; scene.fog = new THREE.Fog(0x0B1625, 14, 40);
+  const bg = canvasTex(4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#282B30'); g.addColorStop(0.55, '#1C1E22'); g.addColorStop(1, '#101113'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  scene.background = bg; scene.fog = new THREE.Fog(0x18191C, 14, 40);
   const camera = new THREE.PerspectiveCamera(32, 2, 0.02, 200), controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.53; controls.enablePan = false;
   cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) e.stopImmediatePropagation(); }, { capture: true });
   scene.add(new THREE.HemisphereLight(0xC4D4E8, 0x1A1712, 0.55));
@@ -433,7 +433,7 @@ function init() {
   const rim = new THREE.DirectionalLight(0x7FB2FF, 1.1); rim.position.set(6, 3, -6); scene.add(rim);
   const fill = new THREE.DirectionalLight(0xFFFFFF, 0.35); fill.position.set(2, -1, 7); scene.add(fill);
   /* studio floor that fades into the background */
-  const ft = canvasTex(512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#2B3848'); g.addColorStop(0.12, '#1C2838'); g.addColorStop(0.4, '#0E1826'); g.addColorStop(1, '#0B1625'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(160,190,230,.05)'; x.lineWidth = 1; for (let i = 0; i <= w; i += 4) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); } });
+  const ft = canvasTex(512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#393D44'); g.addColorStop(0.12, '#292D31'); g.addColorStop(0.4, '#1A1C1F'); g.addColorStop(1, '#18191C'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(160,190,230,.05)'; x.lineWidth = 1; for (let i = 0; i <= w; i += 4) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); } });
   const floor = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.62, metalness: 0.2 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   const flameMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uPow: { value: 0 }, uTime: { value: 0 } },
     vertexShader: 'varying vec2 vUv; varying vec3 vP; void main(){ vUv = uv; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',

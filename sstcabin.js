@@ -5,7 +5,7 @@
    Play the flight: gate, subsonic climb, transonic acceleration over the sea, supersonic climb and Mach 1.7 cruise. */
 import * as THREE from './three.module.min.js?v=4d8e72af';
 import { RoundedBoxGeometry } from './RoundedBoxGeometry.js?v=e8211bd7';
-import { seated, standing, peopleMaterials, PALETTE, rng } from './people3d.js?v=ba4c25e5';
+import { seated, standing, peopleMaterials, PALETTE, rng } from './people3d.js?v=66153410';
 import { makePost } from './sstpost.js?v=d6a45d68';
 import { passengers, standing as standingReal, hostess, PASSENGERS } from './realpeople.js?v=c4367431';
 
@@ -109,7 +109,7 @@ function bulkhead(P, z, front) {
   const g = new THREE.ShapeGeometry(sh, 24); const [c, x] = canvas(1024, 768), W = 1024, H = 768, X = v => (v + 1.6) / 3.2 * W, Y = v => H - v / 2.2 * H;
   x.fillStyle = '#E6E2DA'; x.fillRect(0, 0, W, H);
   if (front) {
-    const cu = x.createLinearGradient(X(-0.38), 0, X(0.38), 0); for (let k = 0; k <= 12; k++) cu.addColorStop(k / 12, k % 2 ? '#25365A' : '#2F4470'); x.fillStyle = cu; x.fillRect(X(-0.38), Y(1.95), X(0.38) - X(-0.38), Y(0) - Y(1.95));
+    const cu = x.createLinearGradient(X(-0.38), 0, X(0.38), 0); for (let k = 0; k <= 12; k++) cu.addColorStop(k / 12, k % 2 ? '#3E434B' : '#464B53'); x.fillStyle = cu; x.fillRect(X(-0.38), Y(1.95), X(0.38) - X(-0.38), Y(0) - Y(1.95));
     x.fillStyle = '#C9A24A'; x.fillRect(X(-0.4), Y(1.97), X(0.4) - X(-0.4), 6);
     x.fillStyle = '#D6D1C7'; x.fillRect(X(-1.5), Y(1.0), X(-0.5) - X(-1.5), 8); x.fillRect(X(0.5), Y(1.0), X(1.5) - X(0.5), 8);
   } else {
@@ -154,14 +154,14 @@ function init() {
   /* soft light and reflections from a simple model of the cabin (ceiling light, bright windows, dark floor), turned into an
      environment map once: leather, plastics and screens pick up the windows and the light strip as they do in a real cabin */
   { const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(), B = (w, h, d, x, y, z, col, k, side) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: side || THREE.FrontSide })); m.position.set(x, y, z); es.add(m); };
-    B(3.2, 2.3, 20, 0, 1.1, 0, 0xB9B1A4, 0.55, THREE.BackSide); B(3.0, 0.02, 20, 0, -0.04, 0, 0x2A3040, 1); B(0.5, 0.02, 17, 0, 2.2, 0, 0xFFF1DC, 2.6);
+    B(3.2, 2.3, 20, 0, 1.1, 0, 0xB9B1A4, 0.55, THREE.BackSide); B(3.0, 0.02, 20, 0, -0.04, 0, 0x34383E, 1); B(0.5, 0.02, 17, 0, 2.2, 0, 0xFFF1DC, 2.6);
     for (let z = -8; z <= 8; z += 1) { B(0.02, 0.28, 0.2, 1.58, 1.06, z, 0xCFE2FF, 7); B(0.02, 0.28, 0.2, -1.58, 1.06, z, 0xCFE2FF, 5); }
     scene.environment = pm.fromScene(es, 0.02).texture; pm.dispose(); }
   const P = profile(26);
   const skyM = skyMaterial(), sky = new THREE.Mesh(new THREE.SphereGeometry(800, 48, 24), skyM); sky.renderOrder = -1; scene.add(sky);
   const wall = lining(P); scene.add(wall); scene.add(bulkhead(P, 0.001, true)); scene.add(bulkhead(P, L - 0.001, false));
   /* floor: woven carpet with an aisle runner, gold edge lines and floor-path lights */
-  const [fc, fx] = canvas(512, 512); fx.fillStyle = '#3A4458'; fx.fillRect(0, 0, 512, 512);
+  const [fc, fx] = canvas(512, 512); fx.fillStyle = '#464B53'; fx.fillRect(0, 0, 512, 512);
   for (let k = 0; k < 26000; k++) { fx.fillStyle = Math.random() < 0.5 ? `rgba(255,255,255,${Math.random() * 0.05})` : `rgba(0,0,0,${Math.random() * 0.12})`; fx.fillRect(Math.random() * 512, Math.random() * 512, 2, 1); }
   fx.strokeStyle = 'rgba(255,255,255,.035)'; fx.lineWidth = 1; for (let y = 0; y < 512; y += 32) for (let x = 0; x < 512; x += 32) { fx.beginPath(); fx.moveTo(x + 16, y + 4); fx.lineTo(x + 28, y + 16); fx.lineTo(x + 16, y + 28); fx.lineTo(x + 4, y + 16); fx.closePath(); fx.stroke(); }
   const AX = v => (v + 1.35) / 2.7 * 512; fx.fillStyle = 'rgba(92,106,134,.6)'; fx.fillRect(AX(-0.26), 0, AX(0.26) - AX(-0.26), 512);
@@ -182,11 +182,11 @@ function init() {
   px.fillStyle = '#E9E6E0'; px.fillRect(0, 0, 128, 2048); pex.fillStyle = '#000'; pex.fillRect(0, 0, 128, 2048);
   for (let r = 0; r < ROWS; r++) { const y = PZ(Z0 + r * PITCH - 0.1); px.fillStyle = 'rgba(0,0,0,.12)'; px.fillRect(0, PZ(Z0 + r * PITCH + 0.38), 128, 2);
     [34, 62].forEach(cx => { px.fillStyle = '#C8C4BC'; px.beginPath(); px.arc(cx, y, 7, 0, 7); px.fill(); pex.fillStyle = '#5A4A30'; pex.beginPath(); pex.arc(cx, y, 5, 0, 7); pex.fill(); });
-    px.fillStyle = '#2B3B52'; px.font = '600 15px Archivo, system-ui, sans-serif'; px.textAlign = 'center'; px.fillText(String(r + 1), 96, y + 5);
-    px.fillStyle = '#1E2733'; px.fillRect(86, y + 12, 22, 10); }
+    px.fillStyle = '#3D424A'; px.font = '600 15px Archivo, system-ui, sans-serif'; px.textAlign = 'center'; px.fillText(String(r + 1), 96, y + 5);
+    px.fillStyle = '#282B30'; px.fillRect(86, y + 12, 22, 10); }
   const pt = new THREE.CanvasTexture(pc), pet = new THREE.CanvasTexture(pe); pt.colorSpace = pet.colorSpace = THREE.SRGBColorSpace;
   const beltY = Array.from({ length: ROWS }, (_, r) => PZ(Z0 + r * PITCH - 0.1));
-  const belt = on => { beltY.forEach(y => { pex.fillStyle = on ? '#FFB347' : '#16202C'; pex.fillRect(88, y + 14, 18, 6); }); pet.needsUpdate = true; }; belt(false);
+  const belt = on => { beltY.forEach(y => { pex.fillStyle = on ? '#FFB347' : '#202327'; pex.fillRect(88, y + 14, 18, 6); }); pet.needsUpdate = true; }; belt(false);
   const psuM = new THREE.MeshStandardMaterial({ map: pt, emissiveMap: pet, emissive: 0xffffff, emissiveIntensity: 1.2, roughness: 0.6 });
   [-1, 1].forEach(sd => { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.42, psuLen), psuM); p.rotation.x = Math.PI / 2; p.position.set(sd * 1.1, 1.588, binZ0 + psuLen / 2); scene.add(p);
     const lip = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, binL), new THREE.MeshBasicMaterial({ color: 0xFFE7C4 })); lip.position.set(sd * 0.84, 1.6, binZ0 + binL / 2); scene.add(lip); });
@@ -217,7 +217,7 @@ function init() {
   shades.count = handles.count = ks; panes.renderOrder = 1; scene.add(frames, shades, bezels, panes, handles);
   /* seats: a sculpted leather back (side profile extruded across the seat, with rounded edges), cushion and armrests,
      a composite back shell with tray table and seat pocket, a flight-information screen and a linen headrest cover */
-  const navy = new THREE.Color(0x1C2A45), tan = new THREE.Color(0x9A6E45), N = ROWS * 4;
+  const navy = new THREE.Color(0x303339), tan = new THREE.Color(0x9A6E45), N = ROWS * 4;
   const prof = new THREE.Shape(); prof.moveTo(0.035, 0.5); prof.bezierCurveTo(0.0, 0.6, -0.015, 0.7, 0.005, 0.8); prof.bezierCurveTo(0.025, 0.92, 0.045, 1.04, 0.05, 1.12);
   prof.bezierCurveTo(0.03, 1.18, 0.045, 1.28, 0.085, 1.31); prof.bezierCurveTo(0.12, 1.335, 0.16, 1.32, 0.172, 1.27); prof.lineTo(0.112, 0.52); prof.bezierCurveTo(0.1, 0.49, 0.05, 0.48, 0.035, 0.5);
   const backG = new THREE.ExtrudeGeometry(prof, { depth: 0.4, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.022, bevelSegments: 4, curveSegments: 14 }); backG.translate(0, 0, -0.2); backG.rotateY(-Math.PI / 2); backG.computeVertexNormals();
@@ -228,7 +228,7 @@ function init() {
   const o1 = off(0.025), o2 = off(0.031), cs = new THREE.Shape(o1.concat(o2.reverse())), coverG = new THREE.ExtrudeGeometry(cs, { depth: 0.3, bevelEnabled: false, curveSegments: 4 }); coverG.translate(0, 0, -0.15); coverG.rotateY(-Math.PI / 2); coverG.computeVertexNormals();
   /* back shell texture */
   const [sc, sx] = canvas(512, 896), SY = 896 / 0.66, SX = 512 / 0.38; let gr = sx.createLinearGradient(0, 0, 0, 896); gr.addColorStop(0, '#3A414D'); gr.addColorStop(1, '#262B34'); sx.fillStyle = gr; sx.fillRect(0, 0, 512, 896);
-  sx.fillStyle = '#0B0D11'; rr(sx, 256 - 0.135 * SX, 0.33 * SY - 0.16 * SY - 0.0875 * SY, 0.27 * SX, 0.175 * SY, 10); sx.fill();
+  sx.fillStyle = '#0E0F10'; rr(sx, 256 - 0.135 * SX, 0.33 * SY - 0.16 * SY - 0.0875 * SY, 0.27 * SX, 0.175 * SY, 10); sx.fill();
   sx.strokeStyle = 'rgba(255,255,255,.10)'; sx.lineWidth = 3; rr(sx, 256 - 0.17 * SX, 0.37 * SY, 0.34 * SX, 0.2 * SY, 16); sx.stroke();
   sx.fillStyle = '#4A525F'; rr(sx, 256 - 0.035 * SX, 0.37 * SY - 6, 0.07 * SX, 14, 6); sx.fill();
   sx.fillStyle = 'rgba(0,0,0,.25)'; rr(sx, 256 - 0.16 * SX, 0.6 * SY, 0.32 * SX, 0.055 * SY, 10); sx.fill(); sx.fillStyle = 'rgba(255,255,255,.08)'; sx.fillRect(256 - 0.15 * SX, 0.6 * SY + 6, 0.3 * SX, 3);
@@ -265,7 +265,7 @@ function init() {
   /* crew uniform: navy with a saffron scarf */
   const crew = (opts, colors) => { const g = new THREE.Group(), geo = standing(opts); for (const part in geo) { const m = PM[part].clone(); m.color.set(colors[part]); if (part === 'accent') { m.roughness = 0.35; m.metalness = 0.05; } g.add(new THREE.Mesh(geo[part], m)); }
     if (!geo.accent) { const sc = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.018, 8, 18), new THREE.MeshStandardMaterial({ color: 0xF28C28, roughness: 0.5 })); sc.rotation.x = Math.PI / 2; sc.position.set(0, 1.42, -0.01); g.add(sc); } return g; };
-  const NAVYU = 0x1B2742;
+  const NAVYU = 0x2E3137;
   /* the cabin crew: a tailored navy uniform with a saffron silk scarf and hat band */
   const fa = crew({ arms: 'push', dress: 'skirt', hairStyle: 'bun', crew: true, h: 1.02 }, { top: NAVYU, legs: NAVYU, skin: 0xB98663, hair: 0x120D0A, shoes: 0x0E0E10, accent: 0xF28C28, hat: NAVYU }); fa.rotation.y = Math.PI; scene.add(fa);
   const fa2 = crew({ arms: 'side', dress: 'trousers', hairStyle: 'short' }, { top: NAVYU, legs: NAVYU, skin: 0x8D5A3B, hair: 0x1E1714, shoes: 0x141414 }); fa2.position.set(0.62, 0, 1.15); fa2.rotation.y = Math.PI + 0.5; scene.add(fa2);
@@ -347,7 +347,7 @@ function go(view) {
 }
 
 function meterDraw(f) {
-  const x = G.mx, W = 1024, H = 256; x.fillStyle = '#05090F'; x.fillRect(0, 0, W, H); x.strokeStyle = '#26364D'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6);
+  const x = G.mx, W = 1024, H = 256; x.fillStyle = '#0A0B0C'; x.fillRect(0, 0, W, H); x.strokeStyle = '#393D44'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6);
   x.fillStyle = '#7DE3C3'; x.font = '600 34px Archivo, system-ui, sans-serif'; x.textAlign = 'left'; x.fillText('MACH', 40, 80); x.font = '300 120px Archivo, system-ui, sans-serif'; x.fillText(f.M.toFixed(2), 34, 200);
   x.fillStyle = '#C9D7E5'; x.font = '500 34px Archivo, system-ui, sans-serif'; const col = (lab, v, X) => { x.fillStyle = '#7F94AA'; x.font = '500 26px Archivo, system-ui, sans-serif'; x.fillText(lab, X, 84); x.fillStyle = '#EAF2FA'; x.font = '400 54px Archivo, system-ui, sans-serif'; x.fillText(v, X, 160); };
   col('ALTITUDE', (Math.round(f.h * 100) * 10).toLocaleString('en-IN') + ' m', 390); col('OUTSIDE', Math.round(f.T - 273.15) + ' °C', 690); x.fillStyle = '#7F94AA'; x.font = '500 26px Archivo, system-ui, sans-serif'; x.fillText('GROUND SPEED ' + Math.round(f.V * 3.6).toLocaleString('en-IN') + ' km/h', 390, 222);
@@ -356,7 +356,7 @@ function meterDraw(f) {
 }
 /* the seat-back screen: the flight-information page, redrawn as the flight plays */
 function screenDraw(f) {
-  const x = G.scx, W = 512, H = 320, g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0C2440'); g.addColorStop(1, '#06111F'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const x = G.scx, W = 512, H = 320, g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#25282D'); g.addColorStop(1, '#121416'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.fillStyle = 'rgba(125,227,195,.9)'; x.font = '600 17px Archivo, system-ui, sans-serif'; x.textAlign = 'left'; x.fillText('VSA-1  ·  FLIGHT INFORMATION', 24, 36);
   x.fillStyle = '#8FA6BF'; x.font = '500 15px Archivo, system-ui, sans-serif'; x.fillText(f.ph, 24, 62);
   x.fillStyle = '#FFFFFF'; x.font = '300 86px Archivo, system-ui, sans-serif'; x.fillText(f.M.toFixed(2), 20, 150); x.fillStyle = '#8FA6BF'; x.font = '500 16px Archivo, system-ui, sans-serif'; x.fillText('MACH', 26, 174);

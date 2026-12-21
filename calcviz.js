@@ -1,7 +1,7 @@
 /* Vyadh calculators: live animated engineering diagram for each calculator.
    Inputs ease towards new values every frame, and results are recomputed with the page's own calc(), so the picture always matches the numbers. */
 (function () {
-  const C = { bg0: '#0D2A4A', bg1: '#071426', line: '#A5D4FF', dim: 'rgba(165,212,255,.35)', faint: 'rgba(165,212,255,.14)', txt: '#EAF1F8', mute: '#8FAACA', or: '#E0874A', gold: '#FFC56E', grn: '#7DE3C3', red: '#FF6B57', blue: '#2E8FE0' };
+  const C = { bg0: '#2B2E33', bg1: '#16181A', line: '#A5D4FF', dim: 'rgba(165,212,255,.35)', faint: 'rgba(165,212,255,.14)', txt: '#EAF1F8', mute: '#8FAACA', or: '#E0874A', gold: '#FFC56E', grn: '#7DE3C3', red: '#FF6B57', blue: '#2E8FE0' };
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cv, g, W = 0, H = 0, slug, calcF, argsF, T = null, D = null, run = false, vis = true, last = 0, S = {};
   const F = (v, d) => (v == null || !isFinite(v)) ? '–' : Math.abs(v) >= 1e6 ? v.toExponential(2) : v.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -9,7 +9,7 @@
   function size() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); }
   function txt(s, x, y, o = {}) { g.font = `${o.w || 400} ${o.s || 12.5}px Archivo, system-ui, sans-serif`; g.fillStyle = o.c || C.txt; g.textAlign = o.a || 'left'; g.textBaseline = o.b || 'alphabetic'; g.fillText(s, x, y); }
   function pill(s, x, y, o = {}) { g.font = `${o.w || 500} ${o.s || 12.5}px Archivo, system-ui, sans-serif`; const w = g.measureText(s).width + 16, a = o.a || 'left', x0 = a === 'center' ? x - w / 2 : a === 'right' ? x - w : x;
-    g.fillStyle = o.bg || 'rgba(7,20,38,.78)'; rr(x0, y - 13, w, 22, 11); g.fill(); if (o.bd) { g.strokeStyle = o.bd; g.lineWidth = 1; g.stroke(); } txt(s, x0 + 8, y + 2, { c: o.c || C.txt, w: o.w || 500, s: o.s || 12.5 }); }
+    g.fillStyle = o.bg || 'rgba(22,24,26,.78)'; rr(x0, y - 13, w, 22, 11); g.fill(); if (o.bd) { g.strokeStyle = o.bd; g.lineWidth = 1; g.stroke(); } txt(s, x0 + 8, y + 2, { c: o.c || C.txt, w: o.w || 500, s: o.s || 12.5 }); }
   function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function arrow(x1, y1, x2, y2, c, w = 2, hd = 8) { const a = Math.atan2(y2 - y1, x2 - x1), L = Math.hypot(x2 - x1, y2 - y1); if (L < 1) return; g.strokeStyle = g.fillStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(a) * hd * .8, y2 - Math.sin(a) * hd * .8); g.stroke();
     g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - hd * Math.cos(a - .42), y2 - hd * Math.sin(a - .42)); g.lineTo(x2 - hd * Math.cos(a + .42), y2 - hd * Math.sin(a + .42)); g.closePath(); g.fill(); }
@@ -17,14 +17,14 @@
   function mix(a, b, u) { const pa = a.match(/\w\w/g).map(h => parseInt(h, 16)), pb = b.match(/\w\w/g).map(h => parseInt(h, 16)); return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * u)).join(',')})`; }
   const machCol = m => m < 1 ? mix('#2E8FE0', '#7DE3C3', clamp(m, 0, 1)) : mix('#FFC56E', '#E0452E', clamp((m - 1) / 3, 0, 1));
   function stars(n) { if (!S.stars) { S.stars = []; for (let i = 0; i < n; i++) S.stars.push([Math.random(), Math.random(), Math.random()]); } S.stars.forEach(s => { g.fillStyle = `rgba(255,255,255,${.2 + .5 * s[2]})`; g.fillRect(s[0] * W, s[1] * H, 1.2, 1.2); }); }
-  function earth(x, y, r) { const gr = g.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r); gr.addColorStop(0, '#5FB0F0'); gr.addColorStop(.6, '#1F5E99'); gr.addColorStop(1, '#0B2A4A');
+  function earth(x, y, r) { const gr = g.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r); gr.addColorStop(0, '#5FB0F0'); gr.addColorStop(.6, '#1F5E99'); gr.addColorStop(1, '#2A2D32');
     const at = g.createRadialGradient(x, y, r, x, y, r * 1.18); at.addColorStop(0, 'rgba(125,200,255,.45)'); at.addColorStop(1, 'rgba(125,200,255,0)'); g.fillStyle = at; g.beginPath(); g.arc(x, y, r * 1.18, 0, 7); g.fill();
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); g.fillStyle = 'rgba(125,227,195,.35)';
     [[-.3, -.2, .35, .22], [.25, .1, .28, .35], [-.1, .45, .3, .14], [.4, -.45, .2, .12]].forEach(c => { g.beginPath(); g.ellipse(x + c[0] * r, y + c[1] * r, c[2] * r, c[3] * r, .4, 0, 7); g.fill(); }); g.restore(); }
   function plane(x, y, s, ang = 0, c = '#EAF1F8') { g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s); g.fillStyle = c; g.beginPath();
     g.moveTo(14, 0); g.quadraticCurveTo(12, -2, 6, -2); g.lineTo(-10, -2); g.lineTo(-14, -7); g.lineTo(-16, -7); g.lineTo(-14, -1); g.lineTo(-14, 1); g.lineTo(-10, 2); g.lineTo(6, 2); g.quadraticCurveTo(12, 2, 14, 0); g.fill();
     g.beginPath(); g.moveTo(2, 0); g.lineTo(-4, 9); g.lineTo(-7, 9); g.lineTo(-4, 0); g.fill(); g.restore(); }
-  function sky(top = '#0F3358', bot = '#1D4E7E') { const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, top); s.addColorStop(1, bot); g.fillStyle = s; g.fillRect(0, 0, W, H); }
+  function sky(top = '#33373D', bot = '#464B53') { const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, top); s.addColorStop(1, bot); g.fillStyle = s; g.fillRect(0, 0, W, H); }
 
   /* ---------- scenes: (o = eased inputs, r = results, t = seconds, dt) ---------- */
   const SC = {};
@@ -55,7 +55,7 @@
     pill(`T/T₀ ${F(r.TT0, 3)}  ·  p/p₀ ${F(r.pp0, 3)}`, 12, H - 12, { c: C.mute });
   };
   SC['standard-atmosphere-calculator'] = (o, r, t, dt) => {
-    const h = clamp(o.h, 0, 20), k = h / 20; sky(mix('#2C6FB3', '#050B1A', clamp(k * 1.1, 0, 1)), mix('#BFDCF2', '#16385E', clamp(k * .9, 0, 1)));
+    const h = clamp(o.h, 0, 20), k = h / 20; sky(mix('#2C6FB3', '#0F1012', clamp(k * 1.1, 0, 1)), mix('#BFDCF2', '#393E44', clamp(k * .9, 0, 1)));
     const top = 42, bot = H - 26, Y = z => bot - (bot - top) * z / 20, ax = 46;
     /* density dots */
     if (!S.d) { S.d = []; for (let i = 0; i < 260; i++) S.d.push([Math.random(), Math.random()]); }
@@ -66,7 +66,7 @@
     const px = ax + 30 + ((t * 40) % (W * .52 - ax - 30)); plane(px, Y(h), 1.1, 0); line([[ax, Y(h)], [W * .56, Y(h)]], C.or, 1.5, [4, 4]);
     /* temperature profile panel */
     const x0 = W * .62, x1 = W - 18, TX = T => x0 + (x1 - x0) * (T - 200) / 100;
-    g.fillStyle = 'rgba(7,20,38,.55)'; rr(x0 - 10, top - 6, x1 - x0 + 20, bot - top + 12, 10); g.fill();
+    g.fillStyle = 'rgba(22,24,26,.55)'; rr(x0 - 10, top - 6, x1 - x0 + 20, bot - top + 12, 10); g.fill();
     const pts = []; for (let z = 0; z <= 20; z += .25) pts.push([TX(z <= 11 ? 288.15 - 6.5 * z : 216.65), Y(z)]); line(pts, C.gold, 2.5);
     [200, 250, 300].forEach(T => txt(T + ' K', TX(T), bot + 14, { a: 'center', c: '#DDEBF7', s: 10.5 }));
     g.fillStyle = C.or; g.beginPath(); g.arc(TX(r.T), Y(h), 6, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
@@ -103,7 +103,7 @@
     const xr = W * .8; pill(`total ${F(r.dv, 3)} km/s`, xr, 30, { a: 'center', c: '#fff', bd: C.gold }); pill(`coast ${F(r.tt, 2)} h`, xr, 60, { a: 'center' });
   };
   SC['rocket-equation-calculator'] = (o, r, t, dt) => {
-    sky('#081A30', '#12355C'); stars(40);
+    sky('#1C1E21', '#363A41'); stars(40);
     const pf = clamp(r.pf || 0, 0, .99), cx = W * .2, top = 22, bot = H - 30, bw = 34, by = top + 30;
     /* flame */
     const fl = clamp((r.ve || 2900) / 4500, .3, 1.3) * 60 * (RM ? 1 : (.9 + .2 * Math.sin(t * 30)));
@@ -112,7 +112,7 @@
     g.fillStyle = '#DCE7F2'; g.beginPath(); g.moveTo(cx, top); g.quadraticCurveTo(cx + bw / 2, top + 14, cx + bw / 2, by); g.lineTo(cx + bw / 2, bot); g.lineTo(cx - bw / 2, bot); g.lineTo(cx - bw / 2, by); g.quadraticCurveTo(cx - bw / 2, top + 14, cx, top); g.fill();
     g.fillStyle = C.blue; g.beginPath(); g.moveTo(cx + bw / 2, bot - 26); g.lineTo(cx + bw / 2 + 16, bot + 4); g.lineTo(cx + bw / 2, bot); g.moveTo(cx - bw / 2, bot - 26); g.lineTo(cx - bw / 2 - 16, bot + 4); g.lineTo(cx - bw / 2, bot); g.fill();
     const tk0 = by + 10, tk1 = bot - 8, lev = tk1 - (tk1 - tk0) * pf * (RM ? 1 : (1 - .02 * Math.sin(t * 3)));
-    g.fillStyle = '#0B1F36'; g.fillRect(cx - bw / 2 + 5, tk0, bw - 10, tk1 - tk0); const lg = g.createLinearGradient(0, lev, 0, tk1); lg.addColorStop(0, '#FFC56E'); lg.addColorStop(1, '#E0874A'); g.fillStyle = lg; g.fillRect(cx - bw / 2 + 5, lev, bw - 10, tk1 - lev);
+    g.fillStyle = '#202226'; g.fillRect(cx - bw / 2 + 5, tk0, bw - 10, tk1 - tk0); const lg = g.createLinearGradient(0, lev, 0, tk1); lg.addColorStop(0, '#FFC56E'); lg.addColorStop(1, '#E0874A'); g.fillStyle = lg; g.fillRect(cx - bw / 2 + 5, lev, bw - 10, tk1 - lev);
     txt(`${F(pf * 100, 0)}% propellant`, cx + bw / 2 + 22, (lev + tk1) / 2, { c: C.gold, s: 12 });
     /* Δv gauge with mission markers */
     const gx0 = W * .46, gx1 = W - 24, gy = H * .52, vmax = Math.max(12000, (r.dv || 0) * 1.15), GX = v => gx0 + (gx1 - gx0) * v / vmax;
@@ -126,7 +126,7 @@
     sky();
     /* airspeed indicator */
     const cx = W * .25, cy = H * .54, R_ = Math.min(H * .4, W * .2), kt = r.kt || 0, vmax = Math.max(100, Math.ceil(kt * 2.2 / 20) * 20), A = v => Math.PI * .75 + Math.PI * 1.5 * clamp(v / vmax, 0, 1);
-    g.fillStyle = '#0B1A2B'; g.beginPath(); g.arc(cx, cy, R_ + 6, 0, 7); g.fill(); g.strokeStyle = '#334a63'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#1B1D20'; g.beginPath(); g.arc(cx, cy, R_ + 6, 0, 7); g.fill(); g.strokeStyle = '#464B53'; g.lineWidth = 2; g.stroke();
     const arc = (v0, v1, c, rw) => { g.strokeStyle = c; g.lineWidth = rw; g.beginPath(); g.arc(cx, cy, R_ - 8, A(v0), A(v1)); g.stroke(); };
     arc(kt, Math.min(vmax, kt * 1.9), '#EAF1F8', 6); arc(kt * 1.9, Math.min(vmax, kt * 2.15), C.gold, 6); arc(0, kt, 'rgba(255,107,87,.65)', 6);
     for (let v = 0; v <= vmax; v += vmax / 10) { const a = A(v); line([[cx + Math.cos(a) * (R_ - 18), cy + Math.sin(a) * (R_ - 18)], [cx + Math.cos(a) * (R_ - 4), cy + Math.sin(a) * (R_ - 4)]], '#C9D7E5', 1.5); txt(Math.round(v), cx + Math.cos(a) * (R_ - 30), cy + Math.sin(a) * (R_ - 30) + 4, { a: 'center', c: '#C9D7E5', s: 10 }); }
@@ -140,7 +140,7 @@
     pill(`stall ${F(r.kt, 1)} kt  ·  ${F(r.kmh, 0)} km/h`, W * .7, 22, { a: 'center', c: '#fff', bd: C.or }); pill(n > 1.001 ? `bank ${F(phi * 180 / Math.PI, 0)}°  ·  n = ${F(n, 2)}` : 'level flight, n = 1', W * .7, H - 14, { a: 'center', c: C.mute });
   };
   SC['drag-polar-calculator'] = (o, r, t, dt) => {
-    sky('#0C2340', '#0A1C33');
+    sky('#25282D', '#1E2024');
     /* polar plot CL vs CD with tangent */
     const x0 = 46, x1 = W * .52, y0 = H - 30, y1 = 18, cd0 = Math.max(1e-4, o.cd0), K = r.K || .05, clm = Math.max(1.6, (r.cl || .7) * 2), cdm = cd0 + K * clm * clm;
     const X = cd => x0 + (x1 - x0) * cd / cdm, Y = cl => y0 - (y0 - y1) * cl / clm;
@@ -157,7 +157,7 @@
     pill(`glide 1 : ${F(r.LD, 1)}  ·  ${F(ang * 180 / Math.PI, 1)}°`, (gx0 + gx1) / 2, H - 14, { a: 'center', c: C.mute });
   };
   SC['turn-performance-calculator'] = (o, r, t, dt) => {
-    sky('#0C2340', '#0A1C33');
+    sky('#25282D', '#1E2024');
     const cx = W * .33, cy = H / 2, Rv = Math.min(H * .38, W * .26); g.strokeStyle = C.dim; g.lineWidth = 1.5; g.setLineDash([4, 5]); g.beginPath(); g.arc(cx, cy, Rv, 0, 7); g.stroke(); g.setLineDash([]);
     const wv = clamp((r.w || 5) / 5.4 * 1.1, .2, 5); S.a = (S.a || 0) + (RM ? 0 : dt * wv); const a = S.a, px = cx + Math.cos(a) * Rv, py = cy + Math.sin(a) * Rv;
     for (let k = 0; k < 30; k++) { const b = a - k * .035; g.fillStyle = `rgba(165,212,255,${.45 * (1 - k / 30)})`; g.fillRect(cx + Math.cos(b) * Rv - 1, cy + Math.sin(b) * Rv - 1, 2.2, 2.2); }
@@ -172,7 +172,7 @@
     pill(`n = ${F(r.n, 2)} g  ·  ${F(r.w, 2)}°/s`, fx, 22, { a: 'center', c: '#fff', bd: C.grn }); pill(`360° in ${F(r.t360, 0)} s`, fx, H - 14, { a: 'center', c: C.mute });
   };
   SC['reynolds-number-calculator'] = (o, r, t, dt) => {
-    sky('#0A1C33', '#0A1C33'); const Re = r.Re || 0, reg = Re < 2300 ? 0 : Re < 4000 ? 1 : 2, x0 = 18, x1 = W - 18, cy = H * .5, rp = H * .3;
+    sky('#1E2024', '#1E2024'); const Re = r.Re || 0, reg = Re < 2300 ? 0 : Re < 4000 ? 1 : 2, x0 = 18, x1 = W - 18, cy = H * .5, rp = H * .3;
     g.fillStyle = 'rgba(46,143,224,.10)'; g.fillRect(x0, cy - rp, x1 - x0, rp * 2); line([[x0, cy - rp], [x1, cy - rp]], '#C9D7E5', 3); line([[x0, cy + rp], [x1, cy + rp]], '#C9D7E5', 3);
     if (!S.p) { S.p = []; for (let i = 0; i < 160; i++) S.p.push({ x: Math.random(), y: Math.random() * 2 - 1, ph: Math.random() * 7 }); }
     const turb = reg === 2 ? 1 : reg === 1 ? .35 : 0;
@@ -189,7 +189,7 @@
     pill(`Re = ${Re >= 1e5 ? Re.toExponential(2) : F(Re, 0)}`, 18, 18, { c: '#fff', bd: reg === 0 ? C.line : reg === 1 ? C.gold : C.or }); pill(['laminar', 'transitional', 'turbulent'][reg], W - 18, 18, { a: 'right', c: [C.line, C.gold, C.or][reg] });
   };
   SC['pipe-pressure-drop-calculator'] = (o, r, t, dt) => {
-    sky('#0A1C33', '#0A1C33'); const x0 = 26, x1 = W - 26, py = H * .74, pr = Math.max(8, H * .07), hf = r.hf || 0, drop = .12 + .7 * (1 - Math.exp(-hf / 25)), topY = 22, h0 = py - pr - topY;
+    sky('#1E2024', '#1E2024'); const x0 = 26, x1 = W - 26, py = H * .74, pr = Math.max(8, H * .07), hf = r.hf || 0, drop = .12 + .7 * (1 - Math.exp(-hf / 25)), topY = 22, h0 = py - pr - topY;
     const grd = g.createLinearGradient(x0, 0, x1, 0); grd.addColorStop(0, 'rgba(224,135,74,.45)'); grd.addColorStop(1, 'rgba(46,143,224,.35)'); g.fillStyle = grd; g.fillRect(x0, py - pr, x1 - x0, pr * 2);
     line([[x0, py - pr], [x1, py - pr]], '#C9D7E5', 3); line([[x0, py + pr], [x1, py + pr]], '#C9D7E5', 3);
     if (!S.p) { S.p = []; for (let i = 0; i < 90; i++) S.p.push([Math.random(), Math.random() * 2 - 1]); }
@@ -202,7 +202,7 @@
     pill(`V ${F(r.V, 2)} m/s  ·  f ${F(r.f, 4)}`, x0, H * .5 + 2, { c: C.mute, s: 11.5 });
   };
   SC['beam-deflection-calculator'] = (o, r, t, dt) => {
-    sky('#0C2340', '#0A1C33'); const cs = o.case || 'ssp', cant = cs[0] === 'c', uni = cs.endsWith('u'), x0 = 46, x1 = W - 40, by = H * .4, L = x1 - x0;
+    sky('#25282D', '#1E2024'); const cs = o.case || 'ssp', cant = cs[0] === 'c', uni = cs.endsWith('u'), x0 = 46, x1 = W - 40, by = H * .4, L = x1 - x0;
     /* exaggerated shape, eased "settle" when the load changes */
     const dv = r.d || 0; if (S.pd == null) S.pd = dv; if (Math.abs(dv - S.pd) > 1e-9) { S.kick = (S.kick || 0) + .35; S.pd = dv; } S.kick = (S.kick || 0) * Math.pow(.02, dt);
     const amp = clamp(14 + 10 * Math.log10(1 + Math.abs(dv)), 8, 46) * (1 + (RM ? 0 : S.kick * Math.sin(t * 22)));
@@ -225,13 +225,13 @@
     pill(`Mmax ${F(r.M, 2)} kN·m  ·  σ ${F(r.s, 1)} MPa`, W - 12, 18, { a: 'right', c: C.gold });
   };
   SC['shaft-torsion-calculator'] = (o, r, t, dt) => {
-    sky('#0C2340', '#0A1C33'); const x0 = W * .2, x1 = W * .86, cy = H * .5, rad = clamp((o.d || 30) / 2 * 1.4, 14, H * .22);
+    sky('#25282D', '#1E2024'); const x0 = W * .2, x1 = W * .86, cy = H * .5, rad = clamp((o.d || 30) / 2 * 1.4, 14, H * .22);
     /* motor and load */
-    g.fillStyle = '#2A4F78'; rr(x0 - 70, cy - 36, 64, 72, 8); g.fill(); txt('motor', x0 - 38, cy + 4, { a: 'center', c: '#DCE7F2', s: 11.5 }); g.fillStyle = '#3a4652'; rr(x1 + 6, cy - 30, 46, 60, 8); g.fill(); txt('load', x1 + 29, cy + 4, { a: 'center', c: '#DCE7F2', s: 11.5 });
-    const sg = g.createLinearGradient(0, cy - rad, 0, cy + rad); sg.addColorStop(0, '#6F8094'); sg.addColorStop(.35, '#E3EAF2'); sg.addColorStop(1, '#3B4A5A'); g.fillStyle = sg; g.fillRect(x0, cy - rad, x1 - x0, rad * 2);
+    g.fillStyle = '#464B53'; rr(x0 - 70, cy - 36, 64, 72, 8); g.fill(); txt('motor', x0 - 38, cy + 4, { a: 'center', c: '#DCE7F2', s: 11.5 }); g.fillStyle = '#3a4652'; rr(x1 + 6, cy - 30, 46, 60, 8); g.fill(); txt('load', x1 + 29, cy + 4, { a: 'center', c: '#DCE7F2', s: 11.5 });
+    const sg = g.createLinearGradient(0, cy - rad, 0, cy + rad); sg.addColorStop(0, '#6F8094'); sg.addColorStop(.35, '#E3EAF2'); sg.addColorStop(1, '#464B53'); g.fillStyle = sg; g.fillRect(x0, cy - rad, x1 - x0, rad * 2);
     /* surface lines: rotate with speed, twist along length */
     const spin = RM ? 0 : (S.sp = (S.sp || 0) + dt * clamp((o.N || 1440) / 1440 * 3, .3, 8)), tw = clamp((r.th || 0) * Math.PI / 180 * 12, 0, Math.PI * 1.4);
-    for (let k = 0; k < 8; k++) { const pts = []; let vis_ = false; for (let j = 0; j <= 40; j++) { const u = j / 40, a = spin + k * Math.PI / 4 + tw * u, z = Math.cos(a); if (z > 0) { pts.push([x0 + (x1 - x0) * u, cy + Math.sin(a) * rad]); vis_ = true; } else if (pts.length) { line(pts, 'rgba(15,34,54,.55)', 1.4); pts.length = 0; } } if (pts.length) line(pts, 'rgba(15,34,54,.55)', 1.4); }
+    for (let k = 0; k < 8; k++) { const pts = []; let vis_ = false; for (let j = 0; j <= 40; j++) { const u = j / 40, a = spin + k * Math.PI / 4 + tw * u, z = Math.cos(a); if (z > 0) { pts.push([x0 + (x1 - x0) * u, cy + Math.sin(a) * rad]); vis_ = true; } else if (pts.length) { line(pts, 'rgba(34,37,41,.55)', 1.4); pts.length = 0; } } if (pts.length) line(pts, 'rgba(34,37,41,.55)', 1.4); }
     /* torque arrows */
     const ta = (x, dir) => { g.strokeStyle = C.gold; g.lineWidth = 2.2; g.beginPath(); g.ellipse(x, cy, 10, rad + 12, 0, dir > 0 ? -1.2 : 1.9, dir > 0 ? 1.2 : 4.4); g.stroke(); const a = dir > 0 ? 1.2 : 4.4, px = x + 10 * Math.cos(a), py = cy + (rad + 12) * Math.sin(a); arrow(px - dir * 2, py - 6 * dir, px + dir * 3, py + 2 * dir, C.gold, 2, 8); };
     ta(x0 + 22, 1); ta(x1 - 22, -1);
@@ -239,7 +239,7 @@
     pill(`τ ${F(r.tau, 1)} MPa ${ok ? '≤' : '>'} ${F(o.ta, 0)} allowed`, (x0 + x1) / 2, H - 14, { a: 'center', c: ok ? C.grn : C.red, bd: ok ? C.grn : C.red }); pill(`twist ${F(r.th, 3)}°`, W - 12, 20, { a: 'right', c: C.mute });
   };
   SC['column-buckling-calculator'] = (o, r, t, dt) => {
-    sky('#0C2340', '#0A1C33'); const end = o.end || 'pp', cx = W * .34, y0 = 34, y1 = H - 24, L = y1 - y0, amp = 26 * (RM ? 1 : .75 + .25 * Math.sin(t * 2));
+    sky('#25282D', '#1E2024'); const end = o.end || 'pp', cx = W * .34, y0 = 34, y1 = H - 24, L = y1 - y0, amp = 26 * (RM ? 1 : .75 + .25 * Math.sin(t * 2));
     const mode = u => { /* u from bottom (0) to top (1) */ if (end === 'pp') return Math.sin(Math.PI * u); if (end === 'ff') return (1 - Math.cos(2 * Math.PI * u)) / 2; if (end === 'fr') return 1 - Math.cos(Math.PI / 2 * u);
       const k = 4.4934; return (Math.sin(k * (1 - u)) - k * (1 - u) * Math.cos(k * (1 - u)) * 0 - (1 - u) * Math.sin(k)) / 1.3; };
     let mx = 0; for (let k = 0; k <= 50; k++) mx = Math.max(mx, Math.abs(mode(k / 50))); const md = u => mode(u) / (mx || 1);
@@ -254,7 +254,7 @@
     pill(`σcr ${F(r.scr, 1)} MPa  ·  slenderness ${F(r.sl, 0)}`, W - 12, H - 14, { a: 'right', c: C.mute });
   };
   SC['natural-frequency-calculator'] = (o, r, t, dt) => {
-    sky('#0C2340', '#0A1C33'); const z = Math.max(0, r.z || 0), fv = clamp(r.fn ? 1.1 * Math.pow(r.fn / 10, .35) : 1, .35, 2.4), wn = 2 * Math.PI * fv, per = 4.2;
+    sky('#25282D', '#1E2024'); const z = Math.max(0, r.z || 0), fv = clamp(r.fn ? 1.1 * Math.pow(r.fn / 10, .35) : 1, .35, 2.4), wn = 2 * Math.PI * fv, per = 4.2;
     const tau = RM ? .3 : (t % per), x = tt => { if (z < 1) { const wd = wn * Math.sqrt(1 - z * z); return Math.exp(-z * wn * tt) * Math.cos(wd * tt); } const s1 = -wn * (z - Math.sqrt(z * z - 1)), s2 = -wn * (z + Math.sqrt(z * z - 1)); return (s2 * Math.exp(s1 * tt) - s1 * Math.exp(s2 * tt)) / (s2 - s1 || 1); };
     const top = 18, eq = H * .56, amp = H * .2, mx = W * .17, mw = 64, mh = 40, my = eq + amp * x(tau);
     g.fillStyle = '#9FB3C8'; g.fillRect(mx - 60, top - 8, 120, 8); for (let k = 0; k < 12; k++) line([[mx - 56 + k * 10, top - 8], [mx - 62 + k * 10, top - 14]], '#9FB3C8', 1);
@@ -273,14 +273,14 @@
     txt('motion slowed for viewing', W - 14, H - 8, { a: 'right', c: C.mute, s: 10.5 });
   };
   SC['composite-wall-heat-transfer-calculator'] = (o, r, t, dt) => {
-    sky('#0A1C33', '#0A1C33'); const Ls = [o.L1, o.L2, o.L3].map(v => Math.max(0, v || 0)), ks = [o.k1, o.k2, o.k3], tot = Ls.reduce((a, b) => a + b, 0) || 1, fl = 62, x0 = fl, x1 = W - fl, top = 30, bot = H - 30;
+    sky('#1E2024', '#1E2024'); const Ls = [o.L1, o.L2, o.L3].map(v => Math.max(0, v || 0)), ks = [o.k1, o.k2, o.k3], tot = Ls.reduce((a, b) => a + b, 0) || 1, fl = 62, x0 = fl, x1 = W - fl, top = 30, bot = H - 30;
     const q = r.q || 0, Ti = o.Ti, To = o.To, Tmax = Math.max(Ti, To), Tmin = Math.min(Ti, To), TY = T => bot - (bot - top - 16) * (T - Tmin) / ((Tmax - Tmin) || 1);
     /* fluids */
     const hot = Ti >= To; g.fillStyle = hot ? 'rgba(255,107,87,.18)' : 'rgba(46,143,224,.18)'; g.fillRect(0, top, x0, bot - top); g.fillStyle = hot ? 'rgba(46,143,224,.18)' : 'rgba(255,107,87,.18)'; g.fillRect(x1, top, W - x1, bot - top);
     const cols = ['#B5654A', '#E7D7A8', '#7A8FA6']; let x = x0; const pts = [[0, TY(Ti)]]; let T = Ti - q / o.hi; pts.push([x0, TY(Ti)]); pts.push([x0, TY(T)]); const iface = [[x0, T]];
-    Ls.forEach((l, i) => { if (l <= 0) return; const w = (x1 - x0) * l / tot; g.fillStyle = cols[i]; g.globalAlpha = .85; g.fillRect(x, top, w, bot - top); g.globalAlpha = 1; g.strokeStyle = 'rgba(7,20,38,.6)'; g.strokeRect(x, top, w, bot - top);
-      if (i === 1) { g.fillStyle = 'rgba(7,20,38,.15)'; for (let k = 0; k < 30; k++) g.fillRect(x + (k * 37 % 100) / 100 * w, top + (k * 53 % 100) / 100 * (bot - top), 3, 3); }
-      txt(`k ${ks[i]}`, x + w / 2, bot - 8, { a: 'center', c: '#0F2236', s: 11, w: 600 }); T -= q * l / 1000 / ks[i]; x += w; pts.push([x, TY(T)]); iface.push([x, T]); });
+    Ls.forEach((l, i) => { if (l <= 0) return; const w = (x1 - x0) * l / tot; g.fillStyle = cols[i]; g.globalAlpha = .85; g.fillRect(x, top, w, bot - top); g.globalAlpha = 1; g.strokeStyle = 'rgba(22,24,26,.6)'; g.strokeRect(x, top, w, bot - top);
+      if (i === 1) { g.fillStyle = 'rgba(22,24,26,.15)'; for (let k = 0; k < 30; k++) g.fillRect(x + (k * 37 % 100) / 100 * w, top + (k * 53 % 100) / 100 * (bot - top), 3, 3); }
+      txt(`k ${ks[i]}`, x + w / 2, bot - 8, { a: 'center', c: '#222529', s: 11, w: 600 }); T -= q * l / 1000 / ks[i]; x += w; pts.push([x, TY(T)]); iface.push([x, T]); });
     pts.push([x1, TY(To)]); pts.push([W, TY(To)]); line(pts, '#fff', 2.5);
     iface.forEach(([xx, TT], i) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(xx, TY(TT), 4, 0, 7); g.fill(); pill(`${F(TT, 0)}°`, xx + (i ? 6 : -6), TY(TT) - (i % 2 ? -18 : 12), { a: i ? 'left' : 'right', s: 11 }); });
     /* flux arrows */
@@ -289,7 +289,7 @@
     pill(`q = ${F(q, 1)} W/m²`, W / 2, H - 10, { a: 'center', c: C.or, bd: C.or });
   };
   SC['otto-diesel-cycle-calculator'] = (o, r, t, dt) => {
-    sky('#0C2340', '#0A1C33'); const rc = Math.max(1.0001, o.r || 10), ct = Math.max(1, o.rc || 2), gm = Math.max(1.01, o.g || 1.4);
+    sky('#25282D', '#1E2024'); const rc = Math.max(1.0001, o.r || 10), ct = Math.max(1, o.rc || 2), gm = Math.max(1.01, o.g || 1.4);
     const v1 = 1, v2 = 1 / rc, p2 = Math.pow(rc, gm), alpha = 1 + gm * (ct - 1), p3o = p2 * alpha, v3d = ct * v2, p4o = p3o * Math.pow(v2 / v1, gm), p4d = p2 * Math.pow(v3d / v1, gm);
     const pmax = p3o * 1.08, x0 = 46, x1 = W * .64, y0 = H - 26, y1 = 16, X = v => x0 + (x1 - x0) * (v - 0) / 1.05, Y = p => y0 - (y0 - y1) * Math.pow(p / pmax, .5);
     line([[x0, y1], [x0, y0], [x1, y0]], 'rgba(255,255,255,.3)', 1); txt('p', x0 - 8, y1 + 8, { a: 'right', c: C.mute }); txt('v', x1, y0 + 16, { a: 'right', c: C.mute });
@@ -491,7 +491,7 @@
   };
 
   SC['breguet-range-calculator'] = (o, r, t, dt) => {
-    sky('#0C2340', '#0A1C33');
+    sky('#25282D', '#1E2024');
     const nar = W < 520, R = Math.max(1, r.R || 1), RF = Math.max(1, r.RF || 1), m0 = Math.max(1, o.m0 || 1), m1 = m0 - clamp(o.wf || 0, 0, m0 * .99);
     /* distance scale with great-circle distances between airports (haversine, mean Earth radius) for a sense of scale */
     const nice = [1000, 2000, 3000, 5000, 8000, 10000, 15000, 20000, 30000, 50000], Dm = nice.find(v => v >= R * 1.12) || R * 1.2;

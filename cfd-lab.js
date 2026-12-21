@@ -84,7 +84,7 @@
   new ResizeObserver(size).observe(cv.parentNode); addEventListener('labfs', () => setTimeout(size, 60));
   function draw() {
     const W2 = cv.width, H2 = cv.height; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W2, H2); g.restore();
-    const { x: bx, y: by, s: bs } = box; g.fillStyle = '#0B1A2C'; g.fillRect(bx - 6, by - 6, bs + 12, bs + 12);
+    const { x: bx, y: by, s: bs } = box; g.fillStyle = '#1B1D20'; g.fillRect(bx - 6, by - 6, bs + 12, bs + 12);
     if (!F) { g.fillStyle = '#9FB6CC'; g.font = '14px Archivo, system-ui'; g.textAlign = 'center'; g.fillText('Solving…', bx + bs / 2, by + bs / 2); return; }
     const N = F.N, sm = (fl, x, y) => C.sample(fl, N, x, y);
     let lo = 0, hi = 1, P = TURBO, src = F.sp;
@@ -95,11 +95,11 @@
     og.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(off, bx, by, bs, bs);
     const X = x => bx + x * bs, Y = y => by + (1 - y) * bs;
     /* streamlines: contours of psi */
-    { const mn = Math.min(...F.psi), levels = [0.02, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 0.97].map(k => k * mn).concat([1e-6, 1e-5, 5e-5, 2e-4, 6e-4, 1.2e-3]); g.strokeStyle = S.field === 'speed' ? 'rgba(255,255,255,.55)' : 'rgba(15,34,54,.55)'; g.lineWidth = 1.1; levels.forEach(L => contour(F.psi, N, L, X, Y)); }
+    { const mn = Math.min(...F.psi), levels = [0.02, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 0.97].map(k => k * mn).concat([1e-6, 1e-5, 5e-5, 2e-4, 6e-4, 1.2e-3]); g.strokeStyle = S.field === 'speed' ? 'rgba(255,255,255,.55)' : 'rgba(34,37,41,.55)'; g.lineWidth = 1.1; levels.forEach(L => contour(F.psi, N, L, X, Y)); }
     if (S.mesh) { g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 0.6; g.beginPath(); for (let i = 0; i < N; i++) { const p = i / (N - 1); g.moveTo(X(p), Y(0)); g.lineTo(X(p), Y(1)); g.moveTo(X(0), Y(p)); g.lineTo(X(1), Y(p)); } g.stroke(); }
     if (S.vec) { g.strokeStyle = 'rgba(255,255,255,.9)'; g.fillStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.2; const M = 18; for (let j = 1; j < M; j++) for (let i = 1; i < M; i++) { const x = i / M, y = j / M, u = sm(F.u, x, y), v = sm(F.v, x, y), m = Math.hypot(u, v); if (m < 1e-4) continue; const L = Math.min(1, Math.sqrt(m)) * bs / M * 0.9, a = Math.atan2(-v, u), x0 = X(x), y0 = Y(y), x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - Math.cos(a - 0.45) * 5, y1 - Math.sin(a - 0.45) * 5); g.lineTo(x1 - Math.cos(a + 0.45) * 5, y1 - Math.sin(a + 0.45) * 5); g.fill(); } }
     /* vortex centres: ours and Ghia's */
-    if (R && GH.vortex[S.Re] && main === F) { const gv = GH.vortex[S.Re]; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(gv[1]) - 7, Y(gv[2])); g.lineTo(X(gv[1]) + 7, Y(gv[2])); g.moveTo(X(gv[1]), Y(gv[2]) - 7); g.lineTo(X(gv[1]), Y(gv[2]) + 7); g.stroke(); g.fillStyle = '#0F2236'; g.beginPath(); g.arc(X(R.vx.x), Y(R.vx.y), 4, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); }
+    if (R && GH.vortex[S.Re] && main === F) { const gv = GH.vortex[S.Re]; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(gv[1]) - 7, Y(gv[2])); g.lineTo(X(gv[1]) + 7, Y(gv[2])); g.moveTo(X(gv[1]), Y(gv[2]) - 7); g.lineTo(X(gv[1]), Y(gv[2]) + 7); g.stroke(); g.fillStyle = '#222529'; g.beginPath(); g.arc(X(R.vx.x), Y(R.vx.y), 4, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); }
     /* the lid */
     lid(performance.now() / 1000);
     g.fillStyle = '#DCE8F3'; g.font = '13px Archivo, system-ui'; g.textAlign = 'right'; g.fillText('Lid moves at U →', bx + bs, by - 22);
@@ -126,7 +126,7 @@
     requestAnimationFrame(tick); const dt = Math.min(0.05, (ts - lastT) / 1000 || 0.016); lastT = ts; const W2 = pcv.width, H2 = pcv.height;
     pgc.save(); pgc.setTransform(1, 0, 0, 1, 0, 0); pgc.globalCompositeOperation = 'destination-out'; pgc.fillStyle = 'rgba(0,0,0,.14)'; pgc.fillRect(0, 0, W2, H2); pgc.restore(); pgc.globalCompositeOperation = 'source-over';
     if (!F || !S.parts || !NPa) { if (!S.parts) { pgc.save(); pgc.setTransform(1, 0, 0, 1, 0, 0); pgc.clearRect(0, 0, W2, H2); pgc.restore(); } return; }
-    const { x: bx, y: by, s: bs } = box, N = F.N, sp = 0.35; pgc.fillStyle = S.field === 'speed' ? 'rgba(255,255,255,.95)' : 'rgba(15,34,54,.9)';
+    const { x: bx, y: by, s: bs } = box, N = F.N, sp = 0.35; pgc.fillStyle = S.field === 'speed' ? 'rgba(255,255,255,.95)' : 'rgba(34,37,41,.9)';
     for (let i = 0; i < NPa; i++) { let x = Pa[i * 3], y = Pa[i * 3 + 1]; const u = C.sample(F.u, N, x, y), v = C.sample(F.v, N, x, y), xm = x + u * dt * sp * 0.5, ym = y + v * dt * sp * 0.5;
       x += C.sample(F.u, N, xm, ym) * dt * sp; y += C.sample(F.v, N, xm, ym) * dt * sp; Pa[i * 3 + 2] -= dt;
       if (Pa[i * 3 + 2] < 0 || x <= 0.002 || x >= 0.998 || y <= 0.002 || y >= 0.998) { x = 0.02 + Math.random() * 0.96; y = 0.02 + Math.random() * 0.96; Pa[i * 3 + 2] = 3 + Math.random() * 5; }

@@ -74,7 +74,7 @@ let VIEW='both';const reduce=matchMedia('(prefers-reduced-motion: reduce)').matc
 const TR=document.createElement('canvas');TR.width=W;TR.height=H;const tctx=TR.getContext('2d');let trailReset=true;
 function staticLines(){tctx.clearRect(0,0,W,H);tctx.lineWidth=1.1;tctx.strokeStyle=VIEW==='flow'?'rgba(150,205,255,.8)':'rgba(240,248,255,.7)';
   for(let k=0;k<46;k++){let x=X0+0.002,y=Y0+(k+0.5)/46*(Y1-Y0);tctx.beginPath();tctx.moveTo(sx(x),sy(y));for(let n=0;n<700;n++){const v=samp(x,y);if(!v)break;x+=v[0]*0.004;y+=v[1]*0.004;tctx.lineTo(sx(x),sy(y));if(x>X1-0.01)break}tctx.stroke()}}
-function draw(){if(cv.hidden||!cv.offsetParent){if(!reduce)requestAnimationFrame(draw);return}ctx.imageSmoothingEnabled=true;if(VIEW==='flow'){ctx.fillStyle='#06111F';ctx.fillRect(0,0,W,H)}else{ctx.drawImage(bg,0,0,W,H);if(VIEW==='both'){ctx.fillStyle='rgba(6,17,31,.14)';ctx.fillRect(0,0,W,H)}}
+function draw(){if(cv.hidden||!cv.offsetParent){if(!reduce)requestAnimationFrame(draw);return}ctx.imageSmoothingEnabled=true;if(VIEW==='flow'){ctx.fillStyle='#121416';ctx.fillRect(0,0,W,H)}else{ctx.drawImage(bg,0,0,W,H);if(VIEW==='both'){ctx.fillStyle='rgba(18,20,22,.14)';ctx.fillRect(0,0,W,H)}}
   if(VIEW!=='press'){
     if(reduce){staticLines()}else{
       if(trailReset){tctx.clearRect(0,0,W,H);trailReset=false}
@@ -84,7 +84,7 @@ function draw(){if(cv.hidden||!cv.offsetParent){if(!reduce)requestAnimationFrame
         if(!ok||p.x>X1-0.01){seed(p,false);continue}tctx.moveTo(sx(x0),sy(y0));tctx.lineTo(sx(p.x),sy(p.y))}
       tctx.stroke()}
     ctx.drawImage(TR,0,0)}
-  ctx.beginPath();for(let i=0;i<R.X.length;i++){const d=toDisp(R.X[i],R.Y[i]);i?ctx.lineTo(sx(d[0]),sy(d[1])):ctx.moveTo(sx(d[0]),sy(d[1]))}ctx.closePath();const ag=ctx.createLinearGradient(0,sy(0.12),0,sy(-0.12));ag.addColorStop(0,'#5E7389');ag.addColorStop(.45,'#2C3D50');ag.addColorStop(1,'#151F2B');ctx.fillStyle=ag;ctx.fill();ctx.strokeStyle='rgba(230,238,246,.9)';ctx.lineWidth=1.3;ctx.stroke();
+  ctx.beginPath();for(let i=0;i<R.X.length;i++){const d=toDisp(R.X[i],R.Y[i]);i?ctx.lineTo(sx(d[0]),sy(d[1])):ctx.moveTo(sx(d[0]),sy(d[1]))}ctx.closePath();const ag=ctx.createLinearGradient(0,sy(0.12),0,sy(-0.12));ag.addColorStop(0,'#5E7389');ag.addColorStop(.45,'#3D4249');ag.addColorStop(1,'#1F2226');ctx.fillStyle=ag;ctx.fill();ctx.strokeStyle='rgba(230,238,246,.9)';ctx.lineWidth=1.3;ctx.stroke();
   if(VS&&geo){const n=(geo.X.length-1)/2,near=(x,up)=>{let bi=up?n:0,bd=9;for(let i=up?n:0;i<=(up?2*n:n);i++){const d=Math.abs(geo.X[i]-x);if(d<bd){bd=d;bi=i}}return bi};
     const sep=VS.sepU!=null&&VS.sepU<0.97&&VS.cl>=0?VS.sepU:null;
     if(sep!=null){const i0=near(sep,true),pts=[];for(let i=i0;i<=2*n;i++)pts.push([geo.X[i],geo.Y[i]]);const te=pts[pts.length-1],H=(1-sep)*0.45,env=[];for(let k=0;k<=12;k++){const d=k/12*0.9,u=Math.min(1,(geo.X[i0]+d*1.2-geo.X[i0])/(1-geo.X[i0]+1e-6));env.push([geo.X[i0]+(te[0]+d-geo.X[i0])*Math.min(1,k/4+0.25),geo.Y[i0]+0.01+H*Math.sqrt(k/12)*(1+d)])}
@@ -101,7 +101,7 @@ function draw(){if(cv.hidden||!cv.offsetParent){if(!reduce)requestAnimationFrame
   ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx(-0.55),sy(-0.42));ctx.lineTo(sx(-0.55)+60,sy(-0.42));ctx.stroke();ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='12px Archivo,system-ui,sans-serif';ctx.fillText('Wind '+fmt(+$('V').value,0)+' m/s',sx(-0.55),sy(-0.42)+18);ctx.beginPath();ctx.moveTo(sx(-0.55)+60,sy(-0.42));ctx.lineTo(sx(-0.55)+52,sy(-0.42)-5);ctx.lineTo(sx(-0.55)+52,sy(-0.42)+5);ctx.closePath();ctx.fill();
   if(!reduce)requestAnimationFrame(draw)}
 /* ---------- plots ---------- */
-function axes(g,w,h,xl,yl,xr,yr,fx,fy){g.clearRect(0,0,w,h);g.font='11px Archivo,system-ui,sans-serif';g.strokeStyle='rgba(24,52,77,.12)';g.fillStyle='#4E6277';
+function axes(g,w,h,xl,yl,xr,yr,fx,fy){g.clearRect(0,0,w,h);g.font='11px Archivo,system-ui,sans-serif';g.strokeStyle='rgba(50,54,59,.12)';g.fillStyle='#4E6277';
   const L=40,B=24,T=10,Rr=10,X=v=>L+(v-xr[0])/(xr[1]-xr[0])*(w-L-Rr),Y=v=>h-B-(v-yr[0])/(yr[1]-yr[0])*(h-B-T);
   fx.forEach(v=>{g.beginPath();g.moveTo(X(v),T);g.lineTo(X(v),h-B);g.stroke();g.textAlign='center';g.fillText(v,X(v),h-8)});
   fy.forEach(v=>{g.beginPath();g.moveTo(L,Y(v));g.lineTo(w-Rr,Y(v));g.stroke();g.textAlign='right';g.fillText(+v.toFixed(2),L-5,Y(v)+4)});
@@ -116,14 +116,14 @@ function plotCl(){const c=$('cla'),g=c.getContext('2d'),w=c.width,h=c.height;con
   g.strokeStyle='#8796A8';g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();as.forEach((a,i)=>i?g.lineTo(X(a),Y(th[i])):g.moveTo(X(a),Y(th[i])));g.stroke();g.setLineDash([]);
   g.strokeStyle='#9AA8B6';g.lineWidth=1.6;g.beginPath();curve.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();
   g.strokeStyle='#1F6FB8';g.lineWidth=2.4;g.beginPath();curveV.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();
-  g.strokeStyle='#0F2236';g.lineWidth=1.5;LOG.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),3.5,0,7);g.stroke()});
+  g.strokeStyle='#222529';g.lineWidth=1.5;LOG.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),3.5,0,7);g.stroke()});
   const a=+$('aoa').value;g.fillStyle='#C0392B';g.beginPath();g.arc(X(a),Y(VS.cl),5,0,7);g.fill()}
 function plotPol(){const c=$('pol'),g=c.getContext('2d'),w=c.width,h=c.height,cds=curveV.map(p=>p[2]).filter(v=>v<0.12),cls=curveV.map(p=>p[1]),xm=Math.min(0.12,Math.max(...cds)*1.05);
   const [X,Y]=axes(g,w,h,'Cd','Cl',[0,xm],[Math.min(...cls),Math.max(...cls)*1.05],ticks(0,xm),ticks(Math.min(...cls),Math.max(...cls)));
   let best=[0,0,0];curveV.forEach(p=>{if(p[2]>0&&p[1]/p[2]>best[2])best=[p[2],p[1],p[1]/p[2]]});
   g.strokeStyle='#16A37F';g.setLineDash([4,4]);g.lineWidth=1.3;g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(Math.min(xm,best[0]*2.2)),Y(best[1]*Math.min(xm,best[0]*2.2)/best[0]));g.stroke();g.setLineDash([]);
   g.strokeStyle='#1F6FB8';g.lineWidth=2.4;g.beginPath();let st=false;curveV.forEach(p=>{if(p[2]>xm){st=false;return}st?g.lineTo(X(p[2]),Y(p[1])):g.moveTo(X(p[2]),Y(p[1]));st=true});g.stroke();
-  g.strokeStyle='#0F2236';g.lineWidth=1.5;LOG.forEach(p=>{if(p[2]<=xm){g.beginPath();g.arc(X(p[2]),Y(p[1]),3.5,0,7);g.stroke()}});
+  g.strokeStyle='#222529';g.lineWidth=1.5;LOG.forEach(p=>{if(p[2]<=xm){g.beginPath();g.arc(X(p[2]),Y(p[1]),3.5,0,7);g.stroke()}});
   g.fillStyle='#16A37F';g.textAlign='left';g.font='11px Archivo,system-ui,sans-serif';g.fillText('best L/D '+best[2].toFixed(0),X(best[0])+6,Y(best[1])+12);
   if(VS.cd<=xm){g.fillStyle='#C0392B';g.beginPath();g.arc(X(VS.cd),Y(VS.cl),5,0,7);g.fill()}}
 function plotBL(){const c=$('blp'),g=c.getContext('2d'),w=c.width,h=c.height,[X,Y]=axes(g,w,h,'x/c','H',[0,1],[1,3.2],[0,0.25,0.5,0.75,1],[1,1.5,2,2.5,3]);
