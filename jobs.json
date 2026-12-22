@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-22",
   "jobs": [
     {
       "id": "bel-gad-te-2026-12",
@@ -42,7 +42,7 @@
       "freshers": false,
       "apply": "https://bel-india.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-20"
+      "verified": "2026-12-22"
     },
     {
       "id": "hal-lko-appr-2026-12",
@@ -88,7 +88,7 @@
       "freshers": true,
       "apply": "https://www.drdo.gov.in/drdo/careers",
       "added": "2026-12-13",
-      "verified": "2026-12-20"
+      "verified": "2026-12-22"
     },
     {
       "id": "iaf-afcat-01-2027",
@@ -111,7 +111,7 @@
       "freshers": true,
       "apply": "https://afcat.edcil.co.in/",
       "added": "2026-12-14",
-      "verified": "2026-12-19"
+      "verified": "2026-12-22"
     },
     {
       "id": "icg-ac-2028",
@@ -119,7 +119,7 @@
       "title": "Assistant Commandant, General Duty and Technical (2028 course)",
       "cat": "defence",
       "posts": 170,
-      "who": "Engineering graduates for the Technical branch (see notice for branches and age limits).",
+      "who": "Engineering graduates for the Technical branch, aged 21 to 25 on 1 July 2027; final-year students can apply. Includes permanent and short service entries.",
       "branches": [
         "Mechanical",
         "Electrical",
@@ -134,7 +134,7 @@
       "freshers": true,
       "apply": "https://joinindiancoastguard.cdac.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-16"
+      "verified": "2026-12-22"
     },
     {
       "id": "iitkgp-ae-jrf-blr-2026",
@@ -204,7 +204,7 @@
       "apply": "https://nats.education.gov.in/",
       "notice": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/arde-pune-invites-online-applications-eligible-graduate-diploma-holders",
       "added": "2026-12-15",
-      "verified": "2026-12-20"
+      "verified": "2026-12-22"
     },
     {
       "id": "drdo-chess-appr-2026-12",
@@ -228,7 +228,7 @@
       "apply": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/chess-hyderabad-invite-applications-engagement-diploma-and-graduate-engineers",
       "notice": "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/advtCHESS10122026.pdf",
       "added": "2026-12-15",
-      "verified": "2026-12-20"
+      "verified": "2026-12-22"
     },
     {
       "id": "iitk-me-pe-vibro-2026-12",
@@ -318,7 +318,7 @@
       "apply": "https://icandsr.iitm.ac.in/careers/current-openings",
       "notice": "https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1NDEucGRm",
       "added": "2026-12-16",
-      "verified": "2026-12-20"
+      "verified": "2026-12-22"
     },
     {
       "id": "iitm-ae-pe-gnc-254-2026",
@@ -492,7 +492,7 @@
       "apply": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/hemrl-pune-invites-application-paid-internships-pursuing-engineering-science",
       "notice": "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/advtHEMRL17122026.pdf",
       "added": "2026-12-20",
-      "verified": "2026-12-20"
+      "verified": "2026-12-22"
     },
     {
       "id": "barc-oces-dgfs-2027",
@@ -535,7 +535,7 @@
       "apply": "https://bel-india.in/job-notifications/",
       "notice": "https://bel-india.in/wp-content/uploads/2026/12/Deputy_Engineers_Manager_Supply_chain-FTE-2026-web-advertisement_last_date_extended_30.12.2026.pdf",
       "added": "2026-12-20",
-      "verified": "2026-12-20"
+      "verified": "2026-12-22"
     }
   ],
   "watch": [
