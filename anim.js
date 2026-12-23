@@ -1,15 +1,3 @@
-/* Vyadh: gentle scroll reveals, sticky header shadow and result flashes. */
-(function(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var sel='main .card,main .box,main .mode,main .hc,main .p,main .step,main .why>div,main .how>div,main .intro>div,main .pattern,main .hist,main details,main .sec h2,main .cta,main .more h2,main .uploads>div,main .tabs,main .tool.on';
-  var els=[].slice.call(document.querySelectorAll(sel)).filter(function(e){return !e.closest('dialog')});
-  var vh=innerHeight;
-  els.forEach(function(e){var r=e.getBoundingClientRect();if(r.top<vh*0.92)return;e.classList.add('ra')});
-  if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){var e=x.target,sib=[].slice.call(e.parentNode.children).filter(function(c){return c.classList.contains('ra')&&!c.classList.contains('in')});e.style.transitionDelay=Math.min(sib.indexOf(e),4)*70+'ms';e.classList.add('in');io.unobserve(e)}})},{rootMargin:'0px 0px -6% 0px'});
-    els.forEach(function(e){if(e.classList.contains('ra'))io.observe(e)});
-  }
-  setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},4000);
-  var h=document.querySelector('header.top');if(h){var f=function(){h.classList.toggle('sc',scrollY>8)};addEventListener('scroll',f,{passive:true});f()}
-  if('MutationObserver' in window){document.querySelectorAll('.out b,.res b').forEach(function(b){new MutationObserver(function(){b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')}).observe(b,{childList:true,characterData:true,subtree:true})})}
-})();
+/*! (c) 2026 Vyadh Aerospace Private Limited. All rights reserved. Copying is not permitted: https://vyadhaerospace.online/terms.html */
+!function(){if(!matchMedia("(prefers-reduced-motion: reduce)").matches){var i=[].slice.call(document.querySelectorAll("main .card,main .box,main .mode,main .hc,main .p,main .step,main .why>div,main .how>div,main .intro>div,main .pattern,main .hist,main details,main .sec h2,main .cta,main .more h2,main .uploads>div,main .tabs,main .tool.on")).filter(function(i){return!i.closest("dialog")}),n=innerHeight;if(i.forEach(function(i){i.getBoundingClientRect().top<.92*n||i.classList.add("ra")}),"IntersectionObserver"in window){var e=new IntersectionObserver(function(i){i.forEach(function(i){if(i.isIntersecting){var n=i.target,t=[].slice.call(n.parentNode.children).filter(function(i){return i.classList.contains("ra")&&!i.classList.contains("in")});n.style.transitionDelay=70*Math.min(t.indexOf(n),4)+"ms",n.classList.add("in"),e.unobserve(n)}})},{rootMargin:"0px 0px -6% 0px"});i.forEach(function(i){i.classList.contains("ra")&&e.observe(i)})}setTimeout(function(){i.forEach(function(i){i.classList.add("in")})},4e3);var t=document.querySelector("header.top");if(t){var a=function(){t.classList.toggle("sc",scrollY>8)};addEventListener("scroll",a,{passive:!0}),a()}"MutationObserver"in window&&document.querySelectorAll(".out b,.res b").forEach(function(i){new MutationObserver(function(){i.classList.remove("flash"),i.offsetWidth,i.classList.add("flash")}).observe(i,{childList:!0,characterData:!0,subtree:!0})})}}();
+;(function(){if(typeof document==='undefined'||typeof location==='undefined')return;var h=location.hostname;if(/(^|\.)vyadhaerospace\.(online|github\.io)$|^vyadhaerospace(-|\.).*\.translate\.goog$|^(localhost|127\.0\.0\.1)$/.test(h))return;location.replace('https://vyadhaerospace.online/'+(location.pathname.split('/').pop()||'').replace(/[^\w.-]/g,''))})();

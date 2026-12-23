@@ -1,11 +1,3 @@
-/* DDT Lab background solver: runs the hot-spot problem off the main thread. */
-importScripts('ddt-core.js');
-self.onmessage = e => {
-  const { xi, eps, Ea, Ta, id } = e.data, D = self.VDDT, m = D.mixture({ g: 1.2, Q: 50, Ea: Ea || 25 }), S = D.setup(m, Ta || 2);
-  const h = D.fromRegime(m, S, xi, eps), R = D.regimeNumbers(m, S, h.r0, h.dT);
-  if (Math.abs(R.xi - xi) / xi > 0.08 || Math.abs(R.eps - eps) / eps > 0.08 || S.Ta - 0 <= 0) { self.postMessage({ id, fail: true, R }); return; }
-  const t0 = Date.now(), r = D.runHot(m, S, h.r0, h.dT, { ppl: 6, maxN: 1400, frames: 150 });
-  const N = r.N, F = r.frames.length, P = new Float32Array(N * F), T = new Float32Array(N * F), Y = new Float32Array(N * F), t = new Float32Array(F);
-  r.frames.forEach((f, k) => { P.set(f.p, k * N); T.set(f.T, k * N); Y.set(f.Y, k * N); t[k] = f.t; });
-  self.postMessage({ id, N, F, L: r.L, P, T, Y, t, front: r.front, regime: r.regime, R, S: { Ta: S.Ta, D: S.cjA.D, pcj: S.cjA.pcj, pvn: S.cjA.pvn, tauA: S.tauA }, r0: h.r0, dT: h.dT, Dm: r.Dm, pmax: r.pmax, steps: r.steps, ms: Date.now() - t0 }, [P.buffer, T.buffer, Y.buffer, t.buffer]);
-};
+/*! (c) 2026 Vyadh Aerospace Private Limited. All rights reserved. Copying is not permitted: https://vyadhaerospace.online/terms.html */
+importScripts("ddt-core.js"),self.onmessage=e=>{const{xi:a,eps:r,Ea:s,Ta:t,id:f}=e.data,o=self.VDDT,m=o.mixture({g:1.2,Q:50,Ea:s||25}),p=o.setup(m,t||2),n=o.fromRegime(m,p,a,r),i=o.regimeNumbers(m,p,n.r0,n.dT);if(Math.abs(i.xi-a)/a>.08||Math.abs(i.eps-r)/r>.08||p.Ta-0<=0)return void self.postMessage({id:f,fail:!0,R:i});const d=Date.now(),l=o.runHot(m,p,n.r0,n.dT,{ppl:6,maxN:1400,frames:150}),u=l.N,T=l.frames.length,c=new Float32Array(u*T),g=new Float32Array(u*T),A=new Float32Array(u*T),D=new Float32Array(T);l.frames.forEach((e,a)=>{c.set(e.p,a*u),g.set(e.T,a*u),A.set(e.Y,a*u),D[a]=e.t}),self.postMessage({id:f,N:u,F:T,L:l.L,P:c,T:g,Y:A,t:D,front:l.front,regime:l.regime,R:i,S:{Ta:p.Ta,D:p.cjA.D,pcj:p.cjA.pcj,pvn:p.cjA.pvn,tauA:p.tauA},r0:n.r0,dT:n.dT,Dm:l.Dm,pmax:l.pmax,steps:l.steps,ms:Date.now()-d},[c.buffer,g.buffer,A.buffer,D.buffer])};
+;(function(){if(typeof document==='undefined'||typeof location==='undefined')return;var h=location.hostname;if(/(^|\.)vyadhaerospace\.(online|github\.io)$|^vyadhaerospace(-|\.).*\.translate\.goog$|^(localhost|127\.0\.0\.1)$/.test(h))return;location.replace('https://vyadhaerospace.online/'+(location.pathname.split('/').pop()||'').replace(/[^\w.-]/g,''))})();

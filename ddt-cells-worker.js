@@ -1,24 +1,3 @@
-/* Vyadh DDT Lab: runs the 2D cellular detonation (ddt-cells.js) off the main thread and streams the window, soot foil and front history. */
-importScripts('ddt-core.js', 'ddt-cells.js');
-self.onmessage = e => {
-  const { id, Ea, W, Ltot, res } = e.data, D = self.VDDT, m = D.mixture({ g: 1.2, Q: 50, Ea }), k = D.znd(m, 1).half, prof = D.znd(m, k);
-  const Lw = Math.max(24, 2 * W), s = self.VCELL.Cells({ g: 1.2, Q: 50, Ea, k, prof, res, W, Lw, Ltot, seed: 7 + Math.round(Ea) });
-  const c = prof.cj, P = prof.prof, x99 = (P.find(q => q.lam > 0.99) || P[P.length - 1]).x, Tvn = c.Tvn;
-  self.postMessage({ id, type: 'init', NX: s.NX, NY: s.NY, NT: s.NT, dx: s.dx, Lw, W, Ltot, D: c.D, pcj: c.pcj, pvn: c.pvn, Tvn, x99 });
-  const t0 = Date.now(); let sent = 0, hs = 0, lastPost = 0; const pf = new Float32Array(s.NX * s.NY), rf = new Float32Array(s.NX * s.NY);
-  function post(final) {
-    s.field('p', pf); s.field('r', rf); const a = Math.max(0, sent - 2), b = Math.min(s.NT, s.off + s.NX), n = b - a, f = new Float32Array(s.NY * n);
-    for (let j = 0; j < s.NY; j++) f.set(s.foil.subarray(j * s.NT + a, j * s.NT + b), j * n);
-    const hist = s.hist.slice(hs); hs = s.hist.length; sent = s.off;
-    self.postMessage({ id, type: 'frame', p: pf.slice(), r: rf.slice(), fa: a, fb: b, foil: f, hist, t: s.t, steps: s.steps, off: s.off, front: s.front, ms: Date.now() - t0 });
-  }
-  function chunk() {
-    const tc = Date.now(); while (!s.done() && Date.now() - tc < 90) s.step();
-    if (Date.now() - lastPost > 80 || s.done()) { post(); lastPost = Date.now(); }
-    if (!s.done()) { setTimeout(chunk, 0); return; }
-    const i0 = Math.round(Math.min(s.NT * 0.45, 40 / s.dx)), cw = self.VCELL.cellWidth(s.foil, s.NT, s.NY, s.dx, i0, s.NT - s.NX), Dm = s.speed(0.5);
-    let pmax = 0; for (let j = 0; j < s.NY; j++) for (let i = i0; i < s.NT - s.NX; i++) pmax = Math.max(pmax, s.foil[j * s.NT + i]);
-    self.postMessage({ id, type: 'done', lam: cw ? cw.lam : null, ac: cw ? cw.ac : [], Dm, pmax, steps: s.steps, cells: s.NX * s.NY, ms: Date.now() - t0, i0 });
-  }
-  chunk();
-};
+/*! (c) 2026 Vyadh Aerospace Private Limited. All rights reserved. Copying is not permitted: https://vyadhaerospace.online/terms.html */
+importScripts("ddt-core.js","ddt-cells.js"),self.onmessage=t=>{const{id:e,Ea:s,W:o,Ltot:n,res:a}=t.data,l=self.VDDT,f=l.mixture({g:1.2,Q:50,Ea:s}),i=l.znd(f,1).half,r=l.znd(f,i),d=Math.max(24,2*o),N=self.VCELL.Cells({g:1.2,Q:50,Ea:s,k:i,prof:r,res:a,W:o,Lw:d,Ltot:n,seed:7+Math.round(s)}),p=r.cj,c=r.prof,m=(c.find(t=>t.lam>.99)||c[c.length-1]).x,h=p.Tvn;self.postMessage({id:e,type:"init",NX:N.NX,NY:N.NY,NT:N.NT,dx:N.dx,Lw:d,W:o,Ltot:n,D:p.D,pcj:p.pcj,pvn:p.pvn,Tvn:h,x99:m});const T=Date.now();let w=0,D=0,x=0;const M=new Float32Array(N.NX*N.NY),u=new Float32Array(N.NX*N.NY);!function t(){const s=Date.now();for(;!N.done()&&Date.now()-s<90;)N.step();if((Date.now()-x>80||N.done())&&(function(){N.field("p",M),N.field("r",u);const t=Math.max(0,w-2),s=Math.min(N.NT,N.off+N.NX),o=s-t,n=new Float32Array(N.NY*o);for(let e=0;e<N.NY;e++)n.set(N.foil.subarray(e*N.NT+t,e*N.NT+s),e*o);const a=N.hist.slice(D);D=N.hist.length,w=N.off,self.postMessage({id:e,type:"frame",p:M.slice(),r:u.slice(),fa:t,fb:s,foil:n,hist:a,t:N.t,steps:N.steps,off:N.off,front:N.front,ms:Date.now()-T})}(),x=Date.now()),!N.done())return void setTimeout(t,0);const o=Math.round(Math.min(.45*N.NT,40/N.dx)),n=self.VCELL.cellWidth(N.foil,N.NT,N.NY,N.dx,o,N.NT-N.NX),a=N.speed(.5);let l=0;for(let t=0;t<N.NY;t++)for(let e=o;e<N.NT-N.NX;e++)l=Math.max(l,N.foil[t*N.NT+e]);self.postMessage({id:e,type:"done",lam:n?n.lam:null,ac:n?n.ac:[],Dm:a,pmax:l,steps:N.steps,cells:N.NX*N.NY,ms:Date.now()-T,i0:o})}()};
+;(function(){if(typeof document==='undefined'||typeof location==='undefined')return;var h=location.hostname;if(/(^|\.)vyadhaerospace\.(online|github\.io)$|^vyadhaerospace(-|\.).*\.translate\.goog$|^(localhost|127\.0\.0\.1)$/.test(h))return;location.replace('https://vyadhaerospace.online/'+(location.pathname.split('/').pop()||'').replace(/[^\w.-]/g,''))})();

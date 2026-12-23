@@ -34,7 +34,7 @@ footer.bot{background:var(--navy);color:#ABA69C;font-size:14px;padding:40px 0;ma
 footer.bot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 footer.bot a{color:#CCC9C4;text-decoration:none;margin-right:18px}
 footer.bot a:hover{color:#FFFFFF}
-dialog.modal{border:0;border-radius:4px;padding:0;width:min(520px,92vw);box-shadow:0 30px 80px -20px rgba(0,0,0,0.625)}
+dialog.modal{margin:auto;max-height:94vh;overflow:auto;border:0;border-radius:4px;padding:0;width:min(520px,92vw);box-shadow:0 30px 80px -20px rgba(0,0,0,0.625)}
 dialog.modal::backdrop{background:rgba(10,12,14,0.805);backdrop-filter:blur(4px)}
 dialog.modal .mh{background:var(--navy);color:#FFFFFF;padding:26px 28px}
 dialog.modal .mh h2{font-stretch:112%;font-weight:300;font-size:28px;letter-spacing:-.02em}
@@ -47,7 +47,7 @@ dialog.modal .note{font-size:13px;color:var(--mute);margin-top:14px}
 dialog.modal .x{position:absolute;right:14px;top:12px;background:none;border:0;color:#FFFFFF;font-size:26px;cursor:pointer;line-height:1}
 @media (max-width:760px){.wrap{padding:0 20px}header.top .wrap{height:60px;gap:12px}header.top svg.logo{height:24px}header.top nav{gap:13px;font-size:13.5px;flex-shrink:0}header.top .wrap{padding:0 16px}header.top nav a.cta,header.top nav a[href$="#programs"]{display:none}.pagehead{padding:40px 0 52px}}
 @media print{header.top,footer.bot,.noprint{display:none!important}}
-/* ---------- motion ---------- */
+
 html{scroll-behavior:smooth}
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation:vt-out .28s cubic-bezier(.4,0,1,1) both}
@@ -70,7 +70,7 @@ header.top.sc{box-shadow:0 8px 24px -12px rgba(0,0,0,0.5625)}
 .out b.flash,.res b.flash{animation:flash .6s}
 @keyframes flash{0%{color:var(--accent)}100%{color:inherit}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pagehead .kicker,.pagehead h1,.pagehead p{animation:none}.ra{opacity:1;transform:none;transition:none}.btn:hover,a.hc:hover,.mode:hover,.p:hover{transform:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
-/* ---------- positive look ---------- */
+
 :root{--mint:#2BB58F;--sun:#F5A623;--sky2:#2E8FE0}
 body{background:#20252B}
 .vprog{position:fixed;top:0;left:0;right:0;height:3px;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#F2C27A,#7DE3C3,#FFC56E);z-index:60;pointer-events:none}
@@ -100,7 +100,7 @@ input,select,textarea{border-radius:8px!important}
 @media (prefers-reduced-motion:reduce){.pagehead::before{animation:none}.btn-primary::after{display:none}.vtoast{transition:none}}
 
 header.top{view-transition-name:hdr}::view-transition-group(hdr){animation-duration:0s}
-/* mobile menu (inner pages) */
+
 .mbtn{display:none}
 @media (max-width:760px){
 header.top.hasm .mbtn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-10px;border:0;background:transparent;color:#FFFFFF;cursor:pointer;border-radius:10px}
@@ -112,9 +112,9 @@ header.top.hasm.open nav a.on{color:#FFFFFF;font-weight:500}
 header.top.hasm.open nav a.cta{display:block;margin-top:14px;text-align:center;border:1px solid rgba(255,255,255,0.35);border-radius:10px;padding:12px}
 @keyframes mnav{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 }
-/* easier sliders on touch screens */
+
 @media (pointer:coarse){input[type=range]{min-height:30px}}
-/* ---------- main menu: dropdowns, search, related labs ---------- */
+
 header.top nav{gap:22px}
 header.top .dd{position:relative}
 header.top .ddb{font:inherit;color:#CCC9C4;background:none;border:0;padding:8px 0;cursor:pointer;display:flex;align-items:center;gap:6px}
@@ -182,7 +182,7 @@ header.top.hasm.open nav a.nl{display:block}
 @media (max-width:900px){.related>div{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.vs.open,.vs .bx{animation:none}header.top .ddm{transition:none}}
 
-/* lab record dialog */
+
 dialog.lrd .mh h2{margin:0}
 dialog.lrd .lrs{margin-top:8px;font-size:15px;line-height:1.5;color:rgba(255,255,255,0.78)}
 dialog.lrd .lrf{display:grid;gap:12px;margin-bottom:18px}
@@ -198,7 +198,7 @@ dialog.lrd{max-height:94vh;overflow:auto}
 .lrp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;padding:14px 16px;background:#20252B;border-left:3px solid var(--accent);border-radius:3px}
 .lrp p{flex:1 1 240px;font-size:14px;color:var(--mute);margin:0;line-height:1.5}
 .lrp b{color:var(--ink);font-weight:600}
-/* "Under the hood": what code runs inside a lab or calculator */
+
 .uth{margin-top:24px;background:#1F2226;color:#DCE8F4;border-radius:14px;padding:26px 28px;font-size:15px;line-height:1.55}
 .uth h2{color:#FFFFFF;font-size:21px;font-weight:500;letter-spacing:-.01em;margin:0 0 4px}
 .uth .sub{color:#BAB6AD;margin:0 0 18px;font-size:15px}
@@ -214,7 +214,7 @@ dialog.lrd{max-height:94vh;overflow:auto}
 .uth .lim{color:#E9D7C2}
 @media (max-width:700px){.uth{padding:22px 20px}.uth dl{grid-template-columns:1fr;gap:2px}.uth dd{margin-bottom:12px}}
 
-/* lab-record strip: in the stacked (column) layout on phones the paragraph must not take its 240px basis as height */
+
 @media (max-width:560px){.lrp p{flex:0 1 auto}}
 
 header.top .ddm.w4{width:min(880px,calc(100vw - 32px));grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 6px;padding:14px 12px 8px}

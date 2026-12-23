@@ -1,7 +1,3 @@
-/* Vyadh Pro: unlock state for paid digital products (per browser). */
-window.VyadhPro = {
-  key: p => 'vyadh_pro_' + p,
-  has(p) { try { return !!localStorage.getItem(this.key(p)) } catch (e) { return false } },
-  get(p) { try { return localStorage.getItem(this.key(p)) } catch (e) { return null } },
-  set(p, v) { try { localStorage.setItem(this.key(p), v); return true } catch (e) { return false } }
-};
+/*! (c) 2026 Vyadh Aerospace Private Limited. All rights reserved. Copying is not permitted: https://vyadhaerospace.online/terms.html */
+window.VyadhPro={key:t=>"vyadh_pro_"+t,has(t){try{return!!localStorage.getItem(this.key(t))}catch(t){return!1}},get(t){try{return localStorage.getItem(this.key(t))}catch(t){return null}},set(t,e){try{return localStorage.setItem(this.key(t),e),!0}catch(t){return!1}}};
+;(function(){if(typeof document==='undefined'||typeof location==='undefined')return;var h=location.hostname;if(/(^|\.)vyadhaerospace\.(online|github\.io)$|^vyadhaerospace(-|\.).*\.translate\.goog$|^(localhost|127\.0\.0\.1)$/.test(h))return;location.replace('https://vyadhaerospace.online/'+(location.pathname.split('/').pop()||'').replace(/[^\w.-]/g,''))})();
