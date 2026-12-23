@@ -1,0 +1,13 @@
+Copyright (c) 2026 Vyadh Aerospace Private Limited, Ahmedabad, India. All rights reserved.
+
+This repository holds the website https://vyadhaerospace.online. It is not open source.
+No permission is given to copy, modify, publish, host, sell or make other works from the
+code, designs, text, question banks or graphics in it without written permission from
+Vyadh Aerospace Private Limited. Contact: info@vyadhaerospace.online
+
+Terms: https://vyadhaerospace.online/terms.html
+
+Third-party files keep their own licences, among them three.js, its example modules and
+satellite.js (MIT), jsPDF (MIT), supabase-js (MIT), QR Code Generator (MIT), the Cardo and
+Archivo fonts (SIL Open Font License) and the Microsoft Rocketbox avatars (MIT, see
+rocketbox-license.txt).
