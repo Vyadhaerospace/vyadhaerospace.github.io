@@ -161,6 +161,16 @@ table.sub th:first-child,table.sub td:first-child{text-align:left}table.sub th{b
 .dx{margin:18px 0 22px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.dx>div{background:#1C2026;border:1px solid var(--line);border-radius:12px;padding:20px 22px}.dx h3{font-size:17px;font-weight:500;margin-bottom:6px}.dx p{font-size:15px;color:var(--mute);margin-bottom:14px}
 .dx .wa{background:#1FAF5A;border-color:#1FAF5A;color:#1A1408}.dx .wa:hover{background:#178F49}
 @media (max-width:760px){.dx{grid-template-columns:1fr}.season .cd b{font-size:38px}}
+.fix{margin:18px 0 22px;background:#1C2026;border:1px solid var(--line);border-radius:12px;padding:24px 26px}.fix h2{font-size:22px;font-weight:500;letter-spacing:-.01em}.fix>p{font-size:15px;color:var(--mute);margin-top:4px}
+.fix ol{list-style:none;margin:16px 0 0;padding:0}.fix li{display:grid;grid-template-columns:1fr auto 130px;gap:6px 28px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.fix li b{display:block;font-weight:500;font-size:17px}.fix li span{font-size:14px;color:var(--mute)}.fix li .lost{grid-column:3;grid-row:1;text-align:right;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}.fix li a{grid-column:2;grid-row:1;color:var(--accent);font-size:14.5px}
+.fix .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;padding-top:18px;border-top:1px solid var(--line)}
+.facts,.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 22px}.facts>div,.plan>div{border-left:2px solid var(--line2);padding:2px 0 2px 14px;font-size:14.5px;color:var(--mute);line-height:1.5}.facts b,.plan b{display:block;color:var(--ink);font-weight:500;font-size:16px;margin-bottom:2px}
+.plan{margin:16px 0 0}.plan>div{border-left-color:var(--accent)}.plan small{display:block;font-size:13.5px;color:var(--accent);margin-bottom:2px}
+.weak{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:center;margin:0 0 22px;padding:18px 22px;border:1px solid var(--line);border-left:2px solid var(--accent);border-radius:12px;background:#1C2026}.weak b{font-weight:500}.weak p{font-size:15px;color:var(--mute);margin-top:2px}.weak[hidden]{display:none}
+@media (max-width:760px){.facts,.plan{grid-template-columns:1fr}.fix{padding:20px 18px}.fix li{grid-template-columns:1fr auto}.fix li .lost{grid-column:2}.fix li a{grid-column:1/-1;grid-row:2}}
+table.sub td:last-child{white-space:nowrap}
+@media (max-width:520px){table.sub{font-size:13.5px}table.sub th,table.sub td{padding:9px 8px}table.sub th:nth-child(2),table.sub td:nth-child(2){display:none}}
 </style>
 </head>
 <body>
@@ -177,6 +187,7 @@ table.sub th:first-child,table.sub td:first-child{text-align:left}table.sub th{b
   <a href="gate-predictor.html" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:#1C2026;text-decoration:none;color:var(--ink)"><span><b style="font-weight:500">New: GATE score and rank predictor</b><br><small style="color:var(--mute)">Enter your marks and see your expected score, All India Rank and IIT and PSU chances.</small></span><span style="color:var(--accent);white-space:nowrap">Predict now →</span></a>
   <a href="aerospace-jobs.html" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 22px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:#1C2026;text-decoration:none;color:var(--ink)"><span><b style="font-weight:500">Aerospace jobs and internships, updated daily</b><br><small style="color:var(--mute)">Open posts at ISRO, HAL, DRDO, NAL, BEL and space startups, with last dates and official links.</small></span><span style="color:var(--accent);white-space:nowrap">See openings →</span></a>
   <div class="papers" role="group" aria-label="Choose paper"><button data-p="AE" aria-pressed="true">Aerospace (AE)</button><button data-p="ME" aria-pressed="false">Mechanical (ME)</button></div>
+  <div class="weak" id="weak" hidden></div>
   <div class="modes">
     <div class="mode"><span class="badge">Free every day</span><h2>Daily 10</h2><p>Ten fresh questions across your paper, with a 20-minute timer and full solutions. A new set appears every day.</p><p class="meta" id="dailyMeta"></p><button class="btn btn-primary" id="goDaily">Start today's set</button></div>
     <div class="mode"><span class="badge pro">GATE Pro</span><h2>Subject practice</h2><p>Fifteen questions from one subject at a time. Use it to fix weak areas found in your mock tests.</p><select id="subj" aria-label="Subject"></select><button class="btn btn-ghost" id="goSubj">Start subject practice</button></div>
@@ -191,6 +202,7 @@ table.sub th:first-child,table.sub td:first-child{text-align:left}table.sub th{b
         <li>Numerical answers go in through an on-screen keypad.</li>
         <li>A scientific calculator opens from the top bar, the kind GATE gives you on screen.</li>
         <li>An instructions screen before you start and an exam summary before you submit.</li>
+        <li>After you submit: the topics that cost you marks, a practice set on them and a study plan up to exam day.</li>
       </ul>
       <div class="same-b"><button class="btn btn-primary" type="button" id="tryMock">Try Mock 1 free</button><a class="btn btn-ghost" href="gate-virtual-calculator.html">Practise on the calculator</a></div>
     </div>
@@ -289,7 +301,7 @@ table.sub th:first-child,table.sub td:first-child{text-align:left}table.sub th{b
 <dialog class="modal" id="pro"><button class="x" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
   <div class="mh"><span class="badge pro">GATE Pro</span><h2 style="margin-top:10px">Unlock every mock and subject test</h2></div>
   <div class="mb"><p class="price" id="proPrice">₹499 <small style="font-size:15px;color:var(--mute)">one-time, AE and ME</small></p>
-  <ul><li>15 full-length mocks for each branch</li><li>Unlimited subject-wise practice</li><li>Worked solutions for every question</li><li>Subject-wise score analysis</li></ul>
+  <ul><li>15 full-length mocks for each branch</li><li>Unlimited subject-wise practice</li><li>Worked solutions for every question</li><li>15 fresh questions on your weak topics after every test</li></ul>
   <a class="btn btn-primary" id="buy" href="#" style="width:100%">Get GATE Pro</a>
   <p class="note">After payment you return here and GATE Pro unlocks automatically in this browser. Keep your activation link to use it on another device.</p></div>
 </dialog>
@@ -342,7 +354,7 @@ function home(){document.querySelectorAll('.papers button').forEach(b=>b.setAttr
   const done=store.get('vyadh_gate_hist',[]).filter(h=>h.paper===PAPER&&h.kind==='mock').map(h=>h.n),pro=VyadhPro.has('gatepro');
   $('mocks').innerHTML=Array.from({length:15},(_,i)=>`<button data-m="${i+1}" class="${done.includes(i+1)?'done':''}">Mock ${i+1}<span class="lk">${i===0?'free':pro?(done.includes(i+1)?'retake':'start'):'Pro'}</span></button>`).join('');
   $('mocks').querySelectorAll('button').forEach(b=>b.onclick=()=>startMock(+b.dataset.m));
-  $('dailyMeta').textContent=`${PAPER} set for ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}${streak()?` · 🔥 ${streak()}-day streak`:''}`;season();
+  $('dailyMeta').textContent=`${PAPER} set for ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}${streak()?` · 🔥 ${streak()}-day streak`:''}`;season();weakHome();
   const h=store.get('vyadh_gate_hist',[]).filter(x=>x.paper===PAPER).slice(-8).reverse();
   $('hist').innerHTML=h.length?`<h3>Your recent attempts (${PAPER})</h3><table><tr><th>Test</th><th>Date</th><th>Score</th><th>Accuracy</th></tr>${h.map(x=>`<tr><td>${x.title}</td><td>${new Date(x.t).toLocaleDateString('en-IN')}</td><td>${x.score.toFixed(2)} / ${x.max}</td><td>${x.acc}%</td></tr>`).join('')}</table>`:`<h3>Your recent attempts</h3><p style="color:var(--mute);font-size:15px">Your scores will appear here after your first test. They are saved in this browser only.</p>`}
 document.querySelectorAll('.papers button').forEach(b=>b.onclick=()=>{PAPER=b.dataset.p;try{localStorage.setItem('vyadh_gate_paper',PAPER)}catch(e){}home()});
@@ -374,7 +386,7 @@ $('iName').oninput=()=>{store.set('vyadh_gate_name',$('iName').value.trim());$$(
 $('iBack').onclick=()=>{pending=null;closeCBT()};
 $('iStart').onclick=()=>{if(pending)begin(pending)};
 function begin(cfg){
-  X={...cfg,i:0,ans:cfg.qs.map(()=>null),mark:cfg.qs.map(()=>false),seen:cfg.qs.map(()=>false),end:Date.now()+cfg.min*60000,t0:Date.now(),draft:null};
+  X={...cfg,i:0,tq:0,time:cfg.qs.map(()=>0),ans:cfg.qs.map(()=>null),mark:cfg.qs.map(()=>false),seen:cfg.qs.map(()=>false),end:Date.now()+cfg.min*60000,t0:Date.now(),draft:null};
   X.secs=[...new Set(X.qs.map(q=>q.sec))];
   $('home').style.display='none';$('result').style.display='none';
   $('xTitle').textContent=`${PNAME[PAPER]}: ${X.title}`;
@@ -385,7 +397,8 @@ function timer(){if(!X||X.done)return;const left=Math.max(0,X.end-Date.now()),m=
   $('xTime').textContent=`${m}:${String(s).padStart(2,'0')}`;$('cTime').classList.toggle('low',left<5*60000);if(left<=0)finish()}
 function status(i){const a=X.ans[i]!=null,m=X.mark[i];return a&&m?'am':m?'mk':a?'an':X.seen[i]?'na':'nv'}
 function valid(q,v){if(v==null)return false;if(q.type==='MSQ')return v.length>0;if(q.type==='NAT')return v!==''&&v!=='-'&&v!=='.'&&!isNaN(+v);return true}
-function go(i){if(!X||i<0||i>=X.qs.length)return;X.i=i;X.seen[i]=true;const q=X.qs[i];
+function clock(){const n=Date.now();if(X.tq)X.time[X.i]+=n-X.tq;X.tq=n}
+function go(i){if(!X||i<0||i>=X.qs.length)return;clock();X.i=i;X.seen[i]=true;const q=X.qs[i];
   X.draft=X.ans[i]==null?null:(Array.isArray(X.ans[i])?X.ans[i].slice():X.ans[i]);
   $('qNo').textContent=i+1;$('qType').textContent=q.type;
   const neg=q.type==='MCQ'?(q.marks===1?'0.33':'0.66'):'0';
@@ -426,7 +439,7 @@ $('cfNo').onclick=()=>$('cf').close();$('cfYes').onclick=()=>{$('cf').close();fi
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('exam').classList.contains('palopen'))$('exam').classList.remove('palopen')});
 /* ---------- scoring ---------- */
 function correct(q,a){if(a==null)return null;if(q.type==='MCQ')return a===q.ans;if(q.type==='MSQ')return [...a].sort().join()===[...q.ans].sort().join();const v=+a;return v>=q.ans[0]-1e-9&&v<=q.ans[1]+1e-9}
-function finish(){if(!X||X.done)return;X.done=true;clearInterval(tick);let score=0,max=0,c=0,w=0;const bySub={};
+function finish(){if(!X||X.done)return;clock();X.done=true;clearInterval(tick);let score=0,max=0,c=0,w=0;const bySub={};
   X.qs.forEach((q,i)=>{const ok=correct(q,X.ans[i]);max+=q.marks;const s=bySub[q.subj]=bySub[q.subj]||{n:0,c:0,w:0,sc:0,mx:0};s.n++;s.mx+=q.marks;
     if(ok===true){score+=q.marks;c++;s.c++;s.sc+=q.marks}else if(ok===false){w++;s.w++;if(q.type==='MCQ'){const p=q.marks/3;score-=p;s.sc-=p}}});
   const att=c+w,acc=att?Math.round(c*100/att):0,mins=Math.round((Date.now()-X.t0)/60000);
@@ -438,18 +451,77 @@ function finish(){if(!X||X.done)return;X.done=true;clearInterval(tick);let score
   $('rSub').innerHTML=`<div class="yay"><span class="e">${yay[0]}</span><div><b>${yay[1]}</b><br>${yay[2]}</div></div><table class="sub"><tr><th>Subject</th><th>Questions</th><th>Correct</th><th>Wrong</th><th>Marks</th></tr>${Object.entries(bySub).map(([k,s])=>`<tr><td>${k}</td><td>${s.n}</td><td>${s.c}</td><td>${s.w}</td><td>${s.sc.toFixed(2)} / ${s.mx}</td></tr>`).join('')}</table><p style="font-size:13px;color:var(--mute);margin-top:8px">Time taken: ${mins} min. Wrong MCQs lose one third of their marks; numerical answers have no negative marking.</p>`;
   const F=[['all','All'],['w','Wrong'],['u','Not answered'],['c','Correct']];$('rFilter').innerHTML=F.map(([k,l],j)=>`<button data-f="${k}" class="${j?'':'on'}">${l}</button>`).join('');
   $('rFilter').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('rFilter').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));review(b.dataset.f)});review('all');if(pc>=0.4&&window.VyadhFX)setTimeout(()=>VyadhFX.confetti(),300);
+  analysis(score,max,att,bySub);
   if(X.kind==='daily'){markDaily();const st=streak(),pro=VyadhPro.has('gatepro'),days=Math.ceil((GATE_START-Date.now())/864e5);
     const msg=`I scored ${score.toFixed(2)}/${max} in today's GATE ${PAPER} Daily 10${st>1?` (${st}-day streak 🔥)`:''}. Can you beat it? Free test: https://vyadhaerospace.online/gate.html`;
     const share=`<div><h3>${st>1?`🔥 ${st}-day streak. Keep it going!`:'Challenge your friends'}</h3><p>Send today's set to your GATE group. Everyone gets the same 10 questions today, so you can compare scores.</p><a class="btn btn-primary wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Share on WhatsApp</a>${navigator.share?' <button class="btn btn-ghost" id="nShare">More options</button>':''}</div>`;
     const up=pro?`<div><h3>Next: a full mock</h3><p>You have GATE Pro. A 3-hour mock builds the stamina the real paper needs.</p><button class="btn btn-ghost" id="toMocks">Choose a mock</button></div>`
       :`<div><h3>${days>0?`${days} days left. Go beyond 10 questions.`:'Last-minute practice'}</h3><p>GATE Pro unlocks 15 full mocks per branch, unlimited subject practice and every worked solution.${offerOn()?' <b>₹349 until 21 February</b> (usually ₹499).':''}</p><a class="btn btn-primary" href="${(offerOn()?PAYOFF:PAY)||'./#contact'}">Unlock GATE Pro</a></div>`;
-    $('rSub').querySelector('.yay').insertAdjacentHTML('afterend',`<div class="dx">${share}${up}</div>`);
+    $('rSub').querySelector('table.sub').insertAdjacentHTML('beforebegin',`<div class="dx">${share}${up}</div>`);
     if($('nShare'))$('nShare').onclick=()=>navigator.share({title:'GATE Daily 10',text:msg}).catch(()=>{});
     if($('toMocks'))$('toMocks').onclick=()=>$('rBack').click()}}
+/* ---------- weak topics: what cost marks, practice on it, and a plan up to exam day ---------- */
+const TOPIC={em_eig:['Eigenvalues'],em_det:['Determinants'],em_trap:['Trapezoidal rule'],em_nr:['Newton-Raphson method'],em_binom:['Binomial probability'],em_ode:['Differential equations'],em_dice:['Probability'],em_grad:['Gradient of a scalar field'],
+ae_stall:['Stall speed','stall-speed-calculator'],ae_ldmax:['Maximum lift-to-drag ratio','drag-polar-calculator'],ae_turn:['Steady turns','turn-performance-calculator'],ae_glide:['Gliding flight','drag-polar-calculator'],ae_roc:['Steady climb'],ae_breguet:['Breguet range','breguet-range-calculator'],
+ae_vcirc:['Circular orbit speed','orbital-velocity-calculator'],ae_period:['Orbital period','orbital-velocity-calculator'],ae_vesc:['Escape velocity','orbital-velocity-calculator'],ae_hohmann:['Hohmann transfer','hohmann-transfer-calculator'],ae_tsiol:['Rocket equation','rocket-equation-calculator'],
+ae_T0:['Stagnation temperature','isentropic-flow-calculator'],ae_p0:['Stagnation pressure','isentropic-flow-calculator'],ae_nshock:['Normal shocks','normal-shock-calculator'],ae_aratio:['Nozzle area ratio','nozzle-area-ratio-calculator'],ae_thinairfoil:['Thin airfoil theory','wind-tunnel'],ae_finite:['Finite wing lift slope'],ae_cdi:['Induced drag','drag-polar-calculator'],ae_pitot:['Pitot-static tube'],ae_pg:['Prandtl-Glauert rule'],ae_machangle:['Mach angle','isentropic-flow-calculator'],ae_kj:['Kutta-Joukowski theorem'],
+ae_hoop:['Thin-walled pressure vessels'],ae_euler:['Column buckling','column-buckling-calculator'],ae_cant:['Cantilever deflection','beam-deflection-calculator'],ae_shearflow:['Shear flow in closed sections'],ae_bend:['Bending stress','beam-deflection-calculator'],
+ae_thrust:['Rocket thrust','rocket-lab'],ae_isp:['Specific impulse','rocket-lab'],ae_cstar:['Characteristic velocity','rocket-propellant-calculator'],ae_etap:['Propulsive efficiency','jet-engine-simulator'],ae_brayton:['Brayton cycle','jet-engine-simulator'],ae_jetthrust:['Jet engine thrust','jet-engine-simulator'],
+me_elong:['Axial elongation'],me_torsion:['Shaft torsion','shaft-torsion-calculator'],me_power:['Power in shafts','shaft-torsion-calculator'],me_mohr:['Principal stresses'],me_udl:['Beam deflection','beam-deflection-calculator'],me_euler:['Column buckling','column-buckling-calculator'],
+me_fn:['Natural frequency','natural-frequency-calculator'],me_zeta:['Damping ratio','natural-frequency-calculator'],me_gears:['Gear trains'],me_critical:['Critical speed of shafts','natural-frequency-calculator'],
+me_cont:['Continuity equation'],me_re:['Reynolds number','reynolds-number-calculator'],me_darcy:['Pipe head loss','pipe-pressure-drop-calculator'],me_hydro:['Hydrostatic force'],me_lam:['Laminar pipe flow','pipe-pressure-drop-calculator'],
+me_carnot:['Carnot efficiency'],me_otto:['Otto cycle','otto-diesel-cycle-calculator'],me_diesel:['Diesel cycle','otto-diesel-cycle-calculator'],me_polywork:['Polytropic work'],me_cop:['Refrigeration and COP'],me_ds:['Entropy change'],
+me_cond:['Conduction','heat-transfer-lab'],me_composite:['Composite walls','composite-wall-heat-transfer-calculator'],me_conv:['Convection','heat-transfer-lab'],me_rad:['Radiation','heat-transfer-lab'],me_lmtd:['Heat exchangers (LMTD)','heat-transfer-lab'],
+me_taylor:['Tool life'],me_eoq:['Economic order quantity'],me_turn:['Machining time'],me_merchant:['Merchant shear angle'],me_chvorinov:['Casting solidification'],
+ga_pct:['Percentages'],ga_work:['Work and time'],ga_speed:['Average speed'],ga_coins:['Probability'],ga_avg:['Averages'],ga_ratio:['Ratios']};
+const tkey=q=>TOPIC[q.tpl]?q.tpl:'c:'+q.subj,tname=k=>TOPIC[k]?TOPIC[k][0]:k.slice(2)+' concepts';
+const dur=ms=>{const s=Math.round(ms/1000);return s<60?`${s} s`:`${Math.floor(s/60)} min${s%60?` ${s%60} s`:''}`},andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+/* last six results per topic (c correct, w wrong, u opened but not answered); newer ones count more, so practice clears a topic */
+function weakNow(){const t=store.get('vyadh_gate_topics',{})[PAPER]||{};
+  return Object.entries(t).map(([k,v])=>{let a=0,b=0;[...v.h].forEach((c,i)=>{b+=i+1;a+=(c==='w'?1:c==='u'?.7:0)*(i+1)});return {k,s:v.s,bad:a/b}}).filter(x=>x.bad>.34).sort((a,b)=>b.bad-a.bad)}
+function remember(){const all=store.get('vyadh_gate_topics',{}),t=all[PAPER]=all[PAPER]||{};
+  X.qs.forEach((q,i)=>{if(!X.seen[i])return;const ok=correct(q,X.ans[i]),k=tkey(q);t[k]={s:q.subj,h:((t[k]?t[k].h:'')+(ok==null?'u':ok?'c':'w')).slice(-6)}});store.set('vyadh_gate_topics',all)}
+async function practise(topics,skip){const pro=VyadhPro.has('gatepro'),bank=pro?await proBank():await loadFree();if(!bank)return;
+  const each=pro?5:2,r=rng(Date.now()),used=new Set(skip||[]),qs=[];
+  topics.slice(0,3).forEach(({k,s})=>{const mine=bank.filter(q=>q.paper===PAPER||q.paper==='EM'||q.paper==='GA'),got=pick(mine.filter(q=>tkey(q)===k),each,r,used);
+    if(got.length<each)got.push(...pick(mine.filter(q=>q.subj===s),each-got.length,r,used));qs.push(...got.map(q=>({...q,sec:'Practice'})))});
+  if(qs.length)start({title:`Weak topics · ${PAPER}`,kind:'fix',qs,min:qs.length*2,showSol:true})}
+function weakHome(){const w=weakNow().slice(0,3),el=$('weak');el.hidden=!w.length;if(!w.length)return;
+  el.innerHTML=`<div><b>Work on these next</b><p>${andList(w.map(x=>tname(x.k)))}</p></div><button class="btn btn-ghost" type="button">Practise ${w.length>1?'these topics':'this topic'}</button>`;
+  el.querySelector('button').onclick=()=>practise(w)}
+function planHTML(subs){const days=Math.ceil((GATE_START-Date.now())/864e5);if(days<6)return '';
+  const last=days>=30?7:days>=14?4:2,fix=Math.max(1,Math.round((days-last)*.35)),win=days-last-fix,gap=win>=20?3:2,n=Math.min(14,Math.max(1,Math.floor(win/gap)));
+  const d=o=>new Date(Date.now()+o*864e5).toLocaleDateString('en-IN',{day:'numeric',month:'short'}),span=(a,b)=>a===b?d(a):`${d(a)} to ${d(b)}`;
+  return `<section class="fix"><h2>Your plan for the next ${days} days</h2><p>A suggestion built from this test. Fit it around your classes.</p><div class="plan">
+    <div><small>${span(0,fix-1)}</small><b>Repair weak subjects</b>${subs.length?`Start with ${andList(subs)}. `:''}Read the theory first, then do a practice set the same day.</div>
+    <div><small>${span(fix,fix+win-1)}</small><b>Full mocks</b>${n>1?`One every ${gap} days, ${n} in all.`:'Take one full mock.'} Use the day after each one to redo every question you missed.</div>
+    <div><small>${span(days-last,days-1)}</small><b>Revise only</b>Formulas, the on-screen calculator and the Daily 10. Start no new topics.</div></div></section>`}
+function analysis(score,max,att,bySub){const full=X.kind==='mock',pro=VyadhPro.has('gatepro'),sub=$('rSub').querySelector('table.sub'),put=h=>sub.insertAdjacentHTML('beforebegin',h);
+  if(full&&att<10){put('<section class="fix"><h2>Attempt at least 10 questions</h2><p>Your weak topics and study plan appear here once the test has enough answers to judge from.</p></section>');return}
+  if(!att)return;remember();
+  const T={};let neg=0,negN=0,unseen=0,unseenM=0,slow=-1;
+  X.qs.forEach((q,i)=>{const ok=correct(q,X.ans[i]);if(!X.seen[i]){unseen++;unseenM+=q.marks;return}if(ok===true)return;
+    const k=tkey(q),t=T[k]=T[k]||{k,s:q.subj,lost:0,w:0,u:0},pen=ok===false&&q.type==='MCQ'?q.marks/3:0;t.lost+=q.marks+pen;ok===false?t.w++:t.u++;if(pen){neg+=pen;negN++}if(slow<0||X.time[i]>X.time[slow])slow=i});
+  const top=Object.values(T).sort((a,b)=>b.lost-a.lost||b.w-a.w).slice(0,3),ids=X.qs.map(q=>q.id);
+  const msg=`I scored ${score.toFixed(2)}/${max} in GATE ${X.title} on Vyadh Aerospace. Mock 1 is free, on a screen that works like the real exam: https://vyadhaerospace.online/gate.html`;
+  if(!top.length)put(`<section class="fix"><h2>No weak topics in this ${full?'test':'set'}</h2><p>You got every question you opened right.</p></section>`);
+  else put(`<section class="fix"><h2>${X.kind==='fix'?'Still to work on':'What to work on first'}</h2><p>${top.length>1?'The topics':'The topic'} that cost you the most marks${full?' in this test':''}.</p><ol>${top.map(t=>`<li><div><b>${tname(t.k)}</b><span>${t.s} · ${[t.w?t.w+' wrong':'',t.u?t.u+' left blank':''].filter(Boolean).join(', ')}</span></div><div class="lost">${t.lost.toFixed(2)} marks lost</div>${TOPIC[t.k]&&TOPIC[t.k][1]?`<a href="${TOPIC[t.k][1]}.html" target="_blank" rel="noopener">${/calculator$/.test(TOPIC[t.k][1])?'Formula and calculator':'See it in the simulator'}</a>`:''}</li>`).join('')}</ol>
+    <div class="go"><button class="btn btn-primary" type="button" id="fixGo">Practise ${top.length>1?`these ${top.length} topics`:'this topic'}${pro?'':' free'}</button>${full?`<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Share your score</a>`:''}</div></section>`);
+  if($('fixGo'))$('fixGo').onclick=()=>practise(top,ids);
+  if(!full)return;
+  const f=[negN?[`${neg.toFixed(2)} marks to negative marking`,`From ${negN} wrong MCQ${negN>1?'s':''}. Leave a question when you cannot rule out any option.`]:['No negative marks','You lost nothing on wrong MCQs.'],
+    unseen?[`${unseen} question${unseen>1?'s':''} never opened`,`They were worth ${unseenM} marks. Read the whole paper once before the long problems.`]:['You opened every question','Good time control across the paper.'],
+    slow>=0&&X.time[slow]>=18e4?[`${dur(X.time[slow])} on Q${slow+1}`,'Your longest stop on a question that earned no marks. Mark such questions and come back.']:[`${dur((Date.now()-X.t0)/att)} per answer`,'The real paper allows about 2 min 46 s per question.']];
+  put(`<div class="facts">${f.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>`);
+  const subs=Object.entries(bySub).map(([k,s])=>[k,s.mx-s.sc]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>=3).slice(0,3).map(x=>x[0]);put(planHTML(subs));
+  const nx=X.n<15?X.n+1:0;
+  put(pro?(nx?`<div class="dx" style="grid-template-columns:1fr"><div><h3>Next: Mock ${nx}</h3><p>Work on the topics above first, then take the next paper.</p><button class="btn btn-ghost" type="button" id="nxMock">Open Mock ${nx}</button></div></div>`:'')
+    :`<div class="dx" style="grid-template-columns:1fr"><div><h3>Mock 1 is done. 14 more are waiting.</h3><p>GATE Pro opens Mocks 2 to 15 for both branches, and gives you 15 fresh questions on your weak topics after every test.${offerOn()?' <b>₹349 until 21 February</b> (usually ₹499).':''}</p><a class="btn btn-primary" href="${(offerOn()?PAYOFF:PAY)||'./#contact'}">Unlock GATE Pro</a></div></div>`);
+  if($('nxMock'))$('nxMock').onclick=()=>startMock(nx)}
 function review(f){$('rList').innerHTML=X.qs.map((q,i)=>{const ok=correct(q,X.ans[i]),k=ok==null?'u':ok?'c':'w';if(f!=='all'&&f!==k)return '';
   const yours=X.ans[i]==null?'Not answered':q.type==='MCQ'?`${'ABCD'[X.ans[i]]}. ${q.opts[X.ans[i]]}`:q.type==='MSQ'?X.ans[i].map(j=>'ABCD'[j]).join(', '):X.ans[i];
   const key=q.type==='MCQ'?`${'ABCD'[q.ans]}. ${q.opts[q.ans]}`:q.type==='MSQ'?q.ans.map(j=>'ABCD'[j]).join(', '):`${q.ans[0]} to ${q.ans[1]}`;
-  return `<div class="rv"><div class="h"><span>Q${i+1} · ${q.subj} · ${q.marks} mark${q.marks>1?'s':''}</span><span class="st ${k}">${k==='c'?'Correct':k==='w'?'Wrong':'Not answered'}</span></div><div class="qtext">${q.q}</div>
+  return `<div class="rv"><div class="h"><span>Q${i+1} · ${q.subj} · ${q.marks} mark${q.marks>1?'s':''}${X.time[i]>=1000?' · '+dur(X.time[i]):''}</span><span class="st ${k}">${k==='c'?'Correct':k==='w'?'Wrong':'Not answered'}</span></div><div class="qtext">${q.q}</div>
     <div class="ans">Your answer: <b>${yours}</b><br>Correct answer: <b>${key}</b></div>${X.showSol?`<div class="sol">${q.sol}</div>`:`<p class="lock">Worked solutions come with GATE Pro.</p>`}</div>`}).join('')||'<p style="color:var(--mute)">No questions in this view.</p>'}
 $('rBack').onclick=()=>{$('result').style.display='none';$('home').style.display='block';home();window.scrollTo(0,0)};
 addEventListener('beforeunload',e=>{if(X&&!X.done&&$('exam').classList.contains('on')){e.preventDefault();e.returnValue=''}});
