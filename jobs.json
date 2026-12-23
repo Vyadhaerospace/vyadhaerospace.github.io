@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "jobs": [
     {
       "id": "bel-gad-te-2026-12",
@@ -42,29 +42,7 @@
       "freshers": false,
       "apply": "https://bel-india.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-22"
-    },
-    {
-      "id": "hal-lko-appr-2026-12",
-      "org": "Hindustan Aeronautics Limited (HAL), Accessories Division, Lucknow",
-      "title": "Graduate (Degree) and Diploma Apprentices",
-      "cat": "internship",
-      "posts": 4,
-      "who": "Engineering degree or diploma holders registered on the NATS 2.0 portal; maximum age 26.",
-      "branches": [
-        "Engineering",
-        "Diploma"
-      ],
-      "location": "Lucknow, Uttar Pradesh",
-      "opens": "2026-12-01",
-      "closes": "2026-12-15",
-      "event": "Selection list on or before 26 December 2026",
-      "pay": "Apprentice stipend as per rules",
-      "freshers": true,
-      "apply": "https://forms.gle/2W3J98brPyqYL8oW9",
-      "notice": "https://hal-india.co.in/career",
-      "added": "2026-12-13",
-      "verified": "2026-12-15"
+      "verified": "2026-12-23"
     },
     {
       "id": "drdo-cabs-jrf-2027-01",
@@ -228,7 +206,7 @@
       "apply": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/chess-hyderabad-invite-applications-engagement-diploma-and-graduate-engineers",
       "notice": "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/advtCHESS10122026.pdf",
       "added": "2026-12-15",
-      "verified": "2026-12-22"
+      "verified": "2026-12-23"
     },
     {
       "id": "iitk-me-pe-vibro-2026-12",
@@ -416,7 +394,7 @@
       "apply": "https://www.isro.gov.in/NESACRecruitment25.html",
       "notice": "https://www.isro.gov.in/media_isro/pdf/recruitmentNotice/2026/Dec/AdvertisementNESAC_15122026.pdf",
       "added": "2026-12-17",
-      "verified": "2026-12-20"
+      "verified": "2026-12-23"
     },
     {
       "id": "drdo-nstl-appr-2026-12",
@@ -492,7 +470,7 @@
       "apply": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/hemrl-pune-invites-application-paid-internships-pursuing-engineering-science",
       "notice": "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/advtHEMRL17122026.pdf",
       "added": "2026-12-20",
-      "verified": "2026-12-22"
+      "verified": "2026-12-23"
     },
     {
       "id": "barc-oces-dgfs-2027",
@@ -535,7 +513,32 @@
       "apply": "https://bel-india.in/job-notifications/",
       "notice": "https://bel-india.in/wp-content/uploads/2026/12/Deputy_Engineers_Manager_Supply_chain-FTE-2026-web-advertisement_last_date_extended_30.12.2026.pdf",
       "added": "2026-12-20",
-      "verified": "2026-12-22"
+      "verified": "2026-12-23"
+    },
+    {
+      "id": "bel-chn-appr-2027-01",
+      "org": "Bharat Electronics Limited (BEL), Chennai",
+      "title": "Graduate and Diploma Apprentices (incl. 25 Mechanical graduate seats)",
+      "cat": "internship",
+      "posts": 84,
+      "who": "B.E./B.Tech or diploma passed on or after 1 April 2022 with at least 60% (50% SC/ST), from Tamil Nadu or Puducherry, age up to 25 on 1 Jan 2027; must be enrolled on NATS.",
+      "branches": [
+        "Mechanical",
+        "Electronics",
+        "Electrical",
+        "Computer Science",
+        "Civil"
+      ],
+      "location": "Nandambakkam, Chennai, Tamil Nadu",
+      "opens": "2026-12-22",
+      "closes": "2027-01-12",
+      "event": "Walk-in at BEL Nandambakkam: ECE, EEE, CSE and Civil on 11 Jan 2027; Mechanical (degree and diploma) and B.Com on 12 Jan 2027, 9:30 am. One-year apprenticeship. Advt. 4788/002/REC/APP/HR&A/CHN/2026",
+      "pay": "₹17,500 (graduate) / ₹12,500 (diploma) per month",
+      "freshers": true,
+      "apply": "https://bel-india.in/job-notifications/",
+      "notice": "https://bel-india.in/wp-content/uploads/2026/12/FINAL_2026-27_GAPP-Advt.pdf",
+      "added": "2026-12-23",
+      "verified": "2026-12-23"
     }
   ],
   "watch": [
