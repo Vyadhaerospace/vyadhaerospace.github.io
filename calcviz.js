@@ -554,6 +554,48 @@
     pill(nar ? `q ${F(r.q, 0)} Pa` : `q ${F(r.q, 0)} Pa  ·  ρ ${F(r.rho, 3)} kg/m³`, 12, 20, { c: C.mute });
   };
 
+  SC['sonic-boom-calculator'] = (o, r, t, dt) => {
+    sky('#262A30', '#1D1F23');
+    const nar = W < 520, M = clamp(o.M || 1.5, 1.001, 6), zv = clamp((o.h || 15) * 1000, 1000, 30000), zg = clamp(o.hg || 0, 0, Math.min(5000, zv - 1000));
+    const cz = z => Math.sqrt(1.4 * 287.05287 * (z <= 11000 ? 288.15 - 0.0065 * z : z <= 20000 ? 216.65 : 216.65 + 0.001 * (z - 20000)));
+    const V = M * cz(zv), gy = H - (nar ? 46 : 50), top = 18, sy = (gy - top) / 31000, xp = W * (nar ? .8 : .78);
+    /* bow shock front in the aircraft frame: its local angle to the horizontal is the local Mach angle, so dx = cot(mu) dz */
+    const pts = [[0, zv]]; let xm = 0, z = zv, cut = false; const N = 80, dz = (zv - zg) / N;
+    for (let i = 0; i < N; i++) { const zn = z - dz, c = cz(zn); if (c >= V * .9995) { cut = true; break; } xm += Math.sqrt(V * V - c * c) / c * dz; z = zn; pts.push([xm, z]); }
+    const sx = Math.min(sy, (xp - 24) / Math.max(1, xm)), X = x => xp - x * sx, Y = zz => gy - (zz - zg) * sy, off = nar ? 9 : 12;
+    /* ground */
+    const gr = g.createLinearGradient(0, gy, 0, H); gr.addColorStop(0, '#2F343B'); gr.addColorStop(1, '#202327'); g.fillStyle = gr; g.fillRect(0, gy, W, H - gy); line([[0, gy], [W, gy]], 'rgba(165,212,255,.35)', 1);
+    /* houses scroll backwards under the aircraft; the boom reaches each one as the bow and tail shocks pass */
+    const sp = 34 + 16 * M, gap = nar ? 46 : 58, xb = X(xm), xt = xb - off;
+    if (!S.boom) S.boom = { rings: [], last: {} };
+    const B = S.boom, shift = RM ? 0 : (t * sp) % gap;
+    for (let k = -1; k * gap < W + gap; k++) { const x = k * gap + gap - shift, id = Math.floor((t * sp) / gap) - k;
+      g.fillStyle = 'rgba(165,212,255,.32)'; g.fillRect(x - 6, gy - 9, 12, 9); g.beginPath(); g.moveTo(x - 8, gy - 9); g.lineTo(x, gy - 15); g.lineTo(x + 8, gy - 9); g.closePath(); g.fill();
+      if (!cut && !RM) { [['b', xb], ['t', xt]].forEach(([w, xs]) => { const key = w + id; if (x <= xs && x > xs - sp * .2 && !B.last[key]) { B.last[key] = 1; B.rings.push({ x: xs, a: 0 }); } }); } }
+    if (Object.keys(B.last).length > 60) B.last = {};
+    B.rings = B.rings.filter(q => (q.a += dt) < 1.1); B.rings.forEach(q => { g.strokeStyle = `rgba(255,197,110,${.8 * (1 - q.a / 1.1)})`; g.lineWidth = 1.6; g.beginPath(); g.arc(q.x - q.a * sp, gy - 6, 6 + q.a * 26, Math.PI, 2 * Math.PI); g.stroke(); });
+    /* bow and tail shocks */
+    const P = pts.map(q => [X(q[0]), Y(q[1])]);
+    g.globalAlpha = .9; line(P, C.gold, 2); line(P.map(q => [q[0] - off, q[1]]), 'rgba(255,197,110,.55)', 1.6); g.globalAlpha = 1;
+    if (cut) { const e = P[P.length - 1]; line([[e[0] - 4, e[1]], [e[0] - 4, e[1] + 10]], 'rgba(255,197,110,.35)', 1.4, [3, 4]);
+      txt(`rays turn back at ${F(pts[pts.length - 1][1] / 1000, 1)} km`, Math.max(e[0] - 12, nar ? 150 : 170), e[1] + 4, { a: 'right', c: C.gold, s: 11 });
+      pill(nar ? 'No boom on the ground' : 'Below Mach cut-off: no boom on the ground', W / 2, gy + 22, { a: 'center', c: C.grn, bd: 'rgba(125,227,195,.5)' }); }
+    /* aircraft */
+    const ypl = Y(zv); plane(xp + 4, ypl, nar ? 1.1 : 1.35, 0); txt(`M ${F(M, 2)} · ${F(zv / 1000, 1)} km`, Math.min(xp + 4, W - 62), Math.max(13, ypl - 16), { a: 'center', c: C.mute, s: 11 });
+    /* N-wave seen at the ground */
+    if (!cut && r.dp > 0) { const bw = nar ? 112 : 150, bh = nar ? 54 : 66, x0 = 12, y0 = 12, mid = y0 + bh / 2 + 4, A = bh * .32, xa = x0 + 14, xe = x0 + bw - 14, fl = B.rings.length ? Math.max(...B.rings.map(q => 1 - q.a / 1.1)) : 0;
+      g.fillStyle = 'rgba(22,24,26,.72)'; rr(x0, y0, bw, bh + 8, 10); g.fill(); line([[xa - 6, mid], [xe + 6, mid]], 'rgba(165,212,255,.3)', 1);
+      line([[xa - 6, mid], [xa, mid], [xa, mid - A], [xe, mid + A], [xe, mid], [xe + 6, mid]], fl > 0 ? mix('FFC56E', 'FFFFFF', fl * .6) : C.gold, 2);
+      txt(`Δp ${F(r.dp, 1)} Pa`, xe, y0 + 16, { a: 'right', c: '#fff', s: nar ? 11 : 12, w: 600 }); txt(`Δt ${F(r.dtm, 0)} ms`, xa, y0 + bh + 3, { c: C.mute, s: nar ? 10.5 : 11 }); }
+    /* overpressure strip with measured booms listed by NASA (Dryden fact sheet FS-016) */
+    if (!cut && r.psf > 0) { const yy = H - 14, x0 = 16, x1 = W - 16, vmax = Math.max(2.5, r.psf * 1.15), Xs = v => x0 + (x1 - x0) * clamp(v / vmax, 0, 1);
+      line([[x0, yy], [x1, yy]], 'rgba(165,212,255,.3)', 1); let lastR = -1e9; g.font = '400 10.5px Archivo, system-ui, sans-serif';
+      [[0.8, 'F-104'], [1.25, 'Space Shuttle'], [1.94, 'Concorde']].forEach(([v, nm]) => { const x = Xs(v); g.fillStyle = 'rgba(165,212,255,.6)'; g.beginPath(); g.arc(x, yy, 2.8, 0, 7); g.fill();
+        const w = g.measureText(nm).width; if (x - w / 2 < lastR + 8 || nar && nm === 'Space Shuttle') return; lastR = x + w / 2; txt(nm, x, yy - 7, { a: 'center', c: C.mute, s: 10.5 }); g.font = '400 10.5px Archivo, system-ui, sans-serif'; });
+      const xu = Xs(r.psf); g.fillStyle = C.or; g.beginPath(); g.arc(xu, yy, 5, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.4; g.stroke();
+      txt(`${F(r.psf, 2)} lb/ft²`, clamp(xu, 40, W - 40), yy - 18, { a: 'center', c: '#fff', s: 11, w: 600 }); }
+  };
+
   function frame(ts) {
     if (!vis || document.hidden) { run = false; return; }
     const now = ts / 1000, dt = Math.min(.05, now - (last || now)); last = now;
