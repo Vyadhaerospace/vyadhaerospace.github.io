@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "jobs": [
     {
       "id": "bel-gad-te-2026-12",
@@ -206,7 +206,7 @@
       "apply": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/chess-hyderabad-invite-applications-engagement-diploma-and-graduate-engineers",
       "notice": "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/advtCHESS10122026.pdf",
       "added": "2026-12-15",
-      "verified": "2026-12-23"
+      "verified": "2026-12-24"
     },
     {
       "id": "iitk-me-pe-vibro-2026-12",
@@ -227,7 +227,7 @@
       "freshers": true,
       "apply": "https://www.iitk.ac.in/dord/project/me-pe-v-04-12-26.html",
       "added": "2026-12-15",
-      "verified": "2026-12-20"
+      "verified": "2026-12-24"
     },
     {
       "id": "iitk-me-pe-robotics-2026-12",
@@ -250,7 +250,7 @@
       "freshers": false,
       "apply": "https://www.iitk.ac.in/dord/project/me-pe-r-04-12-26.html",
       "added": "2026-12-15",
-      "verified": "2026-12-20"
+      "verified": "2026-12-24"
     },
     {
       "id": "skyroot-get",
@@ -296,7 +296,7 @@
       "apply": "https://icandsr.iitm.ac.in/careers/current-openings",
       "notice": "https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1NDEucGRm",
       "added": "2026-12-16",
-      "verified": "2026-12-22"
+      "verified": "2026-12-24"
     },
     {
       "id": "iitm-ae-pe-gnc-254-2026",
@@ -321,7 +321,7 @@
       "apply": "https://icandsr.iitm.ac.in/careers/current-openings",
       "notice": "https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1NDAucGRm",
       "added": "2026-12-19",
-      "verified": "2026-12-20"
+      "verified": "2026-12-24"
     },
     {
       "id": "midhani-srd-2026-12",
@@ -394,7 +394,7 @@
       "apply": "https://www.isro.gov.in/NESACRecruitment25.html",
       "notice": "https://www.isro.gov.in/media_isro/pdf/recruitmentNotice/2026/Dec/AdvertisementNESAC_15122026.pdf",
       "added": "2026-12-17",
-      "verified": "2026-12-23"
+      "verified": "2026-12-24"
     },
     {
       "id": "drdo-nstl-appr-2026-12",
@@ -444,7 +444,7 @@
       "apply": "https://iith.ac.in/assets/files/careers/staff/Project_Associate-I_MAE_UAV-Dec2026.pdf",
       "notice": "https://iith.ac.in/assets/files/careers/staff/Project_Associate-I_MAE_UAV-Dec2026.pdf",
       "added": "2026-12-18",
-      "verified": "2026-12-20"
+      "verified": "2026-12-24"
     },
     {
       "id": "drdo-hemrl-intern-2026-12",
@@ -470,7 +470,7 @@
       "apply": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/hemrl-pune-invites-application-paid-internships-pursuing-engineering-science",
       "notice": "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/advtHEMRL17122026.pdf",
       "added": "2026-12-20",
-      "verified": "2026-12-23"
+      "verified": "2026-12-24"
     },
     {
       "id": "barc-oces-dgfs-2027",
@@ -539,6 +539,53 @@
       "notice": "https://bel-india.in/wp-content/uploads/2026/12/FINAL_2026-27_GAPP-Advt.pdf",
       "added": "2026-12-23",
       "verified": "2026-12-23"
+    },
+    {
+      "id": "iitkgp-ae-jrf-tcc-2027-01",
+      "org": "IIT Kharagpur, Department of Aerospace Engineering",
+      "title": "Junior Research Fellow (JRF): twin-combustor hybrid rocket motor with energetic fuels",
+      "cat": "research",
+      "posts": 1,
+      "who": "B.E./B.Tech or M.E./M.Tech (or other listed degrees) with a valid national test such as GATE or CSIR-UGC NET; age up to 35. Experience in thermal sciences, fluid mechanics or combustion experiments is desirable.",
+      "branches": [
+        "Aerospace",
+        "Mechanical",
+        "See notice"
+      ],
+      "location": "IIT Kharagpur, West Bengal",
+      "opens": "2026-12-22",
+      "closes": "2027-01-05",
+      "event": "DRDO (DFTM) funded project, 24 months. Apply online on the IIT KGP SRIC portal; no fee. Adv. No. IIT/SRIC/R/TCC/2026/102",
+      "pay": "Up to ₹37,000 per month (consolidated)",
+      "freshers": true,
+      "apply": "https://erp.iitkgp.ac.in/SRICStaffRecruitment2/tempJobExternalDetails.htm?ref_no=IIT%2FSRIC%2FR%2FTCC%2F2026%2F102",
+      "notice": "https://erp.iitkgp.ac.in/SricWeb/showAdvtFilePdf.htm?ref_no=IIT/SRIC/R/TCC/2026/102",
+      "added": "2026-12-24",
+      "verified": "2026-12-24"
+    },
+    {
+      "id": "iitkgp-me-jrf-dhb-2027-01",
+      "org": "IIT Kharagpur, Department of Mechanical Engineering",
+      "title": "Junior Research Fellow (JRF): hybrid NH3/H2/air combustor at high pressure",
+      "cat": "research",
+      "posts": 1,
+      "who": "B.Tech in Mechanical, Aerospace, Chemical or Energy Engineering, GATE qualified; age up to 28.",
+      "branches": [
+        "Mechanical",
+        "Aerospace",
+        "Chemical",
+        "Energy"
+      ],
+      "location": "IIT Kharagpur, West Bengal",
+      "opens": "2026-12-21",
+      "closes": "2027-01-04",
+      "event": "ANRF funded project, up to 36 months. Apply online on the IIT KGP SRIC portal; no fee. Adv. No. IIT/SRIC/R/DHB/2026/102",
+      "pay": "Up to ₹37,000 per month (consolidated)",
+      "freshers": true,
+      "apply": "https://erp.iitkgp.ac.in/SRICStaffRecruitment2/tempJobExternalDetails.htm?ref_no=IIT%2FSRIC%2FR%2FDHB%2F2026%2F102",
+      "notice": "https://erp.iitkgp.ac.in/SricWeb/showAdvtFilePdf.htm?ref_no=IIT/SRIC/R/DHB/2026/102",
+      "added": "2026-12-24",
+      "verified": "2026-12-24"
     }
   ],
   "watch": [
