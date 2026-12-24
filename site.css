@@ -178,7 +178,7 @@ header.top.hasm.open nav a.nl{display:block}
 .related a{display:block;background:#1C2026;border:1px solid var(--line);border-radius:12px;padding:15px 17px;text-decoration:none;color:var(--ink);transition:border-color .2s,transform .25s cubic-bezier(.2,.8,.1,1)}
 .related a:hover{border-color:var(--accent);transform:translateY(-2px)}
 .related b{display:block;font-weight:500}.related span{display:block;font-size:13.5px;color:var(--mute);line-height:1.45;margin-top:2px}
-.related a.more{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.related a.more span{color:#BBB7B0}
+.related a.more{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.related a.more span{color:#3A2C0E}
 @media (max-width:900px){.related>div{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.vs.open,.vs .bx{animation:none}header.top .ddm{transition:none}}
 
