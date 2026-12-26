@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-26",
   "jobs": [
     {
       "id": "bel-gad-te-2026-12",
@@ -42,7 +42,7 @@
       "freshers": false,
       "apply": "https://bel-india.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-23"
+      "verified": "2026-12-26"
     },
     {
       "id": "drdo-cabs-jrf-2027-01",
@@ -66,29 +66,6 @@
       "freshers": true,
       "apply": "https://www.drdo.gov.in/drdo/careers",
       "added": "2026-12-13",
-      "verified": "2026-12-22"
-    },
-    {
-      "id": "iaf-afcat-01-2027",
-      "org": "Indian Air Force",
-      "title": "AFCAT 01/2027: Flying, Ground Duty (Technical) and Ground Duty (Non-Technical)",
-      "cat": "defence",
-      "posts": 284,
-      "who": "Graduates can apply; engineering graduates can join the Ground Duty (Technical) branch. See the notice for branches, marks and age limits.",
-      "branches": [
-        "Aeronautical",
-        "Mechanical",
-        "Electronics",
-        "Engineering"
-      ],
-      "location": "All India",
-      "opens": "2026-11-12",
-      "closes": "2026-12-18",
-      "event": "Last date extended from 11 Dec to 18 Dec 2026. Online exam on 31 January 2027.",
-      "pay": "Commissioned officer (Flying Officer)",
-      "freshers": true,
-      "apply": "https://afcat.edcil.co.in/",
-      "added": "2026-12-14",
       "verified": "2026-12-22"
     },
     {
@@ -258,12 +235,14 @@
       "title": "Kalpana Fellowship and open applications for freshers (rolling)",
       "cat": "startup",
       "posts": 0,
-      "who": "Final-year students and B.Tech/M.Tech graduates within 2 years of finishing; Indian nationals. Other roles need experience.",
+      "who": "Kalpana Fellowship: final-year B.Tech/M.Tech/PhD students or graduates within 2 years of finishing, with no work experience; Indian nationals only. Other roles need experience.",
       "branches": [
         "Aerospace",
+        "Aeronautical",
         "Mechanical",
         "Electronics",
-        "Computer Science"
+        "Electrical",
+        "Chemical"
       ],
       "location": "Hyderabad, Telangana",
       "opens": "",
@@ -273,7 +252,7 @@
       "freshers": true,
       "apply": "https://skyroot.in/careers",
       "added": "2026-12-13",
-      "verified": "2026-12-14"
+      "verified": "2026-12-26"
     },
     {
       "id": "iitm-ae-pe-config-255-2026",
@@ -369,7 +348,7 @@
       "apply": "https://careers.bhel.in/",
       "notice": "https://careers.bhel.in/et_st_2027/ET%20Detailed%20AD%202026.pdf",
       "added": "2026-12-17",
-      "verified": "2026-12-17"
+      "verified": "2026-12-26"
     },
     {
       "id": "isro-nesac-pa1-uav-2027-01",
@@ -394,34 +373,7 @@
       "apply": "https://www.isro.gov.in/NESACRecruitment25.html",
       "notice": "https://www.isro.gov.in/media_isro/pdf/recruitmentNotice/2026/Dec/AdvertisementNESAC_15122026.pdf",
       "added": "2026-12-17",
-      "verified": "2026-12-24"
-    },
-    {
-      "id": "drdo-nstl-appr-2026-12",
-      "org": "DRDO Naval Science and Technological Laboratory (NSTL), Visakhapatnam",
-      "title": "Graduate Apprentices (incl. Mechanical), plus Diploma and ITI apprentices",
-      "cat": "internship",
-      "posts": 42,
-      "who": "B.E./B.Tech passed in 2023 to 2026 as a regular student, registered on NATS 2.0; age 18 to 35; postgraduates and those with over one year of experience not eligible. 18 graduate seats across branches.",
-      "branches": [
-        "Mechanical",
-        "Naval Architecture",
-        "Electronics",
-        "Electrical",
-        "Computer Science",
-        "Chemical",
-        "Civil"
-      ],
-      "location": "Visakhapatnam, Andhra Pradesh",
-      "opens": "2026-12-02",
-      "closes": "2026-12-18",
-      "event": "One-year apprenticeship. Apply online only through the NATS portal. Advt. NSTL/ESTT/GAD/003/APPREN/OCT/2026",
-      "pay": "Apprentice stipend as per government norms",
-      "freshers": true,
-      "apply": "https://nats.education.gov.in/",
-      "notice": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/nstl-visakhapatnam-invites-application-apprenticeship-training",
-      "added": "2026-12-17",
-      "verified": "2026-12-17"
+      "verified": "2026-12-26"
     },
     {
       "id": "iith-mae-pa1-uav-2026-12",
@@ -470,7 +422,7 @@
       "apply": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/hemrl-pune-invites-application-paid-internships-pursuing-engineering-science",
       "notice": "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/advtHEMRL17122026.pdf",
       "added": "2026-12-20",
-      "verified": "2026-12-24"
+      "verified": "2026-12-26"
     },
     {
       "id": "barc-oces-dgfs-2027",
@@ -538,7 +490,7 @@
       "apply": "https://bel-india.in/job-notifications/",
       "notice": "https://bel-india.in/wp-content/uploads/2026/12/FINAL_2026-27_GAPP-Advt.pdf",
       "added": "2026-12-23",
-      "verified": "2026-12-23"
+      "verified": "2026-12-26"
     },
     {
       "id": "iitkgp-ae-jrf-tcc-2027-01",
