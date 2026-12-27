@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "jobs": [
     {
       "id": "bel-gad-te-2026-12",
@@ -42,7 +42,7 @@
       "freshers": false,
       "apply": "https://bel-india.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-26"
+      "verified": "2026-12-27"
     },
     {
       "id": "drdo-cabs-jrf-2027-01",
@@ -82,14 +82,14 @@
         "Engineering"
       ],
       "location": "All India",
-      "opens": "2026-12-14",
-      "closes": "2026-12-27",
-      "event": "Stage-I exam (CGCAT) on 16 January 2027 (tentative)",
+      "opens": "2026-12-21",
+      "closes": "2027-01-03",
+      "event": "Registration revised on the official portal: 21 Dec 2026 to 3 Jan 2027. Stage-I exam (CGCAT) on 16 January 2027 (tentative)",
       "pay": "Group A gazetted officer",
       "freshers": true,
       "apply": "https://joinindiancoastguard.cdac.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-22"
+      "verified": "2026-12-27"
     },
     {
       "id": "iitkgp-ae-jrf-blr-2026",
@@ -373,7 +373,7 @@
       "apply": "https://www.isro.gov.in/NESACRecruitment25.html",
       "notice": "https://www.isro.gov.in/media_isro/pdf/recruitmentNotice/2026/Dec/AdvertisementNESAC_15122026.pdf",
       "added": "2026-12-17",
-      "verified": "2026-12-26"
+      "verified": "2026-12-27"
     },
     {
       "id": "iith-mae-pa1-uav-2026-12",
@@ -538,6 +538,29 @@
       "notice": "https://erp.iitkgp.ac.in/SricWeb/showAdvtFilePdf.htm?ref_no=IIT/SRIC/R/DHB/2026/102",
       "added": "2026-12-24",
       "verified": "2026-12-24"
+    },
+    {
+      "id": "iitr-mie-jrf-buffet-2027-01",
+      "org": "IIT Roorkee, Department of Mechanical and Industrial Engineering",
+      "title": "Junior Research Fellow (JRF): aeroelastic analysis and control of shock buffeting in combat aircraft vertical tails",
+      "cat": "research",
+      "posts": 1,
+      "who": "Graduate or postgraduate degree in Mechanical, Industrial, Aerospace or a closely related branch with a valid GATE score; Indian nationals only. CAD, open-source CFD and data analysis skills are a plus.",
+      "branches": [
+        "Mechanical",
+        "Aerospace",
+        "Industrial"
+      ],
+      "location": "IIT Roorkee, Uttarakhand",
+      "opens": "2026-12-22",
+      "closes": "2027-01-03",
+      "event": "Apply by email (CV and certificates) to the PI as given in the advert, by 11:59 pm on 3 Jan 2027. ANRF funded project, 2 years. No TA/DA for interview.",
+      "pay": "₹37,000 per month plus HRA",
+      "freshers": true,
+      "apply": "https://iitr.ac.in/Careers/static/Project_Jobs/MI/2026/adv24122026.pdf",
+      "notice": "https://iitr.ac.in/Careers/static/Project_Jobs/MI/2026/adv24122026.pdf",
+      "added": "2026-12-27",
+      "verified": "2026-12-27"
     }
   ],
   "watch": [
