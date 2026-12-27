@@ -335,8 +335,8 @@ main.wrap{margin-top:-30px;position:relative;z-index:2}
 <script src="aerolab-core.js?v=5fef45eb"></script>
 <script src="aerolab-ref.js?v=01db889a"></script>
 <script src="labsound.js?v=07ffca04" defer></script>
-<script src="labrecord.js?v=00808a1f" defer></script>
-<script src="aerolab.js?v=5738551a"></script>
+<script src="labrecord.js?v=14c20d9d" defer></script>
+<script src="aerolab.js?v=ef560c44"></script>
 <script src="wt-explore.js?v=e319eebf"></script>
 <script>!function(){var e=[].slice.call(document.querySelectorAll(".mode [role=tab]")),t={lab:document.getElementById("paneLab"),free:document.getElementById("paneFree")};function a(a,n){if(t[a]||(a="lab"),Object.keys(t).forEach(function(e){t[e].hidden=e!==a,t[e].classList.toggle("in",e===a&&!!n)}),e.forEach(function(e){var t=e.dataset.m===a;e.setAttribute("aria-selected",t),e.tabIndex=t?0:-1}),n){var o="free"===a?"#free":location.hash&&"#free"!==location.hash?location.hash:"";try{history.replaceState(null,"",location.pathname+location.search+o)}catch(e){}window.VLabFX&&VLabFX.sound.play&&VLabFX.sound.play("select")}requestAnimationFrame(function(){dispatchEvent(new Event("resize")),window.LabFX&&LabFX.scan(),window.WT3D&&WT3D.size&&WT3D.size()})}e.forEach(function(t,n){t.addEventListener("click",function(){a(t.dataset.m,!0)}),t.addEventListener("keydown",function(t){if("ArrowRight"===t.key||"ArrowLeft"===t.key){var o=e[(n+("ArrowRight"===t.key?1:e.length-1))%e.length];o.focus(),a(o.dataset.m,!0)}})}),window.WindLab={show:a},a("#free"===location.hash||/[?&]naca=/.test(location.search)?"free":"lab",!1),addEventListener("hashchange",function(){"#free"===location.hash&&a("free",!1)})}();</script>
 <script type="module" src="wt3d.js?v=d393accc"></script>

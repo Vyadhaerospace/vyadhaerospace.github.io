@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Virtual Labs for Colleges: Aerospace and Mechanical Experiments in the Browser | Vyadh Aerospace</title>
-<meta name="description" content="Virtual aerospace and mechanical engineering labs for your department: 22 experiments in aerodynamics, propulsion, CFD, structures, vibration, heat transfer and flight mechanics. No install, runs on any lab PC, lab records for every student. Ask for a department licence.">
+<meta name="description" content="Virtual aerospace and mechanical engineering labs for your department: 30 experiments in aerodynamics, propulsion, structures, vibration, heat transfer and flight mechanics. Own readings for every roll number, answer sheets and manuals for faculty.">
 <link rel="canonical" href="https://vyadhaerospace.online/virtual-labs-for-colleges.html">
 <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="site.css?v=7fd5f29c">
 <meta property="og:title" content="Virtual labs for your department | Vyadh Aerospace"><meta property="og:image" content="https://vyadhaerospace.online/og.png">
@@ -20,6 +20,8 @@ main.wrap{margin-top:-30px;position:relative;z-index:2}
 .ex a{color:var(--accent)}.ex td.o{color:var(--mute);font-size:13.5px}
 .gets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .gets div{border:1px solid var(--line);border-radius:12px;padding:16px 18px}.gets h3{font-size:16px;font-weight:500;margin-bottom:6px}.gets p{color:var(--mute);font-size:14.5px;line-height:1.6}
+.gets .full{grid-column:1/-1}.more{color:var(--mute);font-size:14.5px;line-height:1.6;margin-top:14px}.more b{color:var(--ink);font-weight:500}.more a{color:var(--accent)}.ex.sm td{font-variant-numeric:tabular-nums}.ex.sm td:first-child{color:var(--ink);width:auto}
+.price{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:stretch}.pr-num{font-size:40px;font-weight:500;color:var(--ink);margin:6px 0 8px;line-height:1.1}.pr-num span{display:block;font-size:15px;font-weight:400;color:var(--mute);margin-top:4px}.pr-note,.pr-trial p{color:var(--mute);font-size:14.5px;line-height:1.6}.pr-trial{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:#22272E;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.pr-trial h3{font-size:17px;font-weight:500}.pr-trial .btn{margin-top:auto}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
 .steps div{border:1px solid var(--line);border-radius:12px;padding:16px 18px;position:relative}.steps div::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:14px;margin-bottom:8px}
 .steps h3{font-size:16px;font-weight:500;margin-bottom:4px}.steps p{color:var(--mute);font-size:14.5px;line-height:1.6}
@@ -29,7 +31,7 @@ main.wrap{margin-top:-30px;position:relative;z-index:2}
 .faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.faq div{border:1px solid var(--line);border-radius:12px;padding:16px 18px}.faq h3{font-size:16px;font-weight:500;margin-bottom:6px}.faq p{color:var(--mute);font-size:14.5px;line-height:1.6}
 .tw{overflow-x:auto}
 @media (max-width:1000px){.why{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:700px){.why,.gets,.faq{grid-template-columns:minmax(0,1fr)}.ex td.o{display:none}.ex thead th:last-child{display:none}.ex tr.grp th{display:table-cell}.box{padding:18px 16px}}
+@media (max-width:700px){.price,.why,.gets,.faq{grid-template-columns:minmax(0,1fr)}.ex td.o{display:none}.ex:not(.sm) thead th:last-child{display:none}.ex tr.grp th{display:table-cell}.box{padding:18px 16px}}
 </style>
 </head>
 <body>
@@ -37,70 +39,83 @@ main.wrap{margin-top:-30px;position:relative;z-index:2}
 <section class="pagehead"><div class="wrap">
   <p class="kicker">For colleges and departments</p>
   <h1>Virtual labs for your aerospace and mechanical department</h1>
-  <p>Twenty-two experiments that run in any browser, on lab PCs, laptops or phones. Real solvers and exact theory, checked against published data, with a lab record for every student. One licence covers the whole department. <a href="virtual-labs-comparison.html" style="color:var(--accent)">See how they compare with Virtual Labs</a>.</p>
+  <p>30 experiments that run in any browser, on lab PCs, laptops or phones. Every roll number gets its own readings, and faculty get the answers for the whole class. One licence covers the department. <a href="virtual-labs-comparison.html" style="color:var(--accent)">See how they compare with Virtual Labs</a>.</p>
 </div></section>
 <main class="wrap">
  <section class="box" aria-label="Why departments use them">
   <div class="why">
-   <div><b>Nothing to install</b><p>Students open a link. No licence server, no admin rights, no lab booking. Works on the slowest lab PC.</p></div>
+   <div><b>Nothing to install</b><p>Students open a link. No licence server, no admin rights, no lab booking. Works on ordinary lab PCs.</p></div>
    <div><b>Physics you can check</b><p>Every lab has an &ldquo;under the hood&rdquo; section with its equations, solver and the published data it was checked against.</p></div>
-   <div><b>A record for each student</b><p>Each run gives a lab record PDF: aim, theory, observations table, figures, calculations, result and viva questions.</p></div>
+   <div><b>Own readings for each student</b><p>The roll number sets the specimen and the instrument errors, so readings copied from a friend do not fit.</p></div>
    <div><b>Experiments that a hall cannot hold</b><p>Supersonic inlets, detonation cells, rocket engines and orbits, next to the classics: airfoils, trusses, fins and vibration.</p></div>
   </div>
  </section>
 
  <section class="box" aria-label="Experiments">
-  <h2>Experiments, by course</h2>
-  <p class="lead">Mapped to the experiments most B.Tech aerospace and mechanical syllabi ask for. Each link opens the lab for that experiment.</p>
+  <h2>30 experiments, by course</h2>
+  <p class="lead">Students take readings by roll number, work out the results themselves, and the lab checks their answers.</p>
   <div class="tw"><table class="ex">
-   <thead><tr><th></th><th>Experiment</th><th>Lab</th><th>Students measure</th></tr></thead>
-   <tbody>
-    <tr class="grp"><th colspan="4">Aerodynamics</th></tr>
-    <tr><td>1</td><td>Pressure distribution over a symmetric and a cambered airfoil</td><td><a href="wind-tunnel.html">Wind tunnel lab</a></td><td class="o">C<sub>p</sub> on both surfaces, lift from the pressure</td></tr>
-    <tr><td>2</td><td>Lift, drag and stall of an airfoil</td><td><a href="wind-tunnel.html">Wind tunnel lab</a></td><td class="o">C<sub>L</sub>&ndash;&alpha; curve, drag polar, stall angle</td></tr>
-    <tr><td>3</td><td>Flow past a circular cylinder and vortex shedding</td><td><a href="cfd-simulator.html">Flow Studio</a></td><td class="o">Wake, shedding, effect of Reynolds number</td></tr>
-    <tr><td>4</td><td>Wing design and neutral point by the vortex lattice method</td><td><a href="aircraft-cad.html">Aircraft CAD</a></td><td class="o">Span loading, C<sub>L&alpha;</sub>, Oswald factor, static margin</td></tr>
-   </tbody>
-   <tbody>
-    <tr class="grp"><th colspan="4">Propulsion and gas dynamics</th></tr>
-    <tr><td>5</td><td>Performance of a turbojet and a turbofan</td><td><a href="jet-engine-simulator.html">Jet engine lab</a></td><td class="o">Station temperatures and pressures, thrust, TSFC</td></tr>
-    <tr><td>6</td><td>Theoretical performance of rocket propellants</td><td><a href="rocket-propellant-calculator.html">Propellant calculator</a></td><td class="o">T<sub>c</sub>, c*, C<sub>F</sub>, I<sub>sp</sub> against O/F</td></tr>
-    <tr><td>7</td><td>Hybrid rocket motor: regression and thrust</td><td><a href="hybrid-rocket-lab.html">Hybrid rocket lab</a></td><td class="o">Port growth, O/F shift, thrust curve</td></tr>
-    <tr><td>8</td><td>Nozzle performance with altitude: bell and aerospike</td><td><a href="aerospike-nozzle-lab.html">Aerospike lab</a></td><td class="o">Thrust and I<sub>sp</sub> from sea level to vacuum</td></tr>
-    <tr><td>9</td><td>Supersonic inlet: shocks, recovery and off-design operation</td><td><a href="supersonic-inlet.html">Supersonic inlet lab</a></td><td class="o">Shock angles, total pressure recovery, spillage</td></tr>
-    <tr><td>10</td><td>Deflagration to detonation and detonation cells</td><td><a href="ddt-lab.html">DDT lab</a></td><td class="o">Onset of detonation, CJ speed, cell width</td></tr>
-   </tbody>
-   <tbody>
-    <tr class="grp"><th colspan="4">CFD</th></tr>
-    <tr><td>11</td><td>Lid-driven cavity and validation against Ghia et al.</td><td><a href="cfd-lab.html">CFD cavity lab</a></td><td class="o">Residuals, centre-line velocity, grid study</td></tr>
-    <tr><td>12</td><td>Mesh generation for an airfoil and an OpenFOAM case</td><td><a href="airfoil-cfd.html">Airfoil CFD Studio</a></td><td class="o">y<sup>+</sup>, first-cell height, mesh quality</td></tr>
-    <tr><td>13</td><td>Post-processing a CFD result</td><td><a href="cfd-results-viewer.html">CFD results viewer</a></td><td class="o">Contours, slices, a profile along a line</td></tr>
-   </tbody>
-   <tbody>
-    <tr class="grp"><th colspan="4">Structures, vibration and heat transfer</th></tr>
-    <tr><td>14</td><td>Member forces and buckling in a truss</td><td><a href="truss-lab.html">Truss lab</a></td><td class="o">Tension and compression, deflection, Euler load</td></tr>
-    <tr><td>15</td><td>Laminate stiffness and ply failure</td><td><a href="composites-lab.html">Composites lab</a></td><td class="o">ABD matrix, Tsai-Wu index, first-ply failure</td></tr>
-    <tr><td>16</td><td>Free, forced and absorbed vibration</td><td><a href="vibration-lab.html">Vibration lab</a></td><td class="o">Natural frequency, damping, resonance, absorber</td></tr>
-    <tr><td>17</td><td>Heat transfer from fins and in heat exchangers</td><td><a href="heat-transfer-lab.html">Heat transfer lab</a></td><td class="o">Fin efficiency, effectiveness, LMTD</td></tr>
-   </tbody>
-   <tbody>
-    <tr class="grp"><th colspan="4">Flight mechanics, space and design</th></tr>
-    <tr><td>18</td><td>Longitudinal dynamic stability</td><td><a href="flight-dynamics-lab.html">Flight dynamics lab</a></td><td class="o">Short-period and phugoid frequency and damping</td></tr>
-    <tr><td>19</td><td>Model rocket stability and trajectory</td><td><a href="rocket-lab.html">Model rocket lab</a></td><td class="o">CG, CP, static margin, apogee</td></tr>
-    <tr><td>20</td><td>Orbits, ground tracks and Hohmann transfer</td><td><a href="orbit-lab.html">Orbit lab</a></td><td class="o">Period, ground track, transfer &Delta;v</td></tr>
-    <tr><td>21</td><td>Sizing a multirotor drone</td><td><a href="drone-design.html">Drone design</a></td><td class="o">Thrust to weight, current, endurance</td></tr>
-    <tr><td>22</td><td>Tracking the International Space Station</td><td><a href="space-station.html">Space station tracker</a></td><td class="o">Orbit, passes over the campus</td></tr>
-   </tbody>
+   <thead><tr><th></th><th>Experiment</th><th>Lab</th><th>Students find</th></tr></thead>
+   <tbody><tr class="grp"><th colspan="4">Aerodynamics and CFD</th></tr>
+<tr><td>1</td><td>Calibration of the subsonic wind tunnel</td><td><a href="wind-tunnel.html">Wind tunnel lab</a></td><td class="o">Air speed against fan frequency, calibration constant</td></tr>
+<tr><td>2</td><td>Pressure distribution over a circular cylinder</td><td><a href="wind-tunnel.html">Wind tunnel lab</a></td><td class="o">Cp around the cylinder, pressure drag with blockage correction</td></tr>
+<tr><td>3</td><td>Pressure distribution over a symmetric airfoil (NACA 0012)</td><td><a href="wind-tunnel.html">Wind tunnel lab</a></td><td class="o">Cp on 23 taps, normal force and lift coefficient</td></tr>
+<tr><td>4</td><td>Pressure distribution over a cambered airfoil (NACA 4412)</td><td><a href="wind-tunnel.html">Wind tunnel lab</a></td><td class="o">Cp on both surfaces, lift against thin-airfoil theory</td></tr>
+<tr><td>5</td><td>Force measurement with a wind tunnel balance</td><td><a href="wind-tunnel.html">Wind tunnel lab</a></td><td class="o">Lift, drag and moment coefficients, support tare</td></tr>
+<tr><td>6</td><td>Drag from a wake survey with a pitot rake</td><td><a href="wind-tunnel.html">Wind tunnel lab</a></td><td class="o">Wake profile, drag from the momentum deficit</td></tr>
+<tr><td>7</td><td>Boundary layer over a flat plate</td><td><a href="wind-tunnel.html">Wind tunnel lab</a></td><td class="o">Displacement and momentum thickness, shape factor</td></tr>
+<tr><td>8</td><td>Oblique shocks on a wedge: shock angle and surface pressure</td><td><a href="supersonic-inlet.html">Supersonic inlet lab</a></td><td class="o">Shock angle, pressure ratio, Mach number three ways</td></tr>
+<tr><td>9</td><td>Calibration of a supersonic test section with a pitot probe</td><td><a href="supersonic-inlet.html">Supersonic inlet lab</a></td><td class="o">Mach number along the test section</td></tr>
+</tbody>
+<tbody><tr class="grp"><th colspan="4">Propulsion</th></tr>
+<tr><td>10</td><td>Performance test of a small turbojet engine</td><td><a href="jet-engine-simulator.html">Jet engine lab</a></td><td class="o">Air flow, compressor efficiency, TSFC, thermal efficiency</td></tr>
+<tr><td>11</td><td>Pressure distribution and choking in a convergent-divergent nozzle</td><td><a href="aerospike-nozzle-lab.html">Nozzle lab</a></td><td class="o">Choked mass flow, discharge coefficient, shock position</td></tr>
+<tr><td>12</td><td>Static firing of a hybrid rocket motor and its regression-rate law</td><td><a href="hybrid-rocket-lab.html">Hybrid rocket lab</a></td><td class="o">Total and specific impulse, c*, regression-rate law</td></tr>
+<tr><td>13</td><td>Static test of a solid rocket motor: thrust curve and impulse</td><td><a href="rocket-lab.html">Model rocket lab</a></td><td class="o">Thrust curve, total impulse, delay time</td></tr>
+<tr><td>14</td><td>Flame acceleration and deflagration-to-detonation transition in an obstructed tube</td><td><a href="ddt-lab.html">DDT lab</a></td><td class="o">Flame speed along the tube, run-up distance to detonation</td></tr>
+</tbody>
+<tbody><tr class="grp"><th colspan="4">Structures and heat</th></tr>
+<tr><td>15</td><td>Deflection of a beam: Young’s modulus and Maxwell’s reciprocal theorem</td><td><a href="aircraft-structures-lab.html">Aircraft structures lab</a></td><td class="o">Young’s modulus, Maxwell’s reciprocal theorem</td></tr>
+<tr><td>16</td><td>Buckling of struts: Euler load and the Southwell plot</td><td><a href="aircraft-structures-lab.html">Aircraft structures lab</a></td><td class="o">Critical load by the Southwell plot, initial bow</td></tr>
+<tr><td>17</td><td>Unsymmetrical bending of a cantilever angle section</td><td><a href="aircraft-structures-lab.html">Aircraft structures lab</a></td><td class="o">Horizontal and vertical deflection, direction of bending</td></tr>
+<tr><td>18</td><td>Shear centre of an open channel section</td><td><a href="aircraft-structures-lab.html">Aircraft structures lab</a></td><td class="o">Twist against load position, shear centre</td></tr>
+<tr><td>19</td><td>Wagner beam: the tension-field web</td><td><a href="aircraft-structures-lab.html">Aircraft structures lab</a></td><td class="o">Principal strain and direction, stiffener stress</td></tr>
+<tr><td>20</td><td>Forces in the members of a pin-jointed truss</td><td><a href="truss-lab.html">Truss analysis lab</a></td><td class="o">Member forces from strain, method of joints</td></tr>
+<tr><td>21</td><td>Tensile test of a composite laminate</td><td><a href="composites-lab.html">Composites lab</a></td><td class="o">Modulus, Poisson’s ratio, strength against lamination theory</td></tr>
+<tr><td>22</td><td>Natural frequency of a spring-mass system and the effective mass of the spring</td><td><a href="vibration-lab.html">Vibration lab</a></td><td class="o">Static and dynamic stiffness, effective spring mass</td></tr>
+<tr><td>23</td><td>Damped free vibration: logarithmic decrement and damping ratio</td><td><a href="vibration-lab.html">Vibration lab</a></td><td class="o">Logarithmic decrement, damping ratio, damped frequency</td></tr>
+<tr><td>24</td><td>Forced vibration by a rotating unbalance: resonance and the half-power bandwidth</td><td><a href="vibration-lab.html">Vibration lab</a></td><td class="o">Resonance curve, half-power bandwidth, damping</td></tr>
+<tr><td>25</td><td>Heat transfer from a pin fin in natural and forced convection</td><td><a href="heat-transfer-lab.html">Heat transfer lab</a></td><td class="o">Heat transfer coefficient, fin efficiency</td></tr>
+<tr><td>26</td><td>Double-pipe heat exchanger in parallel and counter flow</td><td><a href="heat-transfer-lab.html">Heat transfer lab</a></td><td class="o">LMTD, overall coefficient, effectiveness</td></tr>
+</tbody>
+<tbody><tr class="grp"><th colspan="4">Flight, space and design</th></tr>
+<tr><td>27</td><td>Stick-fixed neutral point from elevator angles to trim</td><td><a href="flight-dynamics-lab.html">Flight dynamics lab</a></td><td class="o">Trim curves, neutral point, static margin</td></tr>
+<tr><td>28</td><td>Orbital period, altitude and Earth’s gravitational parameter from satellite tracking</td><td><a href="orbit-lab.html">Orbit lab</a></td><td class="o">Period, altitude, Earth’s gravitational parameter</td></tr>
+<tr><td>29</td><td>Weighing an aircraft and its weight-and-balance calculation</td><td><a href="aircraft-cad.html">Aircraft CAD</a></td><td class="o">Empty weight, CG in % MAC, take-off CG</td></tr>
+<tr><td>30</td><td>Static performance of a propeller and motor on a thrust stand</td><td><a href="drone-design.html">Drone design studio</a></td><td class="o">Thrust coefficient, figure of merit, motor efficiency</td></tr>
+</tbody>
   </table></div>
+  <p class="more"><b>Also open to every class,</b> for projects and demonstrations: <a href="airfoil-cfd.html">Airfoil CFD Studio</a>, <a href="cfd-lab.html">CFD cavity lab</a>, <a href="cfd-simulator.html">Flow Studio</a>, <a href="cfd-results-viewer.html">CFD results viewer</a>, <a href="rocket-propellant-calculator.html">propellant performance</a> and the <a href="space-station.html">space station tracker</a>.</p>
+ </section>
+
+ <section class="box" aria-label="Faculty page">
+  <h2>Check a whole class from one page</h2>
+  <p class="lead">Faculty paste the roll list, choose the experiment and get every student&rsquo;s correct answers, as a table, a spreadsheet or a PDF. One click gives the full expected record of a student.</p>
+  <div class="tw"><table class="ex sm">
+   <thead><tr><th>Roll number</th><th>Column &Delta;l<sub>q</sub> (mm)</th><th>Air density (kg/m&sup3;)</th><th>Air speed (m/s)</th><th>Calibration constant k</th></tr></thead>
+   <tbody><tr><td>21BAE042</td><td>97.00</td><td>1.1422</td><td>28.78</td><td>1.021</td></tr><tr><td>21BAE043</td><td>92.00</td><td>1.1552</td><td>27.88</td><td>1.057</td></tr><tr><td>21BAE044</td><td>96.00</td><td>1.1652</td><td>28.36</td><td>1.021</td></tr></tbody>
+  </table></div>
+  <p class="more">Part of the answer sheet for the wind tunnel calibration at 35 Hz. Type one of these roll numbers in the <a href="wind-tunnel.html">wind tunnel lab</a> to see the same readings.</p>
  </section>
 
  <section class="box" aria-label="What the department gets">
   <h2>What a department licence includes</h2>
   <div class="gets">
-   <div><h3>Lab records for every student</h3><p>Clean lab record PDFs in every lab, for all students of the department, through one activation link that you share with the class.</p></div>
-   <div><h3>Instructor lab manuals</h3><p>For each experiment you choose: aim, theory, set-up in the lab, the readings to take, sample results and viva questions with answers.</p></div>
+   <div><h3>Lab records for every student</h3><p>Clean lab record PDFs in every lab, for all students of the department, through one class link that you share. The college name is on every record.</p></div>
+   <div><h3>Answer sheets by roll number</h3><p>The correct answers and the accepted range for every student in the class, for any experiment and settings you choose.</p></div>
+   <div><h3>Instructor manuals</h3><p>One PDF for the experiments you choose: aim, theory, settings, procedure, sample readings with graphs, worked calculation, marking answers and viva questions.</p></div>
    <div><h3>An onboarding session</h3><p>A live online session for faculty and students: how the labs work, how to run each experiment, and how to read the &ldquo;under the hood&rdquo; checks.</p></div>
-   <div><h3>Experiments on request</h3><p>Need an experiment from your syllabus that is not on the list? Tell us; we add new labs every month and prioritise what departments ask for.</p></div>
+   <div class="full"><h3>Experiments on request</h3><p>Need an experiment from your syllabus that is not on the list? Tell us; we add new labs every month and prioritise what departments ask for.</p></div>
   </div>
  </section>
 
@@ -108,8 +123,8 @@ main.wrap{margin-top:-30px;position:relative;z-index:2}
   <h2>How it works</h2>
   <div class="steps">
    <div><h3>Tell us your syllabus</h3><p>Send the lab course list and the number of students. We map each experiment to a lab and send a quote.</p></div>
-   <div><h3>Get set up</h3><p>You receive the activation link, the lab manuals and a date for the onboarding session.</p></div>
-   <div><h3>Run it in lab hours</h3><p>Students open the experiment, take readings and download their lab record. Faculty check the records like any other.</p></div>
+   <div><h3>Get set up</h3><p>You receive the class link, your faculty page and a date for the onboarding session.</p></div>
+   <div><h3>Run it in lab hours</h3><p>Students open the experiment, take readings and download their lab record. Faculty check them against the answer sheet.</p></div>
   </div>
  </section>
 
@@ -119,10 +134,10 @@ main.wrap{margin-top:-30px;position:relative;z-index:2}
  <section class="box" aria-label="Questions">
   <h2>Questions</h2>
   <div class="faq">
-   <div><h3>Do the labs replace our physical labs?</h3><p>No. They add experiments that a hall cannot hold, prepare students before the real test, and keep a lab going when equipment is down. Many departments run both.</p></div>
+   <div><h3>Do the labs replace our physical labs?</h3><p>No. They add experiments that a hall cannot hold, prepare students before the real test, and keep a lab going when equipment is down. A department can run both.</p></div>
    <div><h3>Can students use them at home?</h3><p>Yes. Everything runs in the browser, on laptops and phones, so students can repeat an experiment for the record or before the viva.</p></div>
    <div><h3>How do we know the results are right?</h3><p>Each lab lists its method and the data it was checked against, for example Ghia et al. for the cavity, NASA wind-tunnel data for airfoils and Cantera for rocket propellants.</p></div>
-   <div><h3>Is the free version enough to try?</h3><p>Yes. Every lab is free to use. The licence adds clean lab records for all students, the instructor manuals and the onboarding session.</p></div>
+   <div><h3>Is the free version enough to try?</h3><p>Yes. Every lab is free to use. The licence adds clean lab records for all students, the answer sheets, the instructor manuals and the onboarding session.</p></div>
   </div>
  </section>
 </main>
