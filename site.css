@@ -230,3 +230,8 @@ header.top.hasm.open .ddm.w4{width:auto;padding:0 0 10px}
 header.top.hasm.open nav .ddm a.mgh{color:#918C83;padding:10px 10px 2px;border:0}
 header.top.hasm.open .ddm .mf{border-top-color:rgba(255,255,255,0.08)}
 header.top.hasm.open nav .ddm .mf a{color:#F2C27A;border:0;padding:6px 0}
+
+@media (max-width:1040px){:is(.lab,.cad):not(.lfx-fs)>aside.panel~section:not(#res):not([hidden]){display:contents}
+:is(.lab,.cad):not(.lfx-fs)>aside.panel{order:1}
+:is(.lab,.cad):not(.lfx-fs)>aside.panel~section:not(#res)>*{order:2;min-width:0;margin-top:0;margin-bottom:0}
+:is(.lab,.cad):not(.lfx-fs)>aside.panel~section:not(#res)>:is(.stage,.stage+.out,.stage+.warn){order:0}}
