@@ -1,29 +1,6 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "jobs": [
-    {
-      "id": "bel-gad-te-2026-12",
-      "org": "Bharat Electronics Limited (BEL), Ghaziabad",
-      "title": "Trainee Engineer-I and Trainee Officer-I",
-      "cat": "psu",
-      "posts": 155,
-      "who": "B.E./B.Tech in the notified disciplines (engineers), plus Trainee Officer posts for Finance, HR and others. No experience needed.",
-      "branches": [
-        "Mechanical",
-        "Electronics",
-        "Electrical",
-        "Computer Science"
-      ],
-      "location": "Ghaziabad, Uttar Pradesh",
-      "opens": "2026-12-10",
-      "closes": "2026-12-20",
-      "event": "Written test on 27 December 2026",
-      "pay": "Temporary trainee posts (see notice for pay)",
-      "freshers": true,
-      "apply": "https://bel-india.in/",
-      "added": "2026-12-13",
-      "verified": "2026-12-20"
-    },
     {
       "id": "bel-sae-2026-12",
       "org": "Bharat Electronics Limited (BEL)",
@@ -42,7 +19,7 @@
       "freshers": false,
       "apply": "https://bel-india.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-27"
+      "verified": "2026-12-28"
     },
     {
       "id": "drdo-cabs-jrf-2027-01",
@@ -89,7 +66,7 @@
       "freshers": true,
       "apply": "https://joinindiancoastguard.cdac.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-27"
+      "verified": "2026-12-28"
     },
     {
       "id": "iitkgp-ae-jrf-blr-2026",
@@ -183,7 +160,7 @@
       "apply": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/chess-hyderabad-invite-applications-engagement-diploma-and-graduate-engineers",
       "notice": "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/advtCHESS10122026.pdf",
       "added": "2026-12-15",
-      "verified": "2026-12-24"
+      "verified": "2026-12-28"
     },
     {
       "id": "iitk-me-pe-vibro-2026-12",
@@ -275,7 +252,7 @@
       "apply": "https://icandsr.iitm.ac.in/careers/current-openings",
       "notice": "https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1NDEucGRm",
       "added": "2026-12-16",
-      "verified": "2026-12-24"
+      "verified": "2026-12-28"
     },
     {
       "id": "iitm-ae-pe-gnc-254-2026",
@@ -300,7 +277,7 @@
       "apply": "https://icandsr.iitm.ac.in/careers/current-openings",
       "notice": "https://icandsr.iitm.ac.in/careers_api/document/announcefile?app_no=YW5ub3VuY2VtZW50XzE1NDAucGRm",
       "added": "2026-12-19",
-      "verified": "2026-12-24"
+      "verified": "2026-12-28"
     },
     {
       "id": "midhani-srd-2026-12",
@@ -348,7 +325,7 @@
       "apply": "https://careers.bhel.in/",
       "notice": "https://careers.bhel.in/et_st_2027/ET%20Detailed%20AD%202026.pdf",
       "added": "2026-12-17",
-      "verified": "2026-12-26"
+      "verified": "2026-12-28"
     },
     {
       "id": "isro-nesac-pa1-uav-2027-01",
