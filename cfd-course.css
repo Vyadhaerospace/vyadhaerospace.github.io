@@ -1,0 +1,25 @@
+/* Main page of CFD for engineers */
+.lh{position:relative;min-height:min(640px,82vh);display:grid;align-items:end;overflow:hidden;background:#0C0F13}
+.lh video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lh::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,15,19,.1) 20%,rgba(12,15,19,.72) 55%,#121417)}
+.lh .wrap{position:relative;z-index:1;width:100%;padding-top:180px;padding-bottom:44px}
+.lh h1{font-stretch:112%;font-weight:400;font-size:clamp(38px,6vw,72px);letter-spacing:-.025em;line-height:1.02}
+.lh p{max-width:44em;margin:18px 0 26px;font-size:18px;color:#E4E0D8}
+.lb{display:flex;flex-wrap:wrap;gap:12px}.lb .btn{max-width:100%}
+.ls{padding-top:72px;scroll-margin-top:60px}
+.ls h2{font-weight:500;font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.015em;margin-bottom:10px}
+.ls>p,#ft>p{max-width:46em;color:var(--mute);margin-bottom:20px}
+.md{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px;margin-top:30px}
+.md h3{font-weight:500;font-size:20px;line-height:1.3;padding-bottom:12px;border-bottom:1px solid var(--line2)}
+.md ol{list-style:none}
+.md a{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.35}
+.md a:hover span{color:var(--accent2)}.md a i{font-style:normal;font-size:14px;color:var(--mute);text-align:right;flex:none}.md a.done i{color:#83E2C6}
+.lk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:26px 0 30px}
+.lk img{width:100%;height:auto;display:block;border-radius:6px;background:#0C0F13}.lk figcaption{padding-top:14px;color:var(--mute);max-width:34em}.lk b{color:var(--ink);font-weight:500}
+#ft{max-width:860px}#ft h3{font-weight:500;font-size:22px;line-height:1.4;margin:18px 0;outline:0}#ft .tn{margin:0}
+.tb{height:4px;border-radius:2px;background:var(--line2);margin-top:10px}.tb i{display:block;height:100%;border-radius:2px;background:var(--accent)}
+.to{display:grid;gap:10px}.to label{display:flex;gap:14px;align-items:center;min-height:54px;padding:12px 18px;border:1px solid var(--line2);border-radius:6px;cursor:pointer}.to label:hover{border-color:var(--mute)}.to label:has(:checked){border-color:var(--accent);background:#29241A}.to label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}.to input{flex:none;width:18px;height:18px;accent-color:var(--accent);outline:0}
+.tf{display:flex;justify-content:space-between;gap:12px;margin-top:22px}.tf .btn:disabled{opacity:.45;cursor:not-allowed}
+#ta{max-width:860px}.rh{font-weight:500;font-size:24px;margin:44px 0 0}.rv{padding-left:26px}.rv li{padding:18px 0;border-bottom:1px solid var(--line)}.rv p{margin:0 0 4px}.rv .q{font-weight:500}.rv .x{color:#F0998D}.rv .g{color:#83E2C6}.rv .e{color:var(--mute)}
+#tc:not(:empty){margin-top:40px}
+@media (max-width:760px){.md,.lk{grid-template-columns:minmax(0,1fr)}.lh .wrap{padding-top:220px}.lh p{font-size:17px}.lb .btn{width:100%}.ls{padding-top:56px}}
