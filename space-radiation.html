@@ -15,7 +15,7 @@
 <section class="pagehead"><div class="wrap">
   <p class="kicker">Space Radiation Studio</p>
   <h1>How much radiation will your crew take?</h1>
-  <p>Choose a place, build the wall and add a solar storm. The solver follows every particle type through your wall and into the body, here in your browser, in about a second.</p>
+  <p>Choose a place, build the wall and add a solar storm. The solver follows every particle type through your wall and into the body, here in your browser, in a second or two.</p>
 </div></section>
 <main class="wrap">
 <div class="lab">
@@ -33,7 +33,7 @@
   <select id="preset" aria-label="Example mission"><option value="">Choose a mission</option><option value="iss">Six months on a space station</option><option value="transit">Six month cruise to Mars</option><option value="mars">500 days on Mars</option><option value="moon">Moon base under soil, one year</option><option value="suit">Moon walk caught in a storm</option><option value="shelter">Storm shelter with water walls</option></select>
   <h2>Place and time</h2>
   <div id="f-leo" class="two" hidden><label>Altitude (km)<input type="number" id="alt" min="200" max="35786" value="400"></label><label>Inclination (°)<input type="number" id="inc" min="0" max="98" step="any" value="51.6"></label></div>
-  <div id="f-mars" hidden><label><span>Height above Mars zero level<output id="elo"></output></span><input type="range" id="elev" min="-7" max="8" step="0.5" value="-4"></label></div>
+  <div id="f-mars" hidden><label><span>Height on Mars<output id="elo"></output></span><input type="range" id="elev" min="-7" max="8" step="0.5" value="-4"></label></div>
   <label>Year<select id="year"></select></label><p class="note" id="sun"></p>
   <label>Days there<input type="number" id="days" min="0.1" max="5000" step="any" value="180"></label>
   <label>Solar storm<select id="storm"><option value="">No storm</option><option value="aug72">August 1972, the worst for crews</option><option value="oct89">October 1989, NASA design event</option><option value="sep89">September 1989</option><option value="feb56">February 1956, very fast protons</option><option value="jul00">July 2000</option><option value="own">My own spectrum</option></select></label>
