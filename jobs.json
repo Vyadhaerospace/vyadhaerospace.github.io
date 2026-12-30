@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "jobs": [
     {
       "id": "bel-sae-2026-12",
@@ -43,7 +43,7 @@
       "freshers": true,
       "apply": "https://www.drdo.gov.in/drdo/careers",
       "added": "2026-12-13",
-      "verified": "2026-12-22"
+      "verified": "2026-12-30"
     },
     {
       "id": "icg-ac-2028",
@@ -66,30 +66,7 @@
       "freshers": true,
       "apply": "https://joinindiancoastguard.cdac.in/",
       "added": "2026-12-13",
-      "verified": "2026-12-28"
-    },
-    {
-      "id": "iitkgp-ae-jrf-blr-2026",
-      "org": "IIT Kharagpur, Department of Aerospace Engineering",
-      "title": "Junior Research Fellow (JRF): boron-loaded gel fuel for ramjet propulsion",
-      "cat": "research",
-      "posts": 1,
-      "who": "Engineering graduate or postgraduate with GATE, NET or a similar national test; age up to 28. Experience in combustion, fluid mechanics or thermal sciences preferred.",
-      "branches": [
-        "Aerospace",
-        "Mechanical",
-        "Engineering"
-      ],
-      "location": "Kharagpur, West Bengal",
-      "opens": "",
-      "closes": "2026-12-22",
-      "event": "DRDO (ARDB) funded project, 24 months. Adv. No. IIT/SRIC/R/BLR/2026/103",
-      "pay": "Up to ₹37,000 per month",
-      "freshers": true,
-      "apply": "https://erp.iitkgp.ac.in/SRICStaffRecruitment2/temporaryJobs.htm",
-      "notice": "https://erp.iitkgp.ac.in/SricWeb/showAdvtFilePdf.htm?ref_no=IIT/SRIC/R/BLR/2026/103",
-      "added": "2026-12-14",
-      "verified": "2026-12-14"
+      "verified": "2026-12-30"
     },
     {
       "id": "isro-start-2027",
@@ -136,7 +113,7 @@
       "apply": "https://nats.education.gov.in/",
       "notice": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/arde-pune-invites-online-applications-eligible-graduate-diploma-holders",
       "added": "2026-12-15",
-      "verified": "2026-12-22"
+      "verified": "2026-12-30"
     },
     {
       "id": "drdo-chess-appr-2026-12",
@@ -160,7 +137,7 @@
       "apply": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/chess-hyderabad-invite-applications-engagement-diploma-and-graduate-engineers",
       "notice": "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/advtCHESS10122026.pdf",
       "added": "2026-12-15",
-      "verified": "2026-12-28"
+      "verified": "2026-12-30"
     },
     {
       "id": "iitk-me-pe-vibro-2026-12",
@@ -350,7 +327,7 @@
       "apply": "https://www.isro.gov.in/NESACRecruitment25.html",
       "notice": "https://www.isro.gov.in/media_isro/pdf/recruitmentNotice/2026/Dec/AdvertisementNESAC_15122026.pdf",
       "added": "2026-12-17",
-      "verified": "2026-12-29"
+      "verified": "2026-12-30"
     },
     {
       "id": "iith-mae-pa1-uav-2026-12",
@@ -442,7 +419,7 @@
       "apply": "https://bel-india.in/job-notifications/",
       "notice": "https://bel-india.in/wp-content/uploads/2026/12/Deputy_Engineers_Manager_Supply_chain-FTE-2026-web-advertisement_last_date_extended_30.12.2026.pdf",
       "added": "2026-12-20",
-      "verified": "2026-12-23"
+      "verified": "2026-12-30"
     },
     {
       "id": "bel-chn-appr-2027-01",
@@ -467,7 +444,7 @@
       "apply": "https://bel-india.in/job-notifications/",
       "notice": "https://bel-india.in/wp-content/uploads/2026/12/FINAL_2026-27_GAPP-Advt.pdf",
       "added": "2026-12-23",
-      "verified": "2026-12-29"
+      "verified": "2026-12-30"
     },
     {
       "id": "iitkgp-ae-jrf-tcc-2027-01",
@@ -490,7 +467,7 @@
       "apply": "https://erp.iitkgp.ac.in/SRICStaffRecruitment2/tempJobExternalDetails.htm?ref_no=IIT%2FSRIC%2FR%2FTCC%2F2026%2F102",
       "notice": "https://erp.iitkgp.ac.in/SricWeb/showAdvtFilePdf.htm?ref_no=IIT/SRIC/R/TCC/2026/102",
       "added": "2026-12-24",
-      "verified": "2026-12-24"
+      "verified": "2026-12-30"
     },
     {
       "id": "iitkgp-me-jrf-dhb-2027-01",
@@ -514,7 +491,7 @@
       "apply": "https://erp.iitkgp.ac.in/SRICStaffRecruitment2/tempJobExternalDetails.htm?ref_no=IIT%2FSRIC%2FR%2FDHB%2F2026%2F102",
       "notice": "https://erp.iitkgp.ac.in/SricWeb/showAdvtFilePdf.htm?ref_no=IIT/SRIC/R/DHB/2026/102",
       "added": "2026-12-24",
-      "verified": "2026-12-24"
+      "verified": "2026-12-30"
     },
     {
       "id": "iitr-mie-jrf-buffet-2027-01",
@@ -537,7 +514,28 @@
       "apply": "https://iitr.ac.in/Careers/static/Project_Jobs/MI/2026/adv24122026.pdf",
       "notice": "https://iitr.ac.in/Careers/static/Project_Jobs/MI/2026/adv24122026.pdf",
       "added": "2026-12-27",
-      "verified": "2026-12-29"
+      "verified": "2026-12-30"
+    },
+    {
+      "id": "iia-dae-mech-2027-01",
+      "org": "Indian Institute of Astrophysics (IIA), Bengaluru (Dept. of Science and Technology)",
+      "title": "Design and Analysis Engineer (Mechanical): opto-mechanical design of space instruments",
+      "cat": "research",
+      "posts": 1,
+      "who": "M.E./M.Tech in Mechanical (Design/Manufacturing) with 1 year, or B.E./B.Tech in Mechanical with 3 years, of experience in opto-mechanical design, CAD and FE analysis (NX Nastran, HyperWorks) for space instruments; 60% marks; age up to 35.",
+      "branches": [
+        "Mechanical"
+      ],
+      "location": "Bengaluru, Karnataka",
+      "opens": "2026-12-24",
+      "closes": "2027-01-19",
+      "event": "Walk-in interview on 19 January 2027 at IIA Koramangala campus; register between 9:00 and 10:00 am. Contract post. Advt. IIA/17/2026-27",
+      "pay": "Rs 95,000 per month (consolidated)",
+      "freshers": false,
+      "apply": "https://www.iiap.res.in/iia_jobs/sites/default/files/Design%20Analysis%20Engineer%20Mechanical.pdf",
+      "notice": "https://www.iiap.res.in/iia_jobs/sites/default/files/Design%20Analysis%20Engineer%20Mechanical.pdf",
+      "added": "2026-12-30",
+      "verified": "2026-12-30"
     }
   ],
   "watch": [
