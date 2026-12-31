@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "jobs": [
     {
       "id": "bel-sae-2026-12",
@@ -43,7 +43,7 @@
       "freshers": true,
       "apply": "https://www.drdo.gov.in/drdo/careers",
       "added": "2026-12-13",
-      "verified": "2026-12-30"
+      "verified": "2026-12-31"
     },
     {
       "id": "icg-ac-2028",
@@ -137,7 +137,7 @@
       "apply": "https://www.drdo.gov.in/drdo/en/offerings/vacancies/chess-hyderabad-invite-applications-engagement-diploma-and-graduate-engineers",
       "notice": "https://www.drdo.gov.in/drdo/sites/default/files/vacancy/advtCHESS10122026.pdf",
       "added": "2026-12-15",
-      "verified": "2026-12-30"
+      "verified": "2026-12-31"
     },
     {
       "id": "iitk-me-pe-vibro-2026-12",
@@ -327,7 +327,7 @@
       "apply": "https://www.isro.gov.in/NESACRecruitment25.html",
       "notice": "https://www.isro.gov.in/media_isro/pdf/recruitmentNotice/2026/Dec/AdvertisementNESAC_15122026.pdf",
       "added": "2026-12-17",
-      "verified": "2026-12-30"
+      "verified": "2026-12-31"
     },
     {
       "id": "iith-mae-pa1-uav-2026-12",
@@ -419,7 +419,7 @@
       "apply": "https://bel-india.in/job-notifications/",
       "notice": "https://bel-india.in/wp-content/uploads/2026/12/Deputy_Engineers_Manager_Supply_chain-FTE-2026-web-advertisement_last_date_extended_30.12.2026.pdf",
       "added": "2026-12-20",
-      "verified": "2026-12-30"
+      "verified": "2026-12-31"
     },
     {
       "id": "bel-chn-appr-2027-01",
@@ -444,7 +444,7 @@
       "apply": "https://bel-india.in/job-notifications/",
       "notice": "https://bel-india.in/wp-content/uploads/2026/12/FINAL_2026-27_GAPP-Advt.pdf",
       "added": "2026-12-23",
-      "verified": "2026-12-30"
+      "verified": "2026-12-31"
     },
     {
       "id": "iitkgp-ae-jrf-tcc-2027-01",
@@ -514,7 +514,7 @@
       "apply": "https://iitr.ac.in/Careers/static/Project_Jobs/MI/2026/adv24122026.pdf",
       "notice": "https://iitr.ac.in/Careers/static/Project_Jobs/MI/2026/adv24122026.pdf",
       "added": "2026-12-27",
-      "verified": "2026-12-30"
+      "verified": "2026-12-31"
     },
     {
       "id": "iia-dae-mech-2027-01",
@@ -536,6 +536,30 @@
       "notice": "https://www.iiap.res.in/iia_jobs/sites/default/files/Design%20Analysis%20Engineer%20Mechanical.pdf",
       "added": "2026-12-30",
       "verified": "2026-12-30"
+    },
+    {
+      "id": "iitism-me-jrf-pidust-2027-01",
+      "org": "IIT (ISM) Dhanbad, Department of Mechanical Engineering",
+      "title": "Junior Research Fellow / Project Associate-I: physics-informed modelling and digital twins of structures (π-DUST)",
+      "cat": "research",
+      "posts": 1,
+      "who": "First-class B.E./B.Tech with GATE, or M.E./M.Tech/M.Sc, in Mechanical, Aerospace, Applied Mechanics, Civil or a related field, with solid mechanics, structural dynamics or FEM skills; age up to 30.",
+      "branches": [
+        "Mechanical",
+        "Aerospace",
+        "Applied Mechanics",
+        "Civil"
+      ],
+      "location": "Dhanbad, Jharkhand",
+      "opens": "2026-12-23",
+      "closes": "2027-01-12",
+      "event": "Apply by email to the PI (address in the advert) by 11:59 pm on 12 Jan 2027, with a Google Drive link to your documents. ANRF-ECRG project, 1 year, extendable up to 3 years.",
+      "pay": "JRF ₹37,000 per month + 20% HRA (PA-I ₹30,000 if not GATE/NET qualified)",
+      "freshers": true,
+      "apply": "https://people1.iitism.ac.in/~research/Projectopening.php",
+      "notice": "https://people1.iitism.ac.in/~download/projectOpening//uploads/pdfprj/1749/Project%20JRF_2026-12-23_13-55-43.pdf",
+      "added": "2026-12-31",
+      "verified": "2026-12-31"
     }
   ],
   "watch": [
