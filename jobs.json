@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "jobs": [
     {
       "id": "bel-sae-2026-12",
@@ -43,7 +43,7 @@
       "freshers": true,
       "apply": "https://www.drdo.gov.in/drdo/careers",
       "added": "2026-12-13",
-      "verified": "2027-01-01"
+      "verified": "2027-01-02"
     },
     {
       "id": "icg-ac-2028",
@@ -206,7 +206,7 @@
       "freshers": true,
       "apply": "https://skyroot.in/careers",
       "added": "2026-12-13",
-      "verified": "2026-12-26"
+      "verified": "2027-01-02"
     },
     {
       "id": "iitm-ae-pe-config-255-2026",
@@ -327,7 +327,7 @@
       "apply": "https://www.isro.gov.in/NESACRecruitment25.html",
       "notice": "https://www.isro.gov.in/media_isro/pdf/recruitmentNotice/2026/Dec/AdvertisementNESAC_15122026.pdf",
       "added": "2026-12-17",
-      "verified": "2027-01-01"
+      "verified": "2027-01-02"
     },
     {
       "id": "iith-mae-pa1-uav-2026-12",
@@ -444,7 +444,7 @@
       "apply": "https://bel-india.in/job-notifications/",
       "notice": "https://bel-india.in/wp-content/uploads/2026/12/FINAL_2026-27_GAPP-Advt.pdf",
       "added": "2026-12-23",
-      "verified": "2027-01-01"
+      "verified": "2027-01-02"
     },
     {
       "id": "iitkgp-ae-jrf-tcc-2027-01",
@@ -467,7 +467,7 @@
       "apply": "https://erp.iitkgp.ac.in/SRICStaffRecruitment2/tempJobExternalDetails.htm?ref_no=IIT%2FSRIC%2FR%2FTCC%2F2026%2F102",
       "notice": "https://erp.iitkgp.ac.in/SricWeb/showAdvtFilePdf.htm?ref_no=IIT/SRIC/R/TCC/2026/102",
       "added": "2026-12-24",
-      "verified": "2026-12-30"
+      "verified": "2027-01-02"
     },
     {
       "id": "iitkgp-me-jrf-dhb-2027-01",
@@ -491,7 +491,7 @@
       "apply": "https://erp.iitkgp.ac.in/SRICStaffRecruitment2/tempJobExternalDetails.htm?ref_no=IIT%2FSRIC%2FR%2FDHB%2F2026%2F102",
       "notice": "https://erp.iitkgp.ac.in/SricWeb/showAdvtFilePdf.htm?ref_no=IIT/SRIC/R/DHB/2026/102",
       "added": "2026-12-24",
-      "verified": "2026-12-30"
+      "verified": "2027-01-02"
     },
     {
       "id": "iitr-mie-jrf-buffet-2027-01",
@@ -514,7 +514,7 @@
       "apply": "https://iitr.ac.in/Careers/static/Project_Jobs/MI/2026/adv24122026.pdf",
       "notice": "https://iitr.ac.in/Careers/static/Project_Jobs/MI/2026/adv24122026.pdf",
       "added": "2026-12-27",
-      "verified": "2027-01-01"
+      "verified": "2027-01-02"
     },
     {
       "id": "iia-dae-mech-2027-01",
@@ -560,6 +560,49 @@
       "notice": "https://people1.iitism.ac.in/~download/projectOpening//uploads/pdfprj/1749/Project%20JRF_2026-12-23_13-55-43.pdf",
       "added": "2026-12-31",
       "verified": "2026-12-31"
+    },
+    {
+      "id": "iitkgp-me-pta-ewr-2027-01",
+      "org": "IIT Kharagpur, Department of Mechanical Engineering",
+      "title": "Project Technical Assistant: wear-resistant coatings for aero-engine compressor discs",
+      "cat": "research",
+      "posts": 1,
+      "who": "Diploma in Mechanical Engineering with at least 60%, plus 60% in Class 10 and 50% in Class 12 (science); age up to 30.",
+      "branches": [
+        "Mechanical (Diploma)"
+      ],
+      "location": "IIT Kharagpur, West Bengal",
+      "opens": "2027-01-01",
+      "closes": "2027-01-15",
+      "event": "ARDB (DRDO) funded project on CNT-reinforced coatings for stage 5 and 6 compressor discs, up to 36 months. Apply online on the IIT KGP SRIC portal; no fee. Adv. No. IIT/SRIC/R/EWR/2027/105",
+      "pay": "Up to ₹21,700 per month (consolidated)",
+      "freshers": true,
+      "apply": "https://erp.iitkgp.ac.in/SRICStaffRecruitment2/tempJobExternalDetails.htm?ref_no=IIT%2FSRIC%2FR%2FEWR%2F2027%2F105",
+      "added": "2027-01-02",
+      "verified": "2027-01-02"
+    },
+    {
+      "id": "iitr-mie-ra-tbrl-2027-01",
+      "org": "IIT Roorkee, Department of Mechanical and Industrial Engineering",
+      "title": "Research Associate: burn rate and product species of high explosives by spectroscopy (DRDO TBRL project)",
+      "cat": "research",
+      "posts": 1,
+      "who": "PhD (or thesis submitted) with UG and PG in Mechanical, Aerospace or Chemical Engineering, and GATE or CSIR-NET (relaxed for CGPA 8.0 or more); Indian nationals only.",
+      "branches": [
+        "Mechanical",
+        "Aerospace",
+        "Chemical"
+      ],
+      "location": "IIT Roorkee, Uttarakhand",
+      "opens": "2026-12-30",
+      "closes": "2027-01-04",
+      "event": "Apply by email (one PDF with CV, certificates, scorecard, two references and a short motivation statement) to the PI as given in the advert by 4 Jan 2027. Interview on 6 Jan 2027, 10 am, at the MIED Committee Room. No TA/DA. Advt. SRIC/06",
+      "pay": "₹60,000 per month (gross)",
+      "freshers": false,
+      "apply": "https://iitr.ac.in/Careers/static/Project_Jobs/MI/2027/adv010120273.pdf",
+      "notice": "https://iitr.ac.in/Careers/static/Project_Jobs/MI/2027/adv010120273.pdf",
+      "added": "2027-01-02",
+      "verified": "2027-01-02"
     }
   ],
   "watch": [
